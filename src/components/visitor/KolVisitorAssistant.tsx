@@ -1,15 +1,15 @@
 "use client";
 import Link from "next/link";
-import {askPublicAssistant} from "@/app/actions/public/assistant";
+import {askPublicAssistant,searchAssistantAvailability} from "@/app/actions/public/assistant";
 import type {AssistantReply} from "@/lib/assistant/public-knowledge";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 type Locale = "ru" | "ky" | "en";
 const wording = {
-  ru: { teaser:"Я тут, если что", title:"Помощник KÖL", welcome:"Привет! Помогу найти нужный раздел КЁЛь.", limit:"QA: только для сотрудников. Поиск опубликованных инструкций и каталога; генеративный ИИ не подключён.", question:"Ваш вопрос", submit:"Найти ответ", busy:"Ищу…", notFound:"По опубликованным материалам ответа нет. Обратитесь в поддержку.", handoff:"Для этого вопроса нужна помощь сотрудника.", unavailable:"Данные сейчас недоступны.", source:"Источник", price:"Цена в каталоге, сом", from:"От", date:"Ближайшая опубликованная дата", noDates:"Даты пока не подтверждены", check:"Проверить даты и условия", privacy:"Не отправляйте пароли, реквизиты или персональные данные.", caution:"Цены и свободные даты подтверждаются только партнёрами.", close:"Закрыть", open:"Открыть помощника", dismiss:"Скрыть подсказку", links:[["Найти жильё","/stays"],["Туры","/tours"],["Доставка","/delivery"],["Контакты","/contacts"]] },
-  ky: { teaser:"Жардам керекпи?", title:"KÖL жардамчысы", welcome:"Салам! Керектүү бөлүмдү табууга жардам берем.", limit:"QA: кызматкерлер үчүн гана. Жарыяланган нускамалар жана каталог боюнча издөө; генеративдик AI кошула элек.", question:"Сурооңуз", submit:"Жооп табуу", busy:"Издөөдө…", notFound:"Жарыяланган материалдарда жооп жок. Колдоо кызматына кайрылыңыз.", handoff:"Бул суроо боюнча кызматкердин жардамы керек.", unavailable:"Маалымат азыр жеткиликсиз.", source:"Булак", price:"Каталогдогу баа, сом", from:"Баштап", date:"Жарыяланган эң жакын күн", noDates:"Күндөр азырынча ырасталган жок", check:"Күндөрдү жана шарттарды текшерүү", privacy:"Сырсөздөрдү, төлөм реквизиттерин же жеке маалыматтарды жөнөтпөңүз.", caution:"Бааларды жана бош күндөрдү өнөктөштөр гана ырастайт.", close:"Жабуу", open:"Жардамчыны ачуу", dismiss:"Кеңешти жашыруу", links:[["Турак жай","/stays"],["Турлар","/tours"],["Жеткирүү","/delivery"],["Байланыш","/contacts"]] },
-  en: { teaser:"Need a hand?", title:"KÖL assistant", welcome:"Hello! I'll help you find the right section of KÖL.", limit:"QA: staff only. Search published instructions and the catalogue; generative AI is not connected.", question:"Your question", submit:"Find answer", busy:"Searching…", notFound:"No answer in published materials. Contact support.", handoff:"This question needs help from a staff member.", unavailable:"Data is currently unavailable.", source:"Source", price:"Catalogue price, KGS", from:"From", date:"Next published date", noDates:"Dates are not confirmed", check:"Check dates and terms", privacy:"Do not send passwords, payment details or personal information.", caution:"Only partners can confirm prices and available dates.", close:"Close", open:"Open assistant", dismiss:"Dismiss tip", links:[["Stays","/stays"],["Tours","/tours"],["Delivery","/delivery"],["Contact","/contacts"]] }
+  ru: { filter:"Подбор по датам",stay:"Жильё",tour:"Туры",location:"Место или название",start:"Дата начала",end:"Дата выезда",guests:"Гостей / участников",budget:"Общий бюджет, сом (необязательно)",estimate:"Расчёт по выбранным датам, сом",invalid:"Проверьте даты, количество гостей и бюджет. Даты должны быть в пределах ближайших 89 дней.",empty:"Подходящих предложений в проверенной части каталога нет.",partial:"Показана только проверенная часть каталога.", teaser:"Я тут, если что", title:"Помощник KÖL", welcome:"Привет! Помогу найти нужный раздел КЁЛь.", limit:"QA: только для сотрудников. Поиск опубликованных инструкций и каталога; генеративный ИИ не подключён.", question:"Ваш вопрос", submit:"Найти ответ", busy:"Ищу…", notFound:"По опубликованным материалам ответа нет. Обратитесь в поддержку.", handoff:"Для этого вопроса нужна помощь сотрудника.", unavailable:"Данные сейчас недоступны.", source:"Источник", price:"Цена в каталоге, сом", from:"От", date:"Ближайшая опубликованная дата", noDates:"Даты пока не подтверждены", check:"Проверить даты и условия", privacy:"Не отправляйте пароли, реквизиты или персональные данные.", caution:"Цены и свободные даты подтверждаются только партнёрами.", close:"Закрыть", open:"Открыть помощника", dismiss:"Скрыть подсказку", links:[["Найти жильё","/stays"],["Туры","/tours"],["Доставка","/delivery"],["Контакты","/contacts"]] },
+  ky: { filter:"Күндөр боюнча издөө",stay:"Турак жай",tour:"Турлар",location:"Жер же аталыш",start:"Башталган күн",end:"Кетүү күнү",guests:"Коноктор / катышуучулар",budget:"Жалпы бюджет, сом (милдеттүү эмес)",estimate:"Тандалган күндөр боюнча эсеп, сом",invalid:"Күндөрдү, коноктордун санын жана бюджетти текшериңиз. Күндөр кийинки 89 күндүн ичинде болушу керек.",empty:"Текшерилген каталог бөлүгүндө ылайыктуу сунуштар жок.",partial:"Каталогдун текшерилген бөлүгү гана көрсөтүлдү.", teaser:"Жардам керекпи?", title:"KÖL жардамчысы", welcome:"Салам! Керектүү бөлүмдү табууга жардам берем.", limit:"QA: кызматкерлер үчүн гана. Жарыяланган нускамалар жана каталог боюнча издөө; генеративдик AI кошула элек.", question:"Сурооңуз", submit:"Жооп табуу", busy:"Издөөдө…", notFound:"Жарыяланган материалдарда жооп жок. Колдоо кызматына кайрылыңыз.", handoff:"Бул суроо боюнча кызматкердин жардамы керек.", unavailable:"Маалымат азыр жеткиликсиз.", source:"Булак", price:"Каталогдогу баа, сом", from:"Баштап", date:"Жарыяланган эң жакын күн", noDates:"Күндөр азырынча ырасталган жок", check:"Күндөрдү жана шарттарды текшерүү", privacy:"Сырсөздөрдү, төлөм реквизиттерин же жеке маалыматтарды жөнөтпөңүз.", caution:"Бааларды жана бош күндөрдү өнөктөштөр гана ырастайт.", close:"Жабуу", open:"Жардамчыны ачуу", dismiss:"Кеңешти жашыруу", links:[["Турак жай","/stays"],["Турлар","/tours"],["Жеткирүү","/delivery"],["Байланыш","/contacts"]] },
+  en: { filter:"Search by dates",stay:"Accommodation",tour:"Tours",location:"Location or name",start:"Start date",end:"Check-out date",guests:"Guests / participants",budget:"Total budget, KGS (optional)",estimate:"Estimate for selected dates, KGS",invalid:"Check dates, group size and budget. Dates must be within the next 89 days.",empty:"No matching offers in the checked catalog.",partial:"Only the checked part of the catalog is shown.", teaser:"Need a hand?", title:"KÖL assistant", welcome:"Hello! I'll help you find the right section of KÖL.", limit:"QA: staff only. Search published instructions and the catalogue; generative AI is not connected.", question:"Your question", submit:"Find answer", busy:"Searching…", notFound:"No answer in published materials. Contact support.", handoff:"This question needs help from a staff member.", unavailable:"Data is currently unavailable.", source:"Source", price:"Catalogue price, KGS", from:"From", date:"Next published date", noDates:"Dates are not confirmed", check:"Check dates and terms", privacy:"Do not send passwords, payment details or personal information.", caution:"Only partners can confirm prices and available dates.", close:"Close", open:"Open assistant", dismiss:"Dismiss tip", links:[["Stays","/stays"],["Tours","/tours"],["Delivery","/delivery"],["Contact","/contacts"]] }
 } as const;
 const excluded = ["/admin","/editor","/partner","/client","/courier","/owner","/team","/login","/register","/cart","/checkout","/presentation","/design-system","/account-blocked","/not-authorized"];
 export function KolVisitorAssistant() {
@@ -23,6 +23,19 @@ export function KolVisitorAssistant() {
   const [reply,setReply]=useState<{locale:Locale;value:AssistantReply}|null>(null);
   const [busy,setBusy]=useState(false);
   const requestActive=useRef(false);
+  const [kind,setKind]=useState<"stay"|"tour">("stay");
+  async function filterSearch(event:React.FormEvent<HTMLFormElement>){
+    event.preventDefault();
+    if(requestActive.current)return;
+    const form=new FormData(event.currentTarget);
+    requestActive.current=true;setBusy(true);setReply(null);
+    try{
+      const budget=String(form.get("budget")??"");
+      const value=await searchAssistantAvailability({kind,location:String(form.get("location")??""),start:String(form.get("start")??""),end:String(form.get("end")??""),guests:Number(form.get("guests")),budget:budget?Number(budget):null});
+      setReply({locale,value});
+    }catch{setReply({locale,value:{kind:"unavailable"}});}
+    finally{requestActive.current=false;setBusy(false);}
+  }
   async function search(event:React.FormEvent<HTMLFormElement>){
     event.preventDefault();
     if(requestActive.current||question.trim().length<3)return;
@@ -68,13 +81,25 @@ export function KolVisitorAssistant() {
           <p className="text-xs leading-5 text-muted">{t.privacy}</p>
           <button disabled={busy} type="submit" className="w-full rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">{busy?t.busy:t.submit}</button>
         </form>
+        <details className="rounded-xl border border-primary/15 bg-white p-3">
+          <summary className="cursor-pointer text-sm font-semibold text-secondary">{t.filter}</summary>
+          <form onSubmit={filterSearch} className="mt-3 grid gap-2 text-xs" data-assistant-filter>
+            <select aria-label={t.filter} value={kind} onChange={e=>setKind(e.target.value==="tour"?"tour":"stay")} className="rounded-lg border border-border p-2"><option value="stay">{t.stay}</option><option value="tour">{t.tour}</option></select>
+            <label className="grid gap-1">{t.location}<input name="location" maxLength={80} className="rounded-lg border border-border p-2" /></label>
+            <label className="grid gap-1">{t.start}<input name="start" required type="date" className="min-w-0 rounded-lg border border-border p-2" /></label>
+            {kind==="stay"&&<label className="grid gap-1">{t.end}<input name="end" required type="date" className="min-w-0 rounded-lg border border-border p-2" /></label>}
+            <label className="grid gap-1">{t.guests}<input name="guests" required type="number" min={1} max={100} defaultValue={2} className="rounded-lg border border-border p-2" /></label>
+            <label className="grid gap-1">{t.budget}<input name="budget" type="number" min={1} step="0.01" className="rounded-lg border border-border p-2" /></label>
+            <button type="submit" disabled={busy} className="rounded-xl bg-primary px-3 py-2 font-semibold text-white disabled:opacity-50">{busy?t.busy:t.filter}</button>
+          </form>
+        </details>
         {reply?.locale===locale&&<div aria-live="polite" className="space-y-2">
           {reply.value.kind==="knowledge"?reply.value.articles.map((article,i)=><article key={i} className="rounded-xl border border-border bg-white p-3 text-sm">
             <h3 className="font-semibold">{article.title}</h3><p className="mt-2 whitespace-pre-wrap wrap-break-word">{article.body}</p>
             {article.source&&<a href={article.source} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-primary underline">{t.source}</a>}
-          </article>):reply.value.kind==="catalog"?reply.value.listings.map(item=><article key={item.kind+item.id} className="rounded-xl border border-border bg-white p-3 text-sm">
-            <h3 className="font-semibold">{item.title}</h3><p>{item.location}</p>{item.price!==null&&<p>{t.price}: {item.kind==="stay"?t.from+" ":""}{item.price}</p>}{item.nextDate?<p>{t.date}: {item.nextDate}</p>:item.availability==="unconfirmed"?<p>{t.noDates}</p>:null}<Link href={item.href} onClick={()=>setOpen(false)} className="text-primary underline">{t.check}</Link>
-          </article>):<div className="rounded-xl bg-white p-3 text-sm"><p>{reply.value.kind==="handoff"?t.handoff:reply.value.kind==="unavailable"?t.unavailable:t.notFound}</p><Link href="/contacts" onClick={()=>setOpen(false)} className="text-primary underline">{t.links[3][0]}</Link></div>}
+          </article>):reply.value.kind==="catalog"?<>{reply.value.limited&&<p className="text-xs text-muted">{t.partial}</p>}{!reply.value.listings.length&&<p className="text-sm">{t.empty}</p>}{reply.value.listings.map(item=><article key={item.kind+item.id} className="rounded-xl border border-border bg-white p-3 text-sm">
+            <h3 className="font-semibold">{item.title}</h3><p>{item.location}</p>{item.price!==null&&<p>{t.price}: {item.kind==="stay"?t.from+" ":""}{item.price}</p>}{item.estimate&&<div className="mt-2" data-assistant-estimate><p>{t.estimate}: {item.estimate.total}</p><p>{item.estimate.start}{item.estimate.end?" — "+item.estimate.end:""} · {t.guests}: {item.estimate.guests}</p>{item.estimate.roomTitle&&<p>{item.estimate.roomTitle}</p>}</div>}{item.nextDate&&!item.estimate?<p>{t.date}: {item.nextDate}</p>:item.availability==="unconfirmed"?<p>{t.noDates}</p>:null}<Link href={item.href} onClick={()=>setOpen(false)} className="text-primary underline">{t.check}</Link>
+          </article>)}</>:<div className="rounded-xl bg-white p-3 text-sm"><p>{reply.value.kind==="handoff"?t.handoff:reply.value.kind==="unavailable"?t.unavailable:reply.value.kind==="invalid_criteria"?t.invalid:t.notFound}</p><Link href="/contacts" onClick={()=>setOpen(false)} className="text-primary underline">{t.links[3][0]}</Link></div>}
         </div>}
         <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-950">{t.caution}</p>
       </div>

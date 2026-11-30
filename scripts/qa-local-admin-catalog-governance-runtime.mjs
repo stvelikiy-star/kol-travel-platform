@@ -584,6 +584,50 @@ if(await assistant.count()===0)await superPage.getByRole("button",{name:"Отк�
 await assistant.getByRole("textbox").fill("Возврат платежа");
 await assistant.getByRole("button",{name:"Найти ответ",exact:true}).click();
 await assistant.getByText("Для этого вопроса нужна помощь сотрудника.",{exact:true}).waitFor({timeout:15000});
+// Isolated, non-demo inventory with price override, two nights and a gap.
+const assistantStayId=queryDbScalar("select gen_random_uuid()");
+const assistantRoomId=queryDbScalar("select gen_random_uuid()");
+const assistantTourId=queryDbScalar("select gen_random_uuid()");
+const assistantScheduleId=queryDbScalar("select gen_random_uuid()");
+const dates=[3,4,5,6].map(offset=>new Date(Date.now()+offset*86400000).toISOString().slice(0,10));
+execDb(`begin;
+insert into public.stays(id,business_id,title,slug,type,description,location,price_from,status)
+values (${sqlLiteral(assistantStayId)},${sqlLiteral(businessId)},'QA Assistant Stay','qa-assistant-stay','hotel','Disposable inventory','QA Assistant Bay',1000,'active');
+insert into public.rooms(id,stay_id,business_id,title,capacity,price_per_night,status)
+values (${sqlLiteral(assistantRoomId)},${sqlLiteral(assistantStayId)},${sqlLiteral(businessId)},'QA Assistant Room',3,1000,'active');
+insert into public.room_availability(room_id,date,status,available_count,price_override) values
+(${sqlLiteral(assistantRoomId)},${sqlLiteral(dates[0])},'available',1,1200),
+(${sqlLiteral(assistantRoomId)},${sqlLiteral(dates[1])},'available',1,1000);
+insert into public.tours(id,business_id,category_id,title,slug,description,location,price,duration,status)
+values (${sqlLiteral(assistantTourId)},${sqlLiteral(businessId)},'30000000-0000-0000-0000-000000000001','QA Assistant Tour','qa-assistant-tour','Disposable schedule','QA Assistant Bay',500,'2h','active');
+insert into public.tour_schedules(id,tour_id,date,time,capacity,booked_count,status)
+values (${sqlLiteral(assistantScheduleId)},${sqlLiteral(assistantTourId)},${sqlLiteral(dates[0])},'10:00',4,1,'available');
+commit;`);
+await assistant.getByText("Подбор по датам",{exact:true}).click();
+const filter=assistant.locator("form[data-assistant-filter]");
+await filter.locator('[name="location"]').fill("QA Assistant Bay");
+await filter.locator('[name="start"]').fill(dates[0]);
+await filter.locator('[name="end"]').fill(dates[2]);
+await filter.locator('[name="guests"]').fill("2");
+await filter.locator('[name="budget"]').fill("2200");
+await filter.getByRole("button",{name:"Подбор по датам",exact:true}).click();
+await assistant.locator("[data-assistant-estimate]").getByText("Расчёт по выбранным датам, сом: 2200",{exact:true}).waitFor({timeout:15000});
+await filter.locator('[name="budget"]').fill("2199");
+await filter.getByRole("button",{name:"Подбор по датам",exact:true}).click();
+await assistant.getByText("Подходящих предложений в проверенной части каталога нет.",{exact:true}).waitFor({timeout:15000});
+await filter.locator('[name="budget"]').fill("3000");
+await filter.locator('[name="end"]').fill(dates[3]);
+await filter.getByRole("button",{name:"Подбор по датам",exact:true}).click();
+await assistant.getByText("Подходящих предложений в проверенной части каталога нет.",{exact:true}).waitFor({timeout:15000});
+await filter.locator("select").selectOption("tour");
+await filter.locator('[name="budget"]').fill("1000");
+await filter.getByRole("button",{name:"Подбор по датам",exact:true}).click();
+await assistant.locator("[data-assistant-estimate]").getByText("Расчёт по выбранным датам, сом: 1000",{exact:true}).waitFor({timeout:15000});
+await filter.locator('[name="guests"]').fill("4");
+await filter.locator('[name="budget"]').fill("3000");
+await filter.getByRole("button",{name:"Подбор по датам",exact:true}).click();
+await assistant.getByText("Подходящих предложений в проверенной части каталога нет.",{exact:true}).waitFor({timeout:15000});
+console.log("Assistant availability browser: nightly override, budget boundary, missing night, tour capacity: PASS");
 await superPage.getByRole("button",{name:"Закрыть",exact:true}).first().click();
 const guestAssistantContext=await browser.newContext();
 const guestAssistantPage=await guestAssistantContext.newPage();

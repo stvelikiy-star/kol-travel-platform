@@ -10,8 +10,8 @@ import {getPublicStayInventoryFromSupabase,getPublicTourSchedulesFromSupabase} f
 
 export type AssistantLocale="ru"|"ky"|"en";
 type Article={title:string;body:string;source:string|null};
-type Listing={id:string;title:string;location:string;href:string;kind:"stay"|"tour"|"food"|"shop";price:number|null;availability:"check"|"listed_dates"|"unconfirmed";nextDate:string|null};
-export type AssistantReply={kind:"knowledge";articles:Article[]}|{kind:"catalog";listings:Listing[]}|{kind:"handoff"|"unavailable"|"not_found"};
+export type Listing={id:string;title:string;location:string;href:string;kind:"stay"|"tour"|"food"|"shop";price:number|null;availability:"check"|"listed_dates"|"unconfirmed";nextDate:string|null;estimate?:{total:number;start:string;end:string|null;guests:number;roomTitle?:string}};
+export type AssistantReply={kind:"knowledge";articles:Article[]}|{kind:"catalog";listings:Listing[];limited?:boolean}|{kind:"handoff"|"unavailable"|"not_found"|"invalid_criteria"};
 const generic=new Set(["как","что","где","мне","можно","пожалуйста","есть","какие","для","это","найти","найди","подбери","покажи","выбрать","хочу","забронировать","бронь","бронирование","стоимость","цена","цены","наличие","доступность","свободные","номер","номера","отель","отели","жильё","жилье","гостиница","тур","туры","доставка","заказ","еда","товары","the","how","what","where","can","you","please","with","for","are","find","show","book","booking","price","prices","available","availability","hotel","hotels","stay","stays","accommodation","room","rooms","tour","tours","food","delivery","order","shop","goods","мен","кантип","кайда","эмне","болот","үчүн","тап","турак","жай","турлар","баасы","жеткирүү","буйрутма"]);
 const tokens=(v:string)=>Array.from(new Set(v.toLowerCase().normalize("NFKC").match(/[a-zа-яёңөү0-9]{3,40}/gi)??[]));
 const terms=(v:string)=>tokens(v).filter(x=>!generic.has(x));
@@ -87,5 +87,65 @@ export async function findPublicAssistantReply(locale:AssistantLocale,question:s
    return {kind:"not_found"};
   }
   return ranked.length?articles():{kind:"not_found"};
+ }catch{return {kind:"unavailable"};}
+}
+
+export type AssistantCriteria = {kind:"stay"|"tour";location:string;start:string;end:string;guests:number;budget:number|null};
+const dayMs=86400000;
+function day(value:unknown):number|null{
+ if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(value))return null;
+ const ms=Date.parse(value+"T00:00:00Z");
+ return Number.isFinite(ms)&&new Date(ms).toISOString().slice(0,10)===value?ms:null;
+}
+const cents=(n:number)=>Number.isFinite(n)&&n>0&&n<=1e9?Math.round(n*100):null;
+export async function findAssistantAvailability(criteria:AssistantCriteria):Promise<AssistantReply>{
+ if(!isAssistantPreviewEnabled()||!isSupabaseMode())return {kind:"unavailable"};
+ if(!criteria||!["stay","tour"].includes(criteria.kind)||typeof criteria.location!=="string"||criteria.location.length>80||
+    !Number.isSafeInteger(criteria.guests)||criteria.guests<1||criteria.guests>100||
+    (criteria.budget!==null&&(typeof criteria.budget!=="number"||cents(criteria.budget)===null)))return {kind:"invalid_criteria"};
+ const start=day(criteria.start),end=criteria.kind==="stay"?day(criteria.end):start;
+ const now=day(today())!;
+ if(start===null||end===null||start<=now||end>now+89*dayMs||
+    (criteria.kind==="stay"&&(end<=start||end-start>60*dayMs)))return {kind:"invalid_criteria"};
+ const budget=criteria.budget===null?null:cents(criteria.budget);
+ const location=criteria.location.trim().normalize("NFKC").toLocaleLowerCase();
+ const match=(row:{location:string;title:string})=>!location||(row.location+" "+row.title).normalize("NFKC").toLocaleLowerCase().includes(location);
+ try{
+  const catalogue=criteria.kind==="stay"?await getPublicStaysReadResult():await getPublicToursReadResult();
+  if(!live(catalogue))return {kind:"unavailable"};
+  const all=catalogue.items.filter(row=>row.status==="active"&&row.slug&&match(row));
+  // Bound fanout; expose partial search explicitly rather than claim global absence.
+  const candidates=all.slice(0,12);
+  const nights=criteria.kind==="stay"?Array.from({length:(end-start)/dayMs},(_,i)=>new Date(start+i*dayMs).toISOString().slice(0,10)):[];
+  let readFailed=false;
+  const results=await Promise.all(candidates.map(async(row):Promise<Listing|null>=>{
+   const base={id:row.id,title:row.title,location:row.location,href:(criteria.kind==="stay"?"/stays/":"/tours/")+encodeURIComponent(row.slug),kind:criteria.kind,price:null,availability:"listed_dates" as const,nextDate:criteria.start};
+   if(criteria.kind==="stay"&&"minPricePerNight" in row){
+    const inventory=await getPublicStayInventoryFromSupabase(row.id);
+    if(!inventory.ok){readFailed=true;return null;}
+    const options=inventory.rooms.filter(room=>room.status==="active"&&room.capacity>=criteria.guests).flatMap(room=>{
+      const slots=inventory.availability.filter(slot=>slot.roomId===room.id);
+      const rates=nights.map(date=>slots.find(slot=>slot.date===date&&slot.status==="available"));
+      if(rates.some(rate=>!rate||cents(rate.pricePerNight)===null))return [];
+      const total=rates.reduce((sum,rate)=>sum+cents(rate!.pricePerNight)!,0);
+      return Number.isSafeInteger(total)&&(budget===null||total<=budget)?[{room,total}]:[];
+    }).sort((a,b)=>a.total-b.total);
+    if(!options.length)return null;
+    return {...base,estimate:{total:options[0].total/100,start:criteria.start,end:criteria.end,guests:criteria.guests,roomTitle:options[0].room.title}};
+   }
+   if(criteria.kind==="tour"&&"price" in row){
+    const schedule=await getPublicTourSchedulesFromSupabase(row.id);
+    if(!schedule.ok){readFailed=true;return null;}
+    const unit=cents(row.price);
+    if(unit===null)return null;
+    const total=unit*criteria.guests;
+    if(!Number.isSafeInteger(total)||(budget!==null&&total>budget)||!schedule.schedules.some(s=>s.date===criteria.start&&s.status==="available"&&s.capacity-s.bookedSeats>=criteria.guests))return null;
+    return {...base,estimate:{total:total/100,start:criteria.start,end:null,guests:criteria.guests}};
+   }
+   return null;
+  }));
+  const matches=results.filter((x):x is Listing=>x!==null).sort((a,b)=>a.estimate!.total-b.estimate!.total);
+  if(readFailed&&!matches.length)return {kind:"unavailable"};
+  return {kind:"catalog",listings:matches.slice(0,4),limited:readFailed||all.length>candidates.length||matches.length>4};
  }catch{return {kind:"unavailable"};}
 }
