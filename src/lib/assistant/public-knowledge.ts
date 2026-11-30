@@ -28,7 +28,7 @@ const intent={
  food:/(ед[ауые]|блюд|ресторан|тамак|food|meal|restaurant|delivery|доставк|жеткир)/i,
  shop:/(товар|магазин|продукт|товар|дүкөн|shop|goods|product|delivery|доставк|жеткир)/i
 };
-const guideQuestion=/(^(как|что такое|кантип|эмне|how|what is)\b|кантип|деген эмне)/i;
+const guideQuestion=/(^(?:как|что такое|кантип|эмне|how|what is)(?:\s|[?!.,:]|$)|кантип|деген эмне)/i;
 const safePrice=(v:number)=>Number.isFinite(v)&&v>0?v:null;
 const live=(r:{source:string;ok:boolean;code?:string})=>r.source==="supabase"&&(r.ok||r.code==="empty_result");
 const today=()=>new Date(Date.now()+6*60*60*1000).toISOString().slice(0,10);

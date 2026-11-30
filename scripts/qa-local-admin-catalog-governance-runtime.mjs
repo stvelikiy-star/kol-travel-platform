@@ -565,6 +565,22 @@ await assistant.getByRole("textbox").fill("Карбункул");
 await assistant.getByRole("button",{name:"Найти ответ",exact:true}).click();
 await assistant.getByText(kbTitles.ru+" approved",{exact:true}).waitFor({timeout:15000});
 assertEqual(await assistant.getByText("QA PRIVATE SENTINEL",{exact:true}).count(),0,"Private or draft KB leaked");
+for (const [locale,openLabel,regionLabel,submitLabel,question] of [
+ ["ky","Жардамчыны ачуу","KÖL жардамчысы","Жооп табуу","Карбункул"],
+ ["en","Open assistant","KÖL assistant","Find answer","Carbuncle"]
+]){
+ await superPage.locator('[data-language-option="'+locale+'"]:visible').first().click();
+ await superPage.waitForFunction(l=>document.documentElement.lang===l,locale);
+ const translatedAssistant=superPage.getByRole("region",{name:regionLabel,exact:true});
+ if(await translatedAssistant.count()===0)await superPage.getByRole("button",{name:openLabel,exact:true}).click();
+ await translatedAssistant.getByRole("textbox").fill(question);
+ await translatedAssistant.getByRole("button",{name:submitLabel,exact:true}).click();
+ await translatedAssistant.getByText(kbTitles[locale]+" approved",{exact:true}).waitFor({timeout:15000});
+ assertEqual(await translatedAssistant.getByText(kbTitles.ru+" approved",{exact:true}).count(),0,"Wrong language knowledge returned");
+}
+await superPage.locator('[data-language-option="ru"]:visible').first().click();
+await superPage.waitForFunction(()=>document.documentElement.lang==="ru");
+if(await assistant.count()===0)await superPage.getByRole("button",{name:"Открыть помощника",exact:true}).click();
 await assistant.getByRole("textbox").fill("Возврат платежа");
 await assistant.getByRole("button",{name:"Найти ответ",exact:true}).click();
 await assistant.getByText("Для этого вопроса нужна помощь сотрудника.",{exact:true}).waitFor({timeout:15000});
@@ -574,7 +590,7 @@ const guestAssistantPage=await guestAssistantContext.newPage();
 await guestAssistantPage.goto(appBaseUrl+"/",{waitUntil:"domcontentloaded"});
 assertEqual(await guestAssistantPage.getByRole("button",{name:"Открыть помощника",exact:true}).count(),0,"Guest has staff preview");
 await guestAssistantContext.close();
-console.log("Assistant browser: published public KB, private/draft exclusion, payment handoff, guest denied: PASS");
+console.log("Assistant browser: RU/KY/EN public KB, private/draft exclusion, payment handoff, guest denied: PASS");
 
 const supportContext = await browser.newContext();
 const supportPage = await supportContext.newPage();
