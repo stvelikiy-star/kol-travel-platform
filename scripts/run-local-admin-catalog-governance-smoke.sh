@@ -136,5 +136,9 @@ if [[ "$ready" -ne 1 ]]; then
   exit 1
 fi
 
-node scripts/qa-local-admin-catalog-governance-runtime.mjs "$APP_BASE_URL"
+if ! node scripts/qa-local-admin-catalog-governance-runtime.mjs "$APP_BASE_URL"; then
+  echo "KÖL public ad server diagnostics:" >&2
+  grep -F "KOL ad public read" "$APP_LOG" | tail -n 60 >&2 || true
+  exit 1
+fi
 echo "KÖL local Admin catalog governance staging smoke: PASS"

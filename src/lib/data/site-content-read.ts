@@ -1,5 +1,5 @@
 import "server-only";
-import { createClient } from "@supabase/supabase-js";
+import { connection } from "next/server";
 import { getServerSupabaseConfig } from "@/lib/supabase/types";
 
 import { isSupabaseMode } from "@/lib/data/data-source";
@@ -50,31 +50,41 @@ function safeAdUrl(value: unknown): string | null {
 
 export async function getActiveAdSlot(slot: string): Promise<PublicAd | null> {
   if (!isSupabaseMode() || !slots.has(slot)) return null;
+  // A campaign is time-dependent, so never prerender this read at build time.
+  await connection();
+  const diagnostic = (reason: string) => {
+    if (process.env.KOL_DEPLOYMENT_ENV === "staging") console.warn("KOL ad public read", slot, reason);
+  };
   try {
-    // Always read as the anonymous public audience, even when an editor is
-    // signed in. Editorial RLS allows staff to see drafts and unpaid campaigns.
+    // Use the same public REST endpoint as anonymous QA. Do not inherit editor
+    // cookies or privileged credentials; the existing RLS remains authoritative.
     const config = getServerSupabaseConfig();
-    if (!config.url || !config.publicKey) return null;
-    const client = createClient(config.url, config.publicKey, {
-      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-      global: { fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }) }
-    });
-    const {data: enabled,error: slotError} = await client.from("site_ad_slots")
-      .select("code").eq("code",slot).eq("is_active",true).maybeSingle();
-    if (slotError || enabled?.code !== slot) {
-      if (slotError && process.env.KOL_DEPLOYMENT_ENV === "staging") console.warn("KOL ad slot read failed", slot, slotError.code);
-      return null;
+    if (!config.url || !config.publicKey) { diagnostic("missing public configuration"); return null; }
+    const headers: Record<string,string> = { apikey: config.publicKey, Accept: "application/json" };
+    if (config.publicKey.startsWith("eyJ")) headers.Authorization = "Bearer " + config.publicKey;
+    async function rows(table: string, query: Record<string,string>) {
+      const url = new URL("/rest/v1/" + table, config.url);
+      url.search = new URLSearchParams(query).toString();
+      const response = await fetch(url, { headers, cache: "no-store" });
+      if (!response.ok) { diagnostic(table + " HTTP " + response.status); return []; }
+      const data: unknown = await response.json();
+      return Array.isArray(data) ? data : [];
     }
+    const enabled = await rows("site_ad_slots", {select:"code",code:"eq."+slot,is_active:"eq.true",limit:"1"});
+    if (enabled[0]?.code !== slot) { diagnostic("slot disabled or absent"); return null; }
     const now = new Date().toISOString();
-    const {data,error}=await client.from("site_ad_campaigns")
-      .select("id,slot_code,title_ru,title_ky,title_en,image_path,link_url,disclosure_label")
-      .eq("slot_code",slot).eq("status","active").lte("starts_at",now).gt("ends_at",now)
-      .order("priority",{ascending:true}).order("id",{ascending:true}).limit(1).maybeSingle();
-    if (error && process.env.KOL_DEPLOYMENT_ENV === "staging") console.warn("KOL ad campaign read failed", slot, error.code);
-    if (error || !data || data.slot_code!==slot || typeof data.id!=="string" ||
-        !uuidPattern.test(data.id) || typeof data.title_ru!=="string" || !data.title_ru.trim()) return null;
+    const data = (await rows("site_ad_campaigns", {
+      select:"id,slot_code,title_ru,title_ky,title_en,image_path,link_url,disclosure_label",
+      slot_code:"eq."+slot,status:"eq.active",starts_at:"lte."+now,ends_at:"gt."+now,
+      order:"priority.asc,id.asc",limit:"1"
+    }))[0];
+    if (!data) { diagnostic("no eligible campaign"); return null; }
+    if (data.slot_code!==slot || typeof data.id!=="string" ||
+        !uuidPattern.test(data.id) || typeof data.title_ru!=="string" || !data.title_ru.trim()) {
+      diagnostic("invalid public row"); return null;
+    }
     const link=safeAdUrl(data.link_url);
-    if (data.link_url!==null && !link) return null;
+    if (data.link_url!==null && !link) { diagnostic("invalid campaign link"); return null; }
     const image=typeof data.image_path==="string" &&
       /^\/media\/kol\/[a-zA-Z0-9_/-]+\.(?:png|jpe?g|webp)$/i.test(data.image_path)
       ? data.image_path : null;
@@ -82,7 +92,10 @@ export async function getActiveAdSlot(slot: string): Promise<PublicAd | null> {
       title_ky:typeof data.title_ky==="string"?data.title_ky:null,
       title_en:typeof data.title_en==="string"?data.title_en:null,
       image_path:image,link_url:link,disclosure_label:"Реклама"};
-  } catch {return null;}
+  } catch (error) {
+    diagnostic(error instanceof Error ? error.name : "unexpected error");
+    return null;
+  }
 }
 
 export async function getActivePromotions(type: "stay"|"tour"): Promise<PublicPromotion[]> {
