@@ -603,7 +603,7 @@ values (${sqlLiteral(assistantTourId)},${sqlLiteral(businessId)},'30000000-0000-
 insert into public.tour_schedules(id,tour_id,date,time,capacity,booked_count,status)
 values (${sqlLiteral(assistantScheduleId)},${sqlLiteral(assistantTourId)},${sqlLiteral(dates[0])},'10:00',4,1,'available');
 commit;`);
-await assistant.getByText("Подбор по датам",{exact:true}).click();
+await assistant.locator("details > summary").filter({hasText:"Подбор по датам"}).click();
 const filter=assistant.locator("form[data-assistant-filter]");
 await filter.locator('[name="location"]').fill("QA Assistant Bay");
 await filter.locator('[name="start"]').fill(dates[0]);
