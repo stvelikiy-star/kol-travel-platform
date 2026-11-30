@@ -15,6 +15,8 @@ const recognizedProperNames = new Set([
   "Три Короны Resort & SPA",
   "Три Короны Resort & SPA, Чолпон-Ата",
   "Aurora Lake Hotel",
+  // The official hotel name and Kyrgyz place name do not change in Kyrgyz.
+  "Aurora Lake Hotel, Бактуу-Долоноту",
   "Tamchy Breakfast",
   "Karakol Adventure"
 ]);

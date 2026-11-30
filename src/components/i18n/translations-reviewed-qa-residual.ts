@@ -3,11 +3,7 @@
  * booking IDs, provider names, and user-entered catalogue data are left intact.
  * Keep full reviewed phrases before shorter fragments in LanguageRuntime.
  */
-export const QA_REVIEWED_RU: Record<string, string> = {
-  "Booking waits for partner confirmation.": "Брондоо өнөктөштүн ырастоосун күтүп жатат.",
-  "Terminal cancellation status after an approved cancellation flow.": "Бекитилген жокко чыгаруу жол-жобосунан кийинки акыркы статус.",
-  "Terminal no-show status after an approved operational flow.": "Бекитилген тартиптен кийинки келбей калуунун акыркы статусу."
-};
+export const QA_REVIEWED_RU: Record<string, string> = {};
 
 export const QA_REVIEWED_EN: Record<string, string> = {
   "AI рекомендует рискованное действие": "AI recommends a risky action",

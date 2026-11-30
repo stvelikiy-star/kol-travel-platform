@@ -70,7 +70,7 @@ export default async function PartnerBookingDetailPage({ params, searchParams }:
                 <div>
                   <Badge variant="info">Детали бронирования партнёра</Badge>
                   <CardTitle className="mt-3 text-2xl">Детали брони</CardTitle>
-                  <CardDescription>{booking.id}</CardDescription>
+                  <CardDescription><span translate="no">{booking.id}</span></CardDescription>
                 </div>
                 <BookingStatusBadge status={booking.status} />
               </div>
@@ -251,13 +251,13 @@ function buildBookingTimeline(booking: PartnerBooking): PartnerTimelineStep[] {
 
 function statusDescription(status: BookingStatus, type: PartnerBooking["type"]) {
   const descriptions: Record<BookingStatus, string> = {
-    pending: "Booking waits for partner confirmation.",
+    pending: "Бронирование ожидает подтверждения партнёром.",
     confirmed: "Partner confirmed the booking.",
     checked_in: type === "stay" ? "Client checked in to stay." : "Not used for tour flow.",
     completed: "Booking is completed.",
-    cancelled: "Terminal cancellation status after an approved cancellation flow.",
+    cancelled: "Окончательный статус после утверждённой отмены бронирования.",
     rejected: "Partner rejected the pending booking and released trusted reserved inventory.",
-    no_show: "Terminal no-show status after an approved operational flow."
+    no_show: "Окончательный статус неявки гостя после утверждённой процедуры."
   };
 
   return descriptions[status];
