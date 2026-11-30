@@ -21,7 +21,7 @@ export type PublicGuestRating = {
 };
 
 const keyPattern = /^[a-z0-9_.-]{3,80}$/;
-const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const slots = new Set(["top_strip", "home_between", "catalog_inline", "detail_side", "cart_banner"]);
 
 export async function getPublishedSiteText(
@@ -62,14 +62,14 @@ export async function getActiveAdSlot(slot: string): Promise<PublicAd | null> {
     if (!config.url || !config.publicKey) { diagnostic("missing public configuration"); return null; }
     const headers: Record<string,string> = { apikey: config.publicKey, Accept: "application/json" };
     if (config.publicKey.startsWith("eyJ")) headers.Authorization = "Bearer " + config.publicKey;
-    async function rows(table: string, query: Record<string,string>) {
+    const rows = async (table: string, query: Record<string,string>) => {
       const url = new URL("/rest/v1/" + table, config.url);
       url.search = new URLSearchParams(query).toString();
       const response = await fetch(url, { headers, cache: "no-store" });
       if (!response.ok) { diagnostic(table + " HTTP " + response.status); return []; }
       const data: unknown = await response.json();
       return Array.isArray(data) ? data : [];
-    }
+    };
     const enabled = await rows("site_ad_slots", {select:"code",code:"eq."+slot,is_active:"eq.true",limit:"1"});
     if (enabled[0]?.code !== slot) { diagnostic("slot disabled or absent"); return null; }
     const now = new Date().toISOString();
