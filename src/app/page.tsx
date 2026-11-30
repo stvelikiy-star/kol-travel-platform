@@ -1,3 +1,4 @@
+import { PublicAdSlot } from "@/components/catalog/PublicAdSlot";
 import Image from "next/image";
 import Link from "next/link";
 import { FoodCard } from "@/components/cards/FoodCard";
@@ -66,6 +67,7 @@ export default async function Home() {
   return (
     <main className="kol-home min-h-screen bg-background bg-cover bg-center bg-no-repeat text-foreground"
       style={homeVisuals.background ? {backgroundImage: `linear-gradient(rgba(245,250,253,.80),rgba(245,250,253,.90)),url("${homeVisuals.background}")`} : undefined}>
+      <PublicAdSlot slot="top_strip" />
       <PublicHeader />
 
       <OriginalWinterStage />
@@ -93,6 +95,7 @@ export default async function Home() {
           <HomeSearchBar />
         </section>
 
+        <PublicAdSlot slot="home_between" />
         {homeVisuals.banner ? (
           <section aria-label="Баннер сайта" className="overflow-hidden rounded-2xl border border-border/70 bg-surface shadow-soft">
             {homeVisuals.bannerLink ? (

@@ -499,6 +499,30 @@ const restoreBanner=superPage.locator('form:has(input[name="content_key"][value=
 await contentSubmit(restoreBanner,"restored");
 await publicPage.goto(appBaseUrl+"/",{waitUntil:"domcontentloaded"});
 await publicPage.locator('img[src="'+bannerUrl+'"]').waitFor({timeout:15000});
+// Public advertising uses the anonymous audience, never editor privileges.
+const adFixtures = [["top_strip","/"],["home_between","/"],["catalog_inline","/stays"],["cart_banner","/cart"]];
+for (const [slot,path] of adFixtures) {
+ const adTitle = "QA campaign "+slot+" "+RUN_SUFFIX;
+ const {data:ad,error:adError} = await superAdminApi.from("site_ad_campaigns").insert({
+   slot_code:slot,advertiser_name:"QA ONLY",title_ru:adTitle,title_ky:adTitle,title_en:adTitle,
+   starts_at:new Date(Date.now()-60000).toISOString(),ends_at:new Date(Date.now()+3600000).toISOString(),
+   price_kgs:0,status:"draft",link_url:"/tours",disclosure_label:"Реклама",created_by:superAdminId
+ }).select("id").single();
+ if(adError||!ad?.id)throw Error("Ad fixture: "+adError?.message);
+ await publicPage.goto(appBaseUrl+path,{waitUntil:"domcontentloaded"});
+ assertEqual(await publicPage.locator('[data-ad-slot="'+slot+'"]').count(),0,"Draft campaign hidden");
+ const {error:activateError}=await superAdminApi.from("site_ad_campaigns").update({status:"active"}).eq("id",ad.id);
+ if(activateError)throw activateError;
+ await publicPage.goto(appBaseUrl+path,{waitUntil:"domcontentloaded"});
+ const rendered=publicPage.locator('[data-ad-slot="'+slot+'"]');
+ await rendered.getByText(adTitle,{exact:true}).filter({visible:true}).waitFor({timeout:15000});
+ assertEqual(await rendered.locator("a").getAttribute("rel"),"sponsored noopener noreferrer","Advertising link disclosure");
+ const {error:pauseError}=await superAdminApi.from("site_ad_campaigns").update({status:"paused"}).eq("id",ad.id);
+ if(pauseError)throw pauseError;
+ await publicPage.goto(appBaseUrl+path,{waitUntil:"domcontentloaded"});
+ assertEqual(await publicPage.locator('[data-ad-slot="'+slot+'"]').count(),0,"Paused campaign hidden");
+}
+console.log("Public ads browser: four slots, draft/active/paused and sponsored disclosure: PASS");
 await publicContext.close();
 console.log("OWNER visuals browser: real upload bytes, publish background/banner/link, restore, client denied: PASS");
 

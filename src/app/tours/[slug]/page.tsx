@@ -1,3 +1,4 @@
+import { PublicAdSlot } from "@/components/catalog/PublicAdSlot";
 import Link from "next/link";
 import { RealTourBookingPanel } from "@/components/booking/RealTourBookingPanel";
 import { TourBookingPanel } from "@/components/booking/TourBookingPanel";
@@ -38,6 +39,7 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
     <main className="min-h-screen bg-background text-foreground">
       <PublicHeader />
       <Container className="space-y-10 py-10">
+        <PublicAdSlot slot="detail_side" />
         <section className="kol-det grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
           <div className="space-y-6">
             <div className="flex flex-wrap gap-2"><Badge>{tour.location}</Badge><Badge variant="info">{tour.duration}</Badge>{tour.rating > 0 ? <Badge variant="success">★ {tour.rating}</Badge> : null}</div>

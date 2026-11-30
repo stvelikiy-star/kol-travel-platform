@@ -1,3 +1,4 @@
+import { PublicAdSlot } from "@/components/catalog/PublicAdSlot";
 import { CatalogSection } from "@/components/catalog/CatalogSection";
 import { presentationMedia } from "@/lib/presentation-media";
 import { CatalogToolbar } from "@/components/catalog/CatalogToolbar";
@@ -47,6 +48,7 @@ export default async function StaysPage({ searchParams }: { searchParams: PageSe
       <PublicHeader />
       <PageHero crumb="Жильё" glassLabel="Каталог" glassText="Отели · дома · лагеря" image={presentationMedia.kolStays} lead="Отели, гостевые дома, коттеджи и юрточные лагеря — выбирайте место отдыха по локации, формату и цене." number="01" titleAccent="Иссык-Куле" titleTop="Жильё на" />
       <Container className="py-10">
+        <PublicAdSlot slot="catalog_inline" />
         <CatalogSection
           description="От гостевых домов до премиум-вилл, коттеджей и юрточных лагерей по всему Иссык-Кулю."
           emptyState={<EmptyState actionLabel="Сбросить фильтры" description="Попробуйте изменить локацию, поиск или тип жилья." href="/stays" title="Жильё не найдено" />}

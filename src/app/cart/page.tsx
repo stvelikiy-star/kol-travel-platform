@@ -1,3 +1,4 @@
+import { PublicAdSlot } from "@/components/catalog/PublicAdSlot";
 import { CartPageClient } from "@/components/cart/CartPageClient";
 import { PublicFooter } from "@/components/layout/PublicFooter";
 import { PublicHeader } from "@/components/layout/PublicHeader";
@@ -10,6 +11,7 @@ export default function CartPage() {
       <PublicHeader />
       <PageHero crumb="Корзина" number="04" titleTop="Ваша" titleAccent="корзина" lead="Соберите еду и товары для отдыха в одной заявке." image="/kol-winter/scene-delivery.webp" glassLabel="Доставка KÖL" glassText="Еда · товары · заявка" />
       <Container className="space-y-8 py-10">
+        <PublicAdSlot slot="cart_banner" />
         <CartPageClient />
       </Container>
       <PublicFooter />

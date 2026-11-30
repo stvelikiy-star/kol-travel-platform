@@ -1,3 +1,4 @@
+import { PublicAdSlot } from "@/components/catalog/PublicAdSlot";
 import Link from "next/link";
 import { CartSummaryPreview } from "@/components/cart/CartSummaryPreview";
 import { FoodCard } from "@/components/cards/FoodCard";
@@ -67,6 +68,7 @@ export default async function DeliveryPage({ searchParams }: { searchParams: Pag
       <PageHero crumb="Доставка" glassLabel="Витрина" glassText="Еда и покупки" image={presentationMedia.kolDelivery} lead="Готовая еда, продукты и нужные товары — в одной витрине и одной корзине." number="03" titleAccent="для отдыха" titleTop="Доставка" />
 
       <Container className="space-y-10 py-10">
+        <PublicAdSlot slot="catalog_inline" />
         <section className="grid gap-6 lg:grid-cols-[1fr_320px] lg:items-start">
           <div className="space-y-8">
             <SectionTitle description="Выберите блюда или товары, добавьте их в одну корзину и оставьте единую заявку оператору." eyebrow="Доставка KÖL" title="Еда и покупки в одном месте" />
