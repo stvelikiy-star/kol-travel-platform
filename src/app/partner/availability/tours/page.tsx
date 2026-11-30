@@ -34,7 +34,8 @@ export default async function PartnerToursAvailabilityPage({ searchParams }: Par
     ? result.data
     : { tourSchedules: [], tours: [] };
   const closedTourDates = tourSchedules.filter((item) => item.status !== "available").length;
-  const groupsWithSeats = tourSchedules.filter((item) => item.capacity - item.bookedCount > 0).length;
+  const activeTourIds = new Set(tours.filter((tour) => tour.status === "active" && tour.price > 0).map((tour) => tour.id));
+  const groupsWithSeats = tourSchedules.filter((item) => activeTourIds.has(item.tourId) && item.status === "available" && item.capacity - item.bookedCount > 0).length;
   const exhaustedGroups = tourSchedules.filter((item) => item.capacity - item.bookedCount <= 0).length;
 
   return (
@@ -81,7 +82,7 @@ export default async function PartnerToursAvailabilityPage({ searchParams }: Par
       <PartnerInventoryPublishForm
         scopeType="tour_schedule"
         enabled={result.ok && result.source === "supabase"}
-        options={tours.filter((tour) => tour.status === "active").map((tour) => ({ id: tour.id, title: tour.title }))}
+        options={tours.filter((tour) => activeTourIds.has(tour.id)).map((tour) => ({ id: tour.id, title: tour.title }))}
       />
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -98,19 +99,13 @@ export default async function PartnerToursAvailabilityPage({ searchParams }: Par
 
             return (
               <PartnerAvailabilityCalendarCard
-                dates={(schedules.length > 0 || result.source !== "mock" ? schedules : [{
-                  id: "demo",
-                  tourId: tour.id,
-                  date: "2026-07-01",
-                  time: "10:00",
-                  capacity: 8,
-                  bookedCount: 0,
-                  status: "available"
-                }]).map((item) => {
+                live={result.source === "supabase"}
+                dates={schedules.map((item) => {
                   const freeSeats = item.capacity - item.bookedCount;
                   return {
                     date: item.date,
-                    label: `${item.time} · seats ${freeSeats}/${item.capacity}`,
+                    label: item.time,
+                    seats: { free: freeSeats, total: item.capacity },
                     status: item.status !== "available" ? "closed" as const : freeSeats <= 2 ? "limited" as const : "available" as const,
                     operation: result.source === "supabase" ? {
                       scopeType: "tour_schedule" as const,

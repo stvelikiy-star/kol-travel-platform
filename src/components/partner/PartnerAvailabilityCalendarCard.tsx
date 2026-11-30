@@ -1,3 +1,4 @@
+import { displayBusinessStatus } from "@/lib/i18n/status-labels";
 import { randomUUID } from "node:crypto";
 import { partnerAvailabilityFormAction, type PartnerAvailabilityScopeType } from "@/app/actions/partner/partnerAvailability";
 import { Badge, type BadgeVariant } from "@/components/ui/Badge";
@@ -28,6 +29,7 @@ export type PartnerAvailabilityDate = {
   label: string;
   status: PartnerAvailabilityDateStatus;
   operation?: PartnerAvailabilityOperation;
+  seats?: { free: number; total: number };
 };
 
 type PartnerAvailabilityCalendarCardProps = {
@@ -36,6 +38,7 @@ type PartnerAvailabilityCalendarCardProps = {
   dates: PartnerAvailabilityDate[];
   note?: string;
   className?: string;
+  live?: boolean;
 };
 
 const statusVariant: Record<PartnerAvailabilityDateStatus, BadgeVariant> = {
@@ -48,6 +51,7 @@ const statusVariant: Record<PartnerAvailabilityDateStatus, BadgeVariant> = {
 export function PartnerAvailabilityCalendarCard({
   className,
   dates,
+  live = false,
   note,
   title,
   type
@@ -61,23 +65,25 @@ export function PartnerAvailabilityCalendarCard({
           <div>
             <CardTitle>{title}</CardTitle>
             <CardDescription>
-              {hasOperationalControls
+              {live || hasOperationalControls
                 ? "Доступность загружается из базы и изменяется только через защищённую серверную операцию."
                 : "Демонстрационный календарь доступности партнёра."}
             </CardDescription>
           </div>
-          <Badge variant="info">{type}</Badge>
+          <Badge variant="info">{type === "room" ? "Номера" : type === "tour" ? "Туры" : type}</Badge>
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
+        {dates.length === 0 && <p className="text-sm text-muted">Нет опубликованных дат</p>}
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {dates.map((item) => (
             <div className="rounded-lg border border-border bg-background p-4" key={`${item.date}-${item.label}`}>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="font-semibold text-foreground">{item.date}</p>
-                <Badge variant={statusVariant[item.status]}>{item.status}</Badge>
+                <Badge variant={item.seats?.free === 0 && item.status !== "closed" ? "warning" : statusVariant[item.status]}>{item.seats?.free === 0 && item.status !== "closed" ? "Свободных мест нет" : displayBusinessStatus(item.status)}</Badge>
               </div>
               <p className="mt-2 text-sm leading-6 text-muted">{item.label}</p>
+              {item.seats && <p className="text-sm text-muted"><span>Свободных мест</span>: {item.seats.free}/{item.seats.total}</p>}
               {item.operation ? <OperationalControls item={item} /> : null}
             </div>
           ))}
@@ -86,7 +92,7 @@ export function PartnerAvailabilityCalendarCard({
           {note ?? "Closing dates affects only new orders/bookings. Accepted bookings/orders are not cancelled."}
         </div>
       </CardContent>
-      {!hasOperationalControls ? (
+      {!live && !hasOperationalControls ? (
         <CardFooter>
           <Button variant="secondary">Открыть дату (демо)</Button>
           <Button variant="outline">Закрыть дату (демо)</Button>

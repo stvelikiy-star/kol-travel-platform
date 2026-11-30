@@ -1,19 +1,11 @@
 import { displayBusinessStatus } from "@/lib/i18n/status-labels";
 import type { ReactNode } from "react";
 import { PartnerLayout } from "@/components/layout/PartnerLayout";
-import { PartnerCatalogStopRulesPanel } from "@/app/partner/catalog/_components/PartnerCatalogStopRulesPanel";
-import { PartnerStopScopeCard } from "@/components/partner/PartnerStopScopeCard";
-import { PartnerWarningCard } from "@/components/partner/PartnerWarningCard";
 import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/Card";
 import { getPartnerAvailabilityReadResult } from "@/lib/data/partner-availability-read";
 
-type PageProps = {
-  params: Promise<{
-    id: string;
-  }>;
-};
+type PageProps = { params: Promise<{ id: string }> };
 
 export function generateStaticParams() {
   return [];
@@ -22,121 +14,65 @@ export function generateStaticParams() {
 export default async function PartnerTourDetailPage({ params }: PageProps) {
   const { id } = await params;
   const result = await getPartnerAvailabilityReadResult();
-  const tour = result.ok ? result.data.tours.find((item) => item.id === id) : undefined;
-
-  if (!tour) {
-    return <NotFoundState />;
-  }
-
-  const schedules = result.ok ? result.data.tourSchedules.filter((schedule) => schedule.tourId === tour.id) : [];
+  if (!result.ok) return <NotFoundState unavailable />;
+  const tour = result.data.tours.find((item) => item.id === id);
+  if (!tour) return <NotFoundState />;
+  const schedules = result.data.tourSchedules.filter((item) => item.tourId === tour.id);
+  const mock = result.source === "mock";
 
   return (
     <PartnerLayout>
-      <Breadcrumb current="Детали" />
-      <PartnerCatalogStopRulesPanel context="tour" />
-
-      <section className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="space-y-5">
-          <Card>
-            <CardHeader>
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <Badge variant="info">Тур</Badge>
-                  <CardTitle className="mt-3 text-2xl">Управление туром</CardTitle>
-                  <CardDescription>{tour.id}</CardDescription>
+      <Card>
+        <CardHeader>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <Badge variant="info">Тур</Badge>
+              <CardTitle className="mt-3 text-2xl">{tour.title}</CardTitle>
+              <CardDescription>{tour.description}</CardDescription>
+            </div>
+            <Badge variant={tour.status === "active" || tour.status === "published" ? "success" : "warning"}>{displayBusinessStatus(tour.status)}</Badge>
+          </div>
+        </CardHeader>
+        <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <Info label="Цена за человека" value={tour.price > 0 ? `${tour.price} ${tour.currency}` : "Не указано"} />
+          <Info label="Продолжительность" value={tour.duration || "Не указано"} />
+          <Info label="Расположение" value={tour.location || "Не указано"} />
+          <Info label="Статус" value={displayBusinessStatus(tour.status)} />
+        </CardContent>
+        <CardFooter className="flex flex-wrap gap-2">
+          <StyledLink href="/partner/catalog/tours">Каталог туров партнёра</StyledLink>
+          <StyledLink href="/partner/availability/tours">Управление расписанием туров</StyledLink>
+          <StyledLink href="/partner/bookings">Бронирования</StyledLink>
+          {(tour.status === "active" || tour.status === "published") && <StyledLink href={`/tours/${tour.slug}`}>Просмотреть публичную страницу</StyledLink>}
+        </CardFooter>
+      </Card>
+      {mock && <Card><CardContent className="p-4 text-sm text-muted">Демонстрационный режим. Изменение реальных данных недоступно.</CardContent></Card>}
+      <Card>
+        <CardHeader>
+          <CardTitle>Расписание</CardTitle>
+          <CardDescription>Закрытие отправления блокирует только новые бронирования тура. Подтверждённые брони, вместимость, занятые места и оплата остаются неизменными.</CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {schedules.length === 0 ? <p className="text-sm text-muted">Нет опубликованных дат</p> : schedules.map((schedule) => {
+            const free = schedule.capacity - schedule.bookedCount;
+            const open = tour.status === "active" && schedule.status === "available" && free > 0 && tour.price > 0;
+            const label = schedule.status === "available" && free === 0 ? "Свободных мест нет" : !open && schedule.status === "available" ? "Недоступно" : displayBusinessStatus(schedule.status);
+            return (
+              <div className="space-y-3 rounded-lg border border-border bg-background p-4" key={schedule.id}>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-semibold text-foreground">{schedule.date} · {schedule.time}</p>
+                  <Badge variant={open ? "success" : "warning"}>{label}</Badge>
                 </div>
-                <Badge variant={tour.status === "active" ? "success" : "warning"}>{displayBusinessStatus(tour.status)}</Badge>
+                <Info label="Вместимость" value={String(schedule.capacity)} />
+                <Info label="Забронировано мест:" value={String(schedule.bookedCount)} />
+                <Info label="Свободных мест" value={String(free)} />
               </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <p className="text-lg font-semibold text-foreground">{tour.title}</p>
-              <p className="text-sm leading-6 text-muted">{tour.description}</p>
-              <div className="grid gap-3 md:grid-cols-4">
-                <Info label="Цена" value={`${tour.price} ${tour.currency}`} />
-                <Info label="Продолжительность" value={tour.duration} />
-                <Info label="Расположение" value={tour.location} />
-                <Info label="Статус" value={displayBusinessStatus(tour.status)} />
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Расписание</CardTitle>
-              <CardDescription>Расписание туров этого бизнеса доступно только для просмотра.</CardDescription>
-            </CardHeader>
-            <CardContent className="grid gap-3 md:grid-cols-2">
-              {(schedules.length > 0 || result.source !== "mock" ? schedules : [{ tourId: tour.id, date: "2026-07-01", time: "10:00", capacity: 8, bookedCount: 3, status: "available" }]).map((schedule) => (
-                <div className="rounded-lg border border-border bg-background p-4" key={`${schedule.tourId}:${schedule.date}:${schedule.time}`}>
-                  <div className="flex items-center justify-between gap-3">
-                    <p className="font-semibold text-foreground">{schedule.date} · {schedule.time}</p>
-                    <Badge variant={schedule.status === "available" ? "success" : "warning"}>{displayBusinessStatus(schedule.status)}</Badge>
-                  </div>
-                  <p className="mt-2 text-sm text-muted">
-                    Забронировано мест: {schedule.bookedCount} / {schedule.capacity}
-                  </p>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-
-          <PartnerWarningCard
-            description="Остановка тура блокирует только новые бронирования. Принятые бронирования сохраняются."
-            items={[
-              "Новые бронирования этого тура заблокированы",
-              "Принятые бронирования сохраняются",
-              "Тур не удаляется из системы",
-              "Отмена подтверждённой брони требует решения администратора"
-            ]}
-            title="Правила остановки тура"
-            tone="warning"
-          />
-        </div>
-
-        <aside className="space-y-5 xl:sticky xl:top-6 xl:self-start">
-          <Card>
-            <CardHeader>
-              <CardTitle>Видимость</CardTitle>
-              <CardDescription>Демонстрация видимости и статуса бронирования.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <Info label="Видимость на сайте (демо)" value="отображается" />
-              <Info label="Статус бронирования (демо)" value="открыто для новых бронирований" />
-            </CardContent>
-            <CardFooter>
-              <Button>Редактировать (демо)</Button>
-              <StyledLink href={`/tours/${tour.slug}`}>Просмотреть публичную страницу (демо)</StyledLink>
-              <StyledLink href="/partner/catalog">Назад к каталогу</StyledLink>
-            </CardFooter>
-          </Card>
-
-          <PartnerStopScopeCard
-            affectedArea={tour.title}
-            description="Приостановить новые бронирования выбранного тура."
-            safetyNote="Остановка тура блокирует только новые бронирования. Принятые бронирования сохраняются."
-            scopeType="tour"
-            status="active"
-            title="Остановка бронирования тура"
-          />
-        </aside>
-      </section>
+            );
+          })}
+        </CardContent>
+        <CardFooter><StyledLink href="/partner/availability/tours">Управление расписанием туров</StyledLink></CardFooter>
+      </Card>
     </PartnerLayout>
-  );
-}
-
-function Breadcrumb({ current }: { current: string }) {
-  return (
-    <Card>
-      <CardContent className="flex flex-wrap items-center gap-2 p-4 text-sm font-medium text-muted">
-        <StyledLink href="/partner">Партнёр</StyledLink>
-        <span>/</span>
-        <StyledLink href="/partner/catalog">Каталог</StyledLink>
-        <span>/</span>
-        <span>Туры</span>
-        <span>/</span>
-        <span className="text-foreground">{current}</span>
-      </CardContent>
-    </Card>
   );
 }
 
@@ -157,18 +93,16 @@ function StyledLink({ children, href }: { children: ReactNode; href: string }) {
   );
 }
 
-function NotFoundState() {
+function NotFoundState({ unavailable = false }: { unavailable?: boolean }) {
   return (
     <PartnerLayout>
       <Card>
         <CardHeader>
-          <Badge className="w-fit" variant="warning">Не найдено</Badge>
-          <CardTitle>Тур не найден</CardTitle>
+          <Badge className="w-fit" variant="warning">{unavailable ? "Недоступно" : "Не найдено"}</Badge>
+          <CardTitle>{unavailable ? "Расписание туров недоступно: безопасное чтение данных не удалось." : "Тур не найден"}</CardTitle>
           <CardDescription>Тур недоступен или не принадлежит авторизованному бизнесу.</CardDescription>
         </CardHeader>
-        <CardFooter>
-          <StyledLink href="/partner/catalog">Назад к каталогу</StyledLink>
-        </CardFooter>
+        <CardFooter><StyledLink href="/partner/catalog/tours">Назад к каталогу</StyledLink></CardFooter>
       </Card>
     </PartnerLayout>
   );

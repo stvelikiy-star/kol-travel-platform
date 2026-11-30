@@ -92,11 +92,11 @@ function mapTour(row: unknown, businessId: string): PartnerTour | null {
     !nonEmptyString(row.id) ||
     !nonEmptyString(row.slug) ||
     !nonEmptyString(row.title) ||
-    !nonEmptyString(row.description) ||
+    !(row.description === null || typeof row.description === "string") ||
     !finiteNumber(row.price) ||
     row.price < 0 ||
     !nonEmptyString(row.currency) ||
-    !nonEmptyString(row.duration) ||
+    !(row.duration === null || typeof row.duration === "string") ||
     !nonEmptyString(row.location) ||
     !nonEmptyString(row.status)
   ) {
@@ -108,10 +108,10 @@ function mapTour(row: unknown, businessId: string): PartnerTour | null {
     businessId,
     slug: row.slug,
     title: row.title,
-    description: row.description,
+    description: typeof row.description === "string" ? row.description : "",
     price: row.price,
     currency: row.currency,
-    duration: row.duration,
+    duration: typeof row.duration === "string" ? row.duration : "",
     location: row.location,
     status: row.status
   };

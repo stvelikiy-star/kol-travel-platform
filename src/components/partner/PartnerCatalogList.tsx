@@ -90,6 +90,9 @@ export function PartnerCatalogList({
                 {domain === "stays" && (
                   <a className="inline-flex min-h-11 items-center rounded-md border border-border bg-background px-4 text-sm font-semibold text-primary" href={`/partner/catalog/stays/${item.id}`}>Номера</a>
                 )}
+                {domain === "tours" && (
+                  <a className="inline-flex min-h-11 items-center rounded-md border border-border bg-background px-4 text-sm font-semibold text-primary" href={`/partner/catalog/tours/${item.id}`}>Расписание</a>
+                )}
                 {writable ? <PartnerCatalogItemWritePanel categories={categories} domain={domain} item={item} /> : null}
               </CardContent>
             </Card>
