@@ -92,3 +92,22 @@ export async function getVerifiedGuestRatings(type:"stay"|"tour", ids:string[]):
        typeof v.review_count==="number"&&Number.isInteger(v.review_count)&&v.review_count>0);
   }catch{return [];}
 }
+
+/** One scoped public read; only published, explicitly requested text blocks. */
+export async function getPublishedSiteTextBlocks(keys: readonly string[]): Promise<Record<string, Partial<Record<SiteLocale, string>>>> {
+  const result: Record<string, Partial<Record<SiteLocale, string>>> = {};
+  if (!isSupabaseMode() || !keys.length || keys.length > 30 || keys.some(key => !keyPattern.test(key))) return result;
+  try {
+    const client = await createSupabaseServerClient();
+    if (!client) return result;
+    const { data, error } = await client.from("site_content").select("content_key,locale,value")
+      .eq("status", "published").in("content_key", [...keys]).in("locale", ["ru","ky","en"]);
+    if (error || !Array.isArray(data)) return result;
+    for (const row of data) {
+      if (!keys.includes(row.content_key) || !["ru","ky","en"].includes(row.locale) ||
+          typeof row.value !== "string" || !row.value.trim() || row.value.length > 2000) continue;
+      (result[row.content_key] ??= {})[row.locale as SiteLocale] = row.value;
+    }
+    return result;
+  } catch { return {}; }
+}

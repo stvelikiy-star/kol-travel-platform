@@ -17,16 +17,20 @@ import { getPublicShopReadResult } from "@/lib/data/public-shop-read";
 import { getPublicStaysReadResult } from "@/lib/data/public-stays-read";
 import { getPublicToursReadResult } from "@/lib/data/public-tours-read";
 import { presentationMedia } from "@/lib/presentation-media";
+import { getPublishedSiteTextBlocks } from "@/lib/data/site-content-read";
+import { LocalizedSiteText } from "@/components/i18n/LocalizedSiteText";
+import { HOME_CONTENT_KEYS } from "@/lib/data/site-content-keys";
 import { getHomeVisuals } from "@/lib/data/home-visuals-read";
 
 export default async function Home() {
-  const [staysResult, toursResult, foodResult, shopResult, partnersResult, homeVisuals] = await Promise.all([
+  const [staysResult, toursResult, foodResult, shopResult, partnersResult, homeVisuals, homeText] = await Promise.all([
     getPublicStaysReadResult(),
     getPublicToursReadResult(),
     getPublicFoodReadResult(),
     getPublicShopReadResult(),
     getPublicPartnersReadResult(),
-    getHomeVisuals()
+    getHomeVisuals(),
+    getPublishedSiteTextBlocks(HOME_CONTENT_KEYS)
   ]);
   const stays = staysResult.items;
   const tours = toursResult.items;
@@ -82,8 +86,8 @@ export default async function Home() {
         <section id="search" className="kol-search-lift relative z-10 -mt-10 rounded-2xl border border-border/90 bg-surface/96 p-3 shadow-soft backdrop-blur sm:-mt-12 sm:p-4 lg:-mt-16 lg:p-5">
           <div className="mb-3 flex flex-wrap items-end justify-between gap-2 px-1">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Начните с главного</p>
-              <p className="mt-1 text-sm text-muted">Выберите направление — дальше KÖL поможет сузить выбор.</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary"><LocalizedSiteText values={homeText["home.search.eyebrow"]} fallback="Начните с главного" /></p>
+              <p className="mt-1 text-sm text-muted"><LocalizedSiteText values={homeText["home.hero.subtitle"]} fallback="Выберите направление — дальше KÖL поможет сузить выбор." /></p>
             </div>
           </div>
           <HomeSearchBar />
@@ -106,8 +110,8 @@ export default async function Home() {
 
         <section className="kol-reveal-soft space-y-5" aria-labelledby="kol-directions-heading">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Всё для поездки</p>
-            <h2 id="kol-directions-heading" className="mt-2 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">Выберите направление</h2>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary"><LocalizedSiteText values={homeText["home.directions.eyebrow"]} fallback="Всё для поездки" /></p>
+            <h2 id="kol-directions-heading" className="mt-2 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl"><LocalizedSiteText values={homeText["home.directions.title"]} fallback="Выберите направление" /></h2>
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -156,12 +160,12 @@ export default async function Home() {
           <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/60 to-slate-950/5" />
           <div className="relative flex min-h-[300px] items-center p-6 sm:min-h-[330px] sm:p-10 lg:p-12">
             <div className="max-w-[780px]">
-              <Badge className="border-white/20 bg-white text-slate-950">Не знаете, с чего начать?</Badge>
+              <Badge className="border-white/20 bg-white text-slate-950"><LocalizedSiteText values={homeText["home.guide.badge"]} fallback="Не знаете, с чего начать?" /></Badge>
               <h2 id="kol-winter-guide-heading" className="mt-5 max-w-[780px] text-3xl font-semibold leading-[1.16] tracking-tight text-white drop-shadow-md sm:text-4xl">
-                Сначала выберите место для отдыха. Впечатления добавятся по пути.
+                <LocalizedSiteText values={homeText["home.guide.title"]} fallback="Сначала выберите место для отдыха. Впечатления добавятся по пути." />
               </h2>
               <p className="mt-5 max-w-[700px] text-base leading-7 text-white/95 drop-shadow-md">
-                Откройте жильё, выберите подходящий район и даты, а затем добавьте туры, доставку и трансфер вокруг своей поездки.
+                <LocalizedSiteText values={homeText["home.guide.description"]} fallback="Откройте жильё, выберите подходящий район и даты, а затем добавьте туры, доставку и трансфер вокруг своей поездки." />
               </p>
             </div>
           </div>
@@ -207,8 +211,8 @@ export default async function Home() {
         <section className="kol-num space-y-6" aria-labelledby="kol-how-heading">
           <div className="kol-sh kol-rvl max-w-3xl space-y-3">
             <p className="text-sm font-semibold uppercase tracking-wide text-primary">Как это работает</p>
-            <h2 id="kol-how-heading" className="text-2xl font-semibold leading-tight text-foreground sm:text-3xl">Четыре шага до заявки</h2>
-            <p className="text-base leading-7 text-muted">Заявка не гарантирует бронь — детали подтверждает исполнитель.</p>
+            <h2 id="kol-how-heading" className="text-2xl font-semibold leading-tight text-foreground sm:text-3xl"><LocalizedSiteText values={homeText["home.steps.title"]} fallback="Четыре шага до заявки" /></h2>
+            <p className="text-base leading-7 text-muted"><LocalizedSiteText values={homeText["home.steps.description"]} fallback="Заявка не гарантирует бронь — детали подтверждает исполнитель." /></p>
           </div>
           <div className="kol-steps">
             {[

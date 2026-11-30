@@ -374,3 +374,9 @@ html[lang="ky"] .kol-category-brand-overlay,
 html[lang="en"] .kol-category-brand-overlay { display: flex; }
 html[lang="ky"] .kol-category-brand-en,
 html[lang="en"] .kol-category-brand-ky { display: none; }
+
+/* Published editorial text follows the active KÖL language, not fragment translation. */
+.kol-editor-copy { display: none; }
+html[lang="ru"] .kol-editor-copy[data-kol-editor-locale~="ru"],
+html[lang="ky"] .kol-editor-copy[data-kol-editor-locale~="ky"],
+html[lang="en"] .kol-editor-copy[data-kol-editor-locale~="en"] { display: inline; }

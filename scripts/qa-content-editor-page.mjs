@@ -15,3 +15,14 @@ test("unavailable source is not replaced with fake data",()=>{
  assert.match(page,/Существующие страницы сайта остаются без изменений/);
  assert.doesNotMatch(page,/getMock/);
 });
+
+test("published home content has a locale-aware public read and preserves editorial text",()=>{
+ const home=readFileSync("src/app/page.tsx","utf8");
+ const read=readFileSync("src/lib/data/site-content-read.ts","utf8");
+ const component=readFileSync("src/components/i18n/LocalizedSiteText.tsx","utf8");
+ assert.match(home,/getPublishedSiteTextBlocks\(HOME_CONTENT_KEYS\)/);
+ assert.match(read,/\.eq\("status", "published"\)\.in\("content_key",/);
+ assert.match(component,/translate="no"/);
+ assert.match(component,/missing\.join/);
+ assert.match(page,/HOME_CONTENT_KEYS\.map/);
+});
