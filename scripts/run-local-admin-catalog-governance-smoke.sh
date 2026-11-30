@@ -106,6 +106,15 @@ GRANT SELECT ON private.payment_provider_events TO service_role;
 NOTIFY pgrst, 'reload schema';
 KOL_OWNER_FINANCE_LOCAL
 
+# Use the existing release SQL in the same disposable local browser fixture.
+for content_file in \
+  kol-content-admin-core-20261121.sql \
+  kol-content-publish-rpc-20261121.sql \
+  kol-site-visuals-storage-20261123.sql; do
+  psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f "ops/release-sql/$content_file" >/dev/null
+done
+psql "$DB_URL" -X -v ON_ERROR_STOP=1 -c "NOTIFY pgrst, 'reload schema';" >/dev/null
+
 npm run build >/dev/null
 npm run start -- -H 127.0.0.1 -p "$APP_PORT" >"$APP_LOG" 2>&1 &
 APP_PID=$!

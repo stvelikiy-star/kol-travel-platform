@@ -398,6 +398,110 @@ await superPage.getByText("Разница признанных комиссий 
 console.log("OWNER finance browser: real journal 150 - adjustment 30 - costs 70 = accrued 50 KGS: PASS");
 
 
+
+/* Actual published content and storage readback, in this disposable environment. */
+const contentKey = "home.hero.subtitle";
+const editorial = {ru:"Проверка публикации KOL "+RUN_SUFFIX,ky:"Жарыялоону текшерүү KOL "+RUN_SUFFIX,en:"Editorial publication check KOL "+RUN_SUFFIX};
+const publicContext = await browser.newContext();
+const publicPage = await publicContext.newPage();
+async function contentPage() {
+  await superPage.goto(appBaseUrl+"/admin/content",{waitUntil:"domcontentloaded"});
+  await superPage.locator('form:has(input[name="content_key"][list])').waitFor({timeout:15000});
+}
+async function contentSubmit(form, result) {
+  await Promise.all([
+    superPage.waitForURL(url=>url.pathname==="/admin/content"&&url.searchParams.get("result")===result,{timeout:20000}),
+    form.locator('button[type="submit"]').click()
+  ]);
+}
+async function saveText(locale,value) {
+  await contentPage();
+  const form=superPage.locator('form:has(input[name="content_key"][list])');
+  await form.locator('input[name="content_key"]').fill(contentKey);
+  await form.locator('select[name="locale"]').selectOption(locale);
+  await form.locator('textarea[name="value"]').fill(value);
+  await contentSubmit(form,"saved");
+}
+async function publishText(locale) {
+  await contentPage();
+  const form=superPage.locator('form:has(input[name="content_key"][value="'+contentKey+'"]):has(input[name="locale"][value="'+locale+'"]):has(input[name="version"])').filter({has:superPage.getByRole("button",{name:/^Опубликовать v/})});
+  await contentSubmit(form,"published");
+}
+async function assertHomepage(locale,value) {
+  await publicPage.goto(appBaseUrl+"/",{waitUntil:"domcontentloaded"});
+  await publicPage.waitForFunction(()=>!!document.documentElement.dataset.kolLocale);
+  if(await publicPage.locator("html").getAttribute("lang")!==locale) {
+    await publicPage.locator('[data-language-option="'+locale+'"]:visible').first().click();
+  }
+  await publicPage.waitForFunction(l=>document.documentElement.lang===l,locale);
+  await publicPage.getByText(value,{exact:true}).filter({visible:true}).waitFor({timeout:15000});
+}
+for(const [locale,value] of Object.entries(editorial)){
+  await saveText(locale,value);
+  const {data,error}=await anonApi.from("site_content").select("value").eq("content_key",contentKey).eq("locale",locale);
+  if(error)throw error;
+  assertEqual(data?.length??0,0,"Draft must not be public");
+  await publishText(locale);
+  await assertHomepage(locale,value);
+}
+const {error:forbiddenContent}=await clientApi.rpc("kol_site_content_write_v1",{p_operation:"draft",p_key:contentKey,p_locale:"ru",p_value:"unauthorized",p_version:null});
+if(!forbiddenContent)throw Error("Client edited site content");
+await saveText("ru",editorial.ru+" second");
+await assertHomepage("ru",editorial.ru);
+await publishText("ru");
+await assertHomepage("ru",editorial.ru+" second");
+await contentPage();
+const restoreForm=superPage.locator('form:has(input[name="content_key"][value="'+contentKey+'"]):has(input[name="locale"][value="ru"]):has(input[name="version"][value="1"])').filter({has:superPage.getByRole("button",{name:"Восстановить",exact:true})});
+await contentSubmit(restoreForm,"restored");
+await assertHomepage("ru",editorial.ru);
+console.log("OWNER content browser: draft privacy, RU/KY/EN publish, edit and restore on homepage: PASS");
+
+const png=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=","base64");
+const {error:forbiddenUpload}=await clientApi.storage.from("site-visuals").upload("banner/00000000-0000-4000-8000-000000000001.png",png,{contentType:"image/png",upsert:false});
+if(!forbiddenUpload)throw Error("Client uploaded site visual");
+async function uploadVisual(kind) {
+  await contentPage();
+  const form=superPage.locator('form:has(input[name="kind"][value="'+kind+'"])');
+  await form.locator('input[name="file"]').setInputFiles({name:"qa.png",mimeType:"image/png",buffer:png});
+  await contentSubmit(form,"uploaded");
+  const url=queryDbScalar("select value from public.site_content where content_key="+sqlLiteral("home.visual."+kind)+" and locale='ru' and status='draft'");
+  if(!url.startsWith(supabaseUrl.replace(/\/$/,"")+"/storage/v1/object/public/site-visuals/"+kind+"/"))throw Error("Unexpected uploaded URL");
+  const response=await fetch(url);
+  if(!response.ok||!Buffer.from(await response.arrayBuffer()).equals(png))throw Error("Stored image bytes mismatch");
+  return url;
+}
+async function publishVisual(kind) {
+  await contentPage();
+  const form=superPage.locator('form:has(input[name="content_key"][value="home.visual.'+kind+'"]):has(input[name="version"])').filter({has:superPage.getByRole("button",{name:"Опубликовать изображение",exact:true})});
+  await contentSubmit(form,"published");
+}
+const backgroundUrl=await uploadVisual("background");
+await publishVisual("background");
+const bannerUrl=await uploadVisual("banner");
+await publishVisual("banner");
+await contentPage();
+await superPage.locator('input[name="banner_link"]').fill("/tours");
+await contentSubmit(superPage.locator('form:has(input[name="banner_link"])'),"saved");
+await contentPage();
+await contentSubmit(superPage.locator('form:has(input[name="content_key"][value="home.visual.banner_link"])').filter({has:superPage.getByRole("button",{name:"Опубликовать ссылку баннера",exact:true})}),"published");
+await publicPage.goto(appBaseUrl+"/",{waitUntil:"domcontentloaded"});
+const publicBanner=publicPage.locator('img[src="'+bannerUrl+'"]');
+await publicBanner.waitFor({timeout:15000});
+assertEqual(await publicBanner.locator("..").getAttribute("href"),"/tours","Published banner link");
+if(!(await publicPage.locator("main.kol-home").getAttribute("style"))?.includes(backgroundUrl))throw Error("Published background not rendered");
+const secondBannerUrl=await uploadVisual("banner");
+if(secondBannerUrl===bannerUrl)throw Error("Image upload overwrote previous object");
+await publishVisual("banner");
+await publicPage.goto(appBaseUrl+"/",{waitUntil:"domcontentloaded"});
+await publicPage.locator('img[src="'+secondBannerUrl+'"]').waitFor({timeout:15000});
+await contentPage();
+const restoreBanner=superPage.locator('form:has(input[name="content_key"][value="home.visual.banner"]):has(input[name="version"][value="1"])').filter({has:superPage.getByRole("button",{name:"Восстановить",exact:true})});
+await contentSubmit(restoreBanner,"restored");
+await publicPage.goto(appBaseUrl+"/",{waitUntil:"domcontentloaded"});
+await publicPage.locator('img[src="'+bannerUrl+'"]').waitFor({timeout:15000});
+await publicContext.close();
+console.log("OWNER visuals browser: real upload bytes, publish background/banner/link, restore, client denied: PASS");
+
 const supportContext = await browser.newContext();
 const supportPage = await supportContext.newPage();
 await loginBrowser(supportPage, "supportAdmin", "/admin/catalog/products");

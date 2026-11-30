@@ -12,7 +12,12 @@ export function safeSiteVisualUrl(value: string): string | null {
   try {
     const base = new URL(config.url);
     const url = new URL(value);
-    if (url.protocol !== "https:" || url.origin !== base.origin ||
+    // The existing disposable local Supabase runner has HTTP only.
+    // Never permit HTTP on hosted staging or Production.
+    const localQa = process.env.KOL_DEPLOYMENT_ENV === "staging" &&
+      base.protocol === "http:" && base.port === "54321" &&
+      ["127.0.0.1", "localhost"].includes(base.hostname);
+    if ((url.protocol !== "https:" && !(localQa && url.protocol === "http:")) || url.origin !== base.origin ||
         !/^\/storage\/v1\/object\/public\/site-visuals\/(background|banner)\/[a-f0-9-]{36}\.(jpg|png|webp)$/.test(url.pathname) ||
         url.search || url.hash || url.username || url.password) return null;
     return url.toString();
