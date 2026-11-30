@@ -543,6 +543,39 @@ console.log("Public ads browser: four slots, draft/active/paused and sponsored d
 await publicContext.close();
 console.log("OWNER visuals browser: real upload bytes, publish background/banner/link, restore, client denied: PASS");
 
+// Same signed-in OWNER browser, separate public-answer preview.
+const kbKey="qa_assistant_"+RUN_SUFFIX.replaceAll("-","_");
+const kbTitles={ru:"Карбункул проверка",ky:"Карбункул текшерүү",en:"Carbuncle verification"};
+for(const [locale,title] of Object.entries(kbTitles)){
+ const {error}=await superAdminApi.from("kol_ai_materials_v1").insert({
+  material_key:kbKey,locale,kind:"faq",audience:"public",title,body:title+" approved",status:"published"
+ });
+ if(error)throw error;
+}
+for(const audience of ["staff","public"]){
+ const {error}=await superAdminApi.from("kol_ai_materials_v1").insert({
+  material_key:kbKey+"_"+audience,locale:"ru",kind:"faq",audience,title:"Карбункул закрытый",body:"QA PRIVATE SENTINEL",status:audience==="staff"?"published":"draft"
+ });
+ if(error)throw error;
+}
+await superPage.goto(appBaseUrl+"/",{waitUntil:"domcontentloaded"});
+await superPage.getByRole("button",{name:"Открыть помощника",exact:true}).click();
+const assistant=superPage.getByRole("region",{name:"Помощник KÖL",exact:true});
+await assistant.getByRole("textbox").fill("Карбункул");
+await assistant.getByRole("button",{name:"Найти ответ",exact:true}).click();
+await assistant.getByText(kbTitles.ru+" approved",{exact:true}).waitFor({timeout:15000});
+assertEqual(await assistant.getByText("QA PRIVATE SENTINEL",{exact:true}).count(),0,"Private or draft KB leaked");
+await assistant.getByRole("textbox").fill("Возврат платежа");
+await assistant.getByRole("button",{name:"Найти ответ",exact:true}).click();
+await assistant.getByText("Для этого вопроса нужна помощь сотрудника.",{exact:true}).waitFor({timeout:15000});
+await superPage.getByRole("button",{name:"Закрыть",exact:true}).first().click();
+const guestAssistantContext=await browser.newContext();
+const guestAssistantPage=await guestAssistantContext.newPage();
+await guestAssistantPage.goto(appBaseUrl+"/",{waitUntil:"domcontentloaded"});
+assertEqual(await guestAssistantPage.getByRole("button",{name:"Открыть помощника",exact:true}).count(),0,"Guest has staff preview");
+await guestAssistantContext.close();
+console.log("Assistant browser: published public KB, private/draft exclusion, payment handoff, guest denied: PASS");
+
 const supportContext = await browser.newContext();
 const supportPage = await supportContext.newPage();
 await loginBrowser(supportPage, "supportAdmin", "/admin/catalog/products");

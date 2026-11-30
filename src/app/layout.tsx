@@ -3,6 +3,9 @@ import { CartProvider } from "@/components/cart/CartRuntime";
 import { LanguageRuntime } from "@/components/i18n/LanguageRuntime";
 import { KolAmbientBackground } from "@/components/visual/KolAmbientBackground";
 import { MediaResilienceRuntime } from "@/components/visual/MediaResilienceRuntime";
+import { KolVisitorAssistant } from "@/components/visitor/KolVisitorAssistant";
+import { isAssistantPreviewEnabled } from "@/lib/assistant/preview-gate";
+import { requireRole } from "@/lib/auth/roles";
 import { getDataSourceMode } from "@/lib/data/data-source";
 import "./globals.css";
 import "./kol-redesign.css";
@@ -13,9 +16,10 @@ export const metadata: Metadata = {
     "KÖL объединяет жильё, туры, доставку еды и товаров и рабочие кабинеты экосистемы Иссык-Куля."
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children
 }: Readonly<{ children: React.ReactNode }>) {
+  const showAssistant = isAssistantPreviewEnabled() && (await requireRole(["super_admin","content_manager"])).ok;
   return (
     <html lang="ru" data-kol-data-source-mode={getDataSourceMode()}>
       <body id="top" className="pb-[calc(4.5rem+env(safe-area-inset-bottom))] sm:pb-24">
@@ -25,6 +29,7 @@ export default function RootLayout({
           <div className="relative z-1">{children}</div>
           <MediaResilienceRuntime />
           <LanguageRuntime />
+          {showAssistant && <KolVisitorAssistant />}
         </CartProvider>
       </body>
     </html>
