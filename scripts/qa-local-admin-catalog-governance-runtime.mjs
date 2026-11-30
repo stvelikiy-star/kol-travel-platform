@@ -504,7 +504,7 @@ const adFixtures = [["top_strip","/"],["home_between","/"],["catalog_inline","/s
 for (const [slot,path] of adFixtures) {
  const adTitle = "QA campaign "+slot+" "+RUN_SUFFIX;
  const {data:ad,error:adError} = await superAdminApi.from("site_ad_campaigns").insert({
-   slot_code:slot,advertiser_name:"QA ONLY",title_ru:adTitle,title_ky:adTitle,title_en:adTitle,
+   slot_code:slot,advertiser_name:"QA ONLY",title_ru:adTitle,title_ky:adTitle+" KG",title_en:adTitle+" EN",
    starts_at:new Date(Date.now()-60000).toISOString(),ends_at:new Date(Date.now()+3600000).toISOString(),
    price_kgs:0,status:"draft",link_url:"/tours",disclosure_label:"Реклама",created_by:superAdminId
  }).select("id").single();
@@ -513,9 +513,26 @@ for (const [slot,path] of adFixtures) {
  assertEqual(await publicPage.locator('[data-ad-slot="'+slot+'"]').count(),0,"Draft campaign hidden");
  const {error:activateError}=await superAdminApi.from("site_ad_campaigns").update({status:"active"}).eq("id",ad.id);
  if(activateError)throw activateError;
+ const {data:publicSlot,error:slotError}=await anonApi.from("site_ad_slots").select("code").eq("code",slot).eq("is_active",true).maybeSingle();
+ if(slotError||publicSlot?.code!==slot)throw Error("Public slot "+slot+": "+(slotError?.message??"not enabled"));
+ const now=new Date().toISOString();
+ const {data:publicAd,error:publicAdError}=await anonApi.from("site_ad_campaigns")
+   .select("id,slot_code,title_ru,title_ky,title_en,image_path,link_url,disclosure_label")
+   .eq("slot_code",slot).eq("status","active").lte("starts_at",now).gt("ends_at",now)
+   .order("priority",{ascending:true}).order("id",{ascending:true}).limit(1).maybeSingle();
+ if(publicAdError||publicAd?.id!==ad.id)throw Error("Anonymous campaign read "+slot+": "+(publicAdError?.message??"unexpected record"));
+ console.log("Public campaign API read "+slot+": PASS");
  await publicPage.goto(appBaseUrl+path,{waitUntil:"domcontentloaded"});
  const rendered=publicPage.locator('[data-ad-slot="'+slot+'"]');
- await rendered.getByText(adTitle,{exact:true}).filter({visible:true}).waitFor({timeout:15000});
+ try {
+   await rendered.waitFor({timeout:15000});
+   await publicPage.waitForFunction(()=>document.documentElement.lang==="ru",null,{timeout:10000});
+   const titleNode=rendered.locator('p [data-kol-editor-locale~="ru"]');
+   await titleNode.waitFor({timeout:10000});
+   assertEqual(await titleNode.innerText(),adTitle,"Russian campaign title");
+ } catch(error) {
+   throw Error("Public campaign DOM "+slot+"; lang="+await publicPage.locator("html").getAttribute("lang")+"; slot count="+await rendered.count()+"; text="+JSON.stringify(await rendered.allTextContents())+"; "+error.message);
+ }
  assertEqual(await rendered.locator("a").getAttribute("rel"),"sponsored noopener noreferrer","Advertising link disclosure");
  const {error:pauseError}=await superAdminApi.from("site_ad_campaigns").update({status:"paused"}).eq("id",ad.id);
  if(pauseError)throw pauseError;

@@ -56,16 +56,21 @@ export async function getActiveAdSlot(slot: string): Promise<PublicAd | null> {
     const config = getServerSupabaseConfig();
     if (!config.url || !config.publicKey) return null;
     const client = createClient(config.url, config.publicKey, {
-      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+      global: { fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }) }
     });
     const {data: enabled,error: slotError} = await client.from("site_ad_slots")
       .select("code").eq("code",slot).eq("is_active",true).maybeSingle();
-    if (slotError || enabled?.code !== slot) return null;
+    if (slotError || enabled?.code !== slot) {
+      if (slotError && process.env.KOL_DEPLOYMENT_ENV === "staging") console.warn("KOL ad slot read failed", slot, slotError.code);
+      return null;
+    }
     const now = new Date().toISOString();
     const {data,error}=await client.from("site_ad_campaigns")
       .select("id,slot_code,title_ru,title_ky,title_en,image_path,link_url,disclosure_label")
       .eq("slot_code",slot).eq("status","active").lte("starts_at",now).gt("ends_at",now)
       .order("priority",{ascending:true}).order("id",{ascending:true}).limit(1).maybeSingle();
+    if (error && process.env.KOL_DEPLOYMENT_ENV === "staging") console.warn("KOL ad campaign read failed", slot, error.code);
     if (error || !data || data.slot_code!==slot || typeof data.id!=="string" ||
         !uuidPattern.test(data.id) || typeof data.title_ru!=="string" || !data.title_ru.trim()) return null;
     const link=safeAdUrl(data.link_url);
