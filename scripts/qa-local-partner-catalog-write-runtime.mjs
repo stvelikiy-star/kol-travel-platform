@@ -273,6 +273,26 @@ const { error: secondSubmitError } = await ownerAApi.rpc("partner_catalog_write_
 assertTrue(Boolean(secondSubmitError), "Repeated transition from under_review rejected");
 console.log("Partner catalog draft -> under_review + invalid transition denial: PASS");
 
+// Non-demo stay scoped to the existing disposable owner-A fixture.
+const roomStay = queryDbScalar("select gen_random_uuid()::text", "room workflow stay");
+execDb(`insert into public.stays(id,business_id,category_id,title,slug,type,description,location,price_from,currency,status)
+values (${sqlLiteral(roomStay)}::uuid,${sqlLiteral(businessA)}::uuid,${sqlLiteral(categoryStay)}::uuid,'QA Room Workflow Stay',${sqlLiteral("qa-room-stay-"+RUN_SUFFIX)},'hotel','QA room workflow','Bosteri',1000,'KGS','active');`);
+const roomArgs = {
+  p_stay_id: roomStay, p_room_id: null, p_action: "create",
+  p_request_id: `qa-room-create-${RUN_SUFFIX}`, p_title: "QA RPC Room", p_capacity: 2, p_price: 1000
+};
+const {data: roomCreated,error: roomError} = await ownerAApi.rpc("partner_room_write_atomic",roomArgs);
+assertTrue(!roomError && roomCreated?.status === "draft" && roomCreated.room_id, "Room draft RPC creation");
+const {data: roomReplay,error: roomReplayError} = await ownerAApi.rpc("partner_room_write_atomic",roomArgs);
+assertTrue(!roomReplayError && roomReplay?.idempotent === true && roomReplay.room_id === roomCreated.room_id,"Room create replay");
+for (const [label, api] of [["foreign owner",ownerBApi],["staff",staffAApi],["client",clientApi]]) {
+  const {error} = await api.rpc("partner_room_write_atomic",{...roomArgs,p_request_id: `qa-room-denied-${label.replaceAll(" ","-")}-${RUN_SUFFIX}`});
+  assertTrue(!!error, label+" cannot create a room");
+}
+const {error: directRoomError} = await ownerAApi.from("rooms").update({price_per_night:1}).eq("id",roomCreated.room_id);
+assertTrue(!!directRoomError,"Direct authenticated room update denied");
+console.log("Partner room signed JWT scope, replay and direct DML denial: PASS");
+
 const browser = await chromium.launch({ headless: true });
 try {
   const page = await browser.newPage();
@@ -299,6 +319,24 @@ try {
   await page.waitForURL(/partnerCatalogWrite=success/);
   assertEqual(queryDbScalar(`select count(*) from public.menu_items where business_id=${sqlLiteral(businessA)}::uuid and title='QA Browser Food Draft' and status='draft'`), "1", "Browser-created draft DB row");
   console.log("Partner browser form -> server action -> RPC -> DB: PASS");
+  await page.goto(`${appBaseUrl}/partner/catalog/stays/${roomStay}`);
+  const roomForm=page.locator('form:has(input[name="action"][value="create"])');
+  await roomForm.locator('input[name="title"]').fill("QA Browser Room");
+  await roomForm.locator('input[name="capacity"]').fill("3");
+  await roomForm.locator('input[name="price"]').fill("1250");
+  await roomForm.locator('button[type="submit"]').click();
+  await page.waitForURL(/roomWrite=success/);
+  const browserRoom=queryDbScalar(`select id::text from public.rooms where stay_id=${sqlLiteral(roomStay)}::uuid and title='QA Browser Room' and capacity=3 and price_per_night=1250 and status='draft'`);
+  assertTrue(!!browserRoom,"Browser room draft created with correct fields");
+  const updateRoom=page.locator(`form:has(input[name="roomId"][value="${browserRoom}"]):has(input[name="action"][value="update"])`);
+  await updateRoom.locator('input[name="price"]').fill("1500");
+  await Promise.all([page.waitForNavigation(),updateRoom.locator('button[type="submit"]').click()]);
+  assertEqual(queryDbScalar(`select price_per_night::numeric(12,2)::text from public.rooms where id=${sqlLiteral(browserRoom)}::uuid`),"1500.00","Browser price update");
+  const submitRoom=page.locator(`form:has(input[name="roomId"][value="${browserRoom}"]):has(input[name="action"][value="submit"])`);
+  await Promise.all([page.waitForNavigation(),submitRoom.locator('button[type="submit"]').click()]);
+  assertEqual(queryDbScalar(`select status from public.rooms where id=${sqlLiteral(browserRoom)}::uuid`),"under_review","Browser room submitted for moderation");
+  assertEqual(queryDbScalar(`select count(*) from public.room_availability where room_id=${sqlLiteral(browserRoom)}::uuid`),"0","Room moderation does not create inventory");
+  console.log("Partner room browser create / update / submit: PASS");
 } finally {
   await browser.close();
 }
