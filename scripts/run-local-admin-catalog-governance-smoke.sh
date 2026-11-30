@@ -80,6 +80,32 @@ psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/schema/006f_authenticated_read_
 
 bash scripts/qa-local-admin-catalog-taxonomy-hardening.sh
 
+# Finance dashboard acceptance shares this disposable local browser and database.
+case "$DB_URL" in
+  postgresql://*@127.0.0.1:54322/postgres|postgresql://*@localhost:54322/postgres) ;;
+  *) echo "Refusing finance fixture against non-disposable database." >&2; exit 1 ;;
+esac
+for finance_file in \
+  kol-finance-contract-settlement-preview-v1-20261121.sql \
+  kol-double-entry-recognition-ledger-20261121.sql \
+  kol-finance-request-approval-workflow-20261121.sql \
+  kol-owner-cost-accrual-reversal-v1-20261121.sql \
+  20261126052320_kol_finance_settlement_evidence_v1.sql \
+  20261126052340_kol_settlement_immutable_journal_lock_fix.sql \
+  20261126052808_kol_finance_documented_refund_adjustments_v1.sql \
+  kol-operations-analytics-v1-20261121.sql; do
+  psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f "ops/release-sql/$finance_file" >/dev/null
+done
+# Same disposable grants used by the existing local finance transaction smoke.
+psql "$DB_URL" -X -v ON_ERROR_STOP=1 <<'KOL_OWNER_FINANCE_LOCAL'
+GRANT SELECT ON public.user_roles,public.user_profiles,public.partner_profiles,
+ public.rooms,public.stays,public.tours,public.partners,public.payments,public.orders,
+ public.bookings,public.refunds,public.audit_logs,public.deliveries,public.support_tickets TO service_role;
+GRANT INSERT ON public.audit_logs TO service_role;
+GRANT SELECT ON private.payment_provider_events TO service_role;
+NOTIFY pgrst, 'reload schema';
+KOL_OWNER_FINANCE_LOCAL
+
 npm run build >/dev/null
 npm run start -- -H 127.0.0.1 -p "$APP_PORT" >"$APP_LOG" 2>&1 &
 APP_PID=$!

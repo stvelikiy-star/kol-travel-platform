@@ -354,6 +354,49 @@ await Promise.all([
 ]);
 assertEqual(queryDbScalar(`select count(*) from public.categories where slug=${sqlLiteral(browserCategorySlug)} and status='active'`), "1", "Browser category create DB row");
 console.log("Super-admin browser category create -> server action -> RPC -> DB: PASS");
+ 
+// Finance uses the same isolated owner/client/business, never cloud or bank data.
+const financeKey = "qa-owner-finance-" + RUN_SUFFIX;
+const financeDate = queryDbScalar("select (now() at time zone 'Asia/Bishkek')::date::text");
+const financeOrder = queryDbScalar("select gen_random_uuid()::text");
+const financePayment = queryDbScalar("select gen_random_uuid()::text");
+execDb(`BEGIN;
+INSERT INTO public.orders(id,client_id,business_id,type,status,subtotal,delivery_fee,discount,total,payment_status,metadata)
+VALUES(${sqlLiteral(financeOrder)}::uuid,${sqlLiteral(clientId)}::uuid,${sqlLiteral(businessId)}::uuid,'food','completed',1000,0,0,1000,'paid','{"qa_only":true}');
+INSERT INTO public.payments(id,user_id,order_id,method,status,amount,provider,provider_reference,metadata)
+VALUES(${sqlLiteral(financePayment)}::uuid,${sqlLiteral(clientId)}::uuid,${sqlLiteral(financeOrder)}::uuid,'qa-only','paid',1000,'qa-fixture-only',${sqlLiteral(financeKey)},'{"qa_only":true}');
+INSERT INTO private.payment_provider_events(provider,event_id,provider_reference,event_type,requested_status,amount,payload_hash,processing_status,payment_id,metadata,processed_at)
+VALUES('qa-fixture-only',${sqlLiteral(financeKey+'-event')},${sqlLiteral(financeKey)},'qa_synthetic','paid',1000,repeat('a',64),'applied',${sqlLiteral(financePayment)}::uuid,'{"qa_only":true}',now());
+INSERT INTO public.kol_finance_terms_v1(business_id,service_line,currency,rate_percent,fixed_fee,collection_model,valid_from,valid_until,agreement_reference,approved_by)
+VALUES(${sqlLiteral(businessId)}::uuid,'food','KGS',15,0,'platform',${sqlLiteral(financeDate)}::date-1,${sqlLiteral(financeDate)}::date+2,${sqlLiteral(financeKey+'-contract')},${sqlLiteral(superAdminId)}::uuid);
+SET LOCAL ROLE service_role;
+DO $finance$
+DECLARE j jsonb; req jsonb; x jsonb; rid uuid;
+BEGIN
+ j:=public.kol_post_verified_recognition_v1('order',${sqlLiteral(financeOrder)}::uuid,${sqlLiteral(financeKey+'-journal')},${sqlLiteral(superAdminId)}::uuid,'QA ONLY browser recognition');
+ IF (j->>'platform_fee')::numeric IS DISTINCT FROM 150::numeric THEN RAISE EXCEPTION 'finance commission mismatch';END IF;
+ req:=public.kol_create_finance_request_v1('refund',${sqlLiteral(financePayment)}::uuid,200,${sqlLiteral(clientId)}::uuid,${sqlLiteral(financeKey+'-refund')},'QA ONLY browser refund');
+ rid:=(req->>'request_id')::uuid;
+ x:=public.kol_decide_finance_request_v1(rid,'approved',${sqlLiteral(superAdminId)}::uuid,'QA ONLY independent approval');
+ IF x->>'money_transferred' IS DISTINCT FROM 'false' THEN RAISE EXCEPTION 'unexpected transfer';END IF;
+ x:=public.kol_record_refund_adjustment_v1(rid,30,${sqlLiteral(financeKey+'-adjustment')},${sqlLiteral(financeDate)}::date,${sqlLiteral(superAdminId)}::uuid,null);
+ IF x->>'ok' IS DISTINCT FROM 'true' THEN RAISE EXCEPTION 'adjustment failed';END IF;
+ x:=public.kol_post_finance_cost_v1('expense',70,'KGS','logistics',${sqlLiteral(businessId)}::uuid,${sqlLiteral(financeKey+'-document')},${sqlLiteral(superAdminId)}::uuid,'QA ONLY browser cost approval',${sqlLiteral(financeKey+'-cost')},null);
+ IF (x->>'recognized_cost')::numeric IS DISTINCT FROM 70::numeric THEN RAISE EXCEPTION 'cost mismatch';END IF;
+END $finance$;
+COMMIT;`);
+await superPage.goto(`${appBaseUrl}/owner/analytics?month=${financeDate.slice(0,7)}`, {waitUntil:"domcontentloaded"});
+await superPage.getByText("Финансовый результат по учтённым операциям",{exact:true}).waitFor({timeout:15000});
+const moneyText = amount => new Intl.NumberFormat("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:2}).format(amount).replace(/\s/g,"");
+for(const [label, amount] of [["Признанная комиссия",150],["Корректировка комиссии по документам",30],["Начисленные расходы",70],["Результат по проведённым записям",50],["Подтверждённый оборот по проводкам",1000],["Начислено партнёрам до выплат",850]]){
+ const cell=superPage.locator("div").filter({has:superPage.locator("p", {hasText:new RegExp("^"+label+"$")})}).filter({has:superPage.locator("strong")}).last();
+ await cell.waitFor({timeout:15000});
+ const rendered=(await cell.locator("strong").innerText()).replace(/\s/g,"");
+ assertEqual(rendered,moneyText(amount)+"KGS","OWNER finance "+label);
+}
+await superPage.getByText("Разница признанных комиссий и начисленных расходов не является чистой прибылью:",{exact:false}).waitFor({timeout:10000});
+console.log("OWNER finance browser: real journal 150 - adjustment 30 - costs 70 = accrued 50 KGS: PASS");
+
 
 const supportContext = await browser.newContext();
 const supportPage = await supportContext.newPage();
