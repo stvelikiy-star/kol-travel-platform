@@ -1,19 +1,11 @@
 import { displayBusinessStatus } from "@/lib/i18n/status-labels";
 import type { ReactNode } from "react";
 import { PartnerLayout } from "@/components/layout/PartnerLayout";
-import { PartnerCatalogStopRulesPanel } from "@/app/partner/catalog/_components/PartnerCatalogStopRulesPanel";
-import { PartnerStopScopeCard } from "@/components/partner/PartnerStopScopeCard";
-import { PartnerWarningCard } from "@/components/partner/PartnerWarningCard";
 import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/Card";
 import { getPartnerAvailabilityReadResult } from "@/lib/data/partner-availability-read";
 
-type PageProps = {
-  params: Promise<{
-    id: string;
-  }>;
-};
+type PageProps = { params: Promise<{ id: string }> };
 
 export function generateStaticParams() {
   return [];
@@ -22,123 +14,84 @@ export function generateStaticParams() {
 export default async function PartnerStayDetailPage({ params }: PageProps) {
   const { id } = await params;
   const result = await getPartnerAvailabilityReadResult();
-  const stay = result.ok ? result.data.stays.find((item) => item.id === id) : undefined;
-
-  if (!stay) {
-    return <NotFoundState />;
-  }
-
-  const rooms = result.ok ? result.data.rooms.filter((room) => room.stayId === stay.id) : [];
-  const primaryRoom = rooms[0];
-  const availability = primaryRoom && result.ok
-    ? result.data.roomAvailability.filter((item) => item.roomId === primaryRoom.id)
-    : [];
+  if (!result.ok) return <NotFoundState unavailable />;
+  const stay = result.data.stays.find((item) => item.id === id);
+  if (!stay) return <NotFoundState />;
+  const rooms = result.data.rooms.filter((room) => room.stayId === stay.id && room.businessId === stay.businessId);
+  const mock = result.source === "mock";
 
   return (
     <PartnerLayout>
-      <Breadcrumb current="Детали" />
-      <PartnerCatalogStopRulesPanel context="stay" />
-
-      <section className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="space-y-5">
-          <Card>
-            <CardHeader>
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <Badge variant="info">Жильё и номер</Badge>
-                  <CardTitle className="mt-3 text-2xl">Управление жильём / номером</CardTitle>
-                  <CardDescription>{stay.id}</CardDescription>
+      <Card>
+        <CardHeader>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <Badge variant="info">Жильё</Badge>
+              <CardTitle className="mt-3 text-2xl">{stay.title}</CardTitle>
+              <CardDescription>{stay.description}</CardDescription>
+            </div>
+            <Badge variant={stay.status === "active" || stay.status === "published" ? "success" : "warning"}>{displayBusinessStatus(stay.status)}</Badge>
+          </div>
+        </CardHeader>
+        <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <Info label="Цена" value={stay.minPricePerNight > 0 ? `${stay.minPricePerNight} ${stay.currency}` : "Не указано"} />
+          <Info label="Расположение" value={stay.location || "Не указано"} />
+          <Info label="Номера" value={String(rooms.length)} />
+          <Info label="Активные номера" value={String(rooms.filter((room) => room.status === "active").length)} />
+        </CardContent>
+        <CardFooter className="flex flex-wrap gap-2">
+          <StyledLink href="/partner/catalog/stays">Каталог жилья партнёра</StyledLink>
+          <StyledLink href="/partner/availability/rooms">Доступность номеров</StyledLink>
+          <StyledLink href="/partner/bookings">Бронирования</StyledLink>
+          {(stay.status === "active" || stay.status === "published") && <StyledLink href={`/stays/${stay.slug}`}>Просмотреть публичную страницу</StyledLink>}
+        </CardFooter>
+      </Card>
+      {mock && <Card><CardContent className="p-4 text-sm text-muted">Демонстрационный режим. Изменение реальных данных недоступно.</CardContent></Card>}
+      <section className="space-y-4">
+        <h2 className="text-xl font-semibold text-foreground">Номера</h2>
+        {rooms.length === 0 && <Card><CardContent className="p-5 text-muted">Нет номеров</CardContent></Card>}
+        {rooms.map((room) => {
+          const dates = result.data.roomAvailability.filter((entry) => entry.roomId === room.id);
+          return (
+            <Card key={room.id}>
+              <CardHeader>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <CardTitle>{room.title}</CardTitle>
+                  <Badge variant={room.status === "active" ? "success" : "warning"}>{displayBusinessStatus(room.status)}</Badge>
                 </div>
-                <Badge variant={stay.status === "active" ? "success" : "warning"}>{displayBusinessStatus(stay.status)}</Badge>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <p className="text-lg font-semibold text-foreground">{stay.title}</p>
-              <p className="text-sm leading-6 text-muted">{stay.description}</p>
-              <div className="grid gap-3 md:grid-cols-4">
-                <Info label="Цена за ночь" value={`${stay.minPricePerNight} ${stay.currency}`} />
-                <Info label="Тип номера (демо)" value={primaryRoom?.title ?? stay.type} />
-                <Info label="Вместимость" value={`${primaryRoom?.capacity ?? 2} гостей`} />
-                <Info label="Расположение" value={stay.location} />
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Доступность</CardTitle>
-              <CardDescription>Доступность номеров этого бизнеса доступна только для просмотра.</CardDescription>
-            </CardHeader>
-            <CardContent className="grid gap-3 md:grid-cols-2">
-              {(availability.length > 0 || result.source !== "mock" ? availability : [{ roomId: primaryRoom?.id ?? "availability-demo", date: "2026-07-01", status: "available", availableCount: 1, priceOverride: null, pricePerNight: stay.minPricePerNight }]).map((item) => (
-                <div className="rounded-lg border border-border bg-background p-4" key={`${item.roomId}:${item.date}`}>
-                  <div className="flex items-center justify-between gap-3">
-                    <p className="font-semibold text-foreground">{item.date}</p>
-                    <Badge variant={item.status === "available" ? "success" : "warning"}>{displayBusinessStatus(item.status)}</Badge>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Info label="Цена за ночь" value={room.pricePerNight > 0 ? `${room.pricePerNight} ${stay.currency}` : "Не указано"} />
+                  <Info label="Вместимость" value={String(room.capacity)} />
+                </div>
+                <h3 className="font-semibold text-foreground">Доступность</h3>
+                {dates.length === 0 ? <p className="text-sm text-muted">Нет опубликованных дат</p> : (
+                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {dates.map((entry) => (
+                      <div key={entry.id} className="space-y-2 rounded-lg border border-border bg-background p-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <p className="font-semibold">{entry.date}</p>
+                          <Badge variant={entry.status === "available" && entry.availableCount > 0 && room.status === "active" ? "success" : "warning"}>{displayBusinessStatus(entry.status)}</Badge>
+                        </div>
+                        <Info label="Свободных номеров" value={String(entry.availableCount)} />
+                        <Info label="Цена за ночь" value={entry.pricePerNight > 0 ? `${entry.pricePerNight} ${stay.currency}` : "Не указано"} />
+                      </div>
+                    ))}
                   </div>
-                  <p className="mt-2 text-sm text-muted">{item.pricePerNight} KGS за ночь</p>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-
-          <PartnerWarningCard
-            description="Остановка номера блокирует только новые бронирования. Принятые бронирования сохраняются."
-            items={[
-              "Новые бронирования этого номера заблокированы",
-              "Принятые бронирования сохраняются",
-              "Номер не удаляется",
-              "Изменение дат регулируется правилами администратора и поддержки"
-            ]}
-            title="Правила остановки номера"
-            tone="warning"
-          />
-        </div>
-
-        <aside className="space-y-5 xl:sticky xl:top-6 xl:self-start">
-          <Card>
-            <CardHeader>
-              <CardTitle>Правила бронирования (демо)</CardTitle>
-              <CardDescription>Демонстрационные правила будущей системы бронирований без изменения данных.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <Info label="Подтверждение" value="подтверждение партнёром" />
-              <Info label="Отмена" value="по правилам поддержки и администратора" />
-            </CardContent>
-            <CardFooter>
-              <Button>Редактировать (демо)</Button>
-              <StyledLink href={`/stays/${stay.slug}`}>Просмотреть публичную страницу (демо)</StyledLink>
-              <StyledLink href="/partner/catalog">Назад к каталогу</StyledLink>
-            </CardFooter>
-          </Card>
-
-          <PartnerStopScopeCard
-            affectedArea={primaryRoom?.title ?? stay.title}
-            description="Приостановить новые бронирования для выбранного номера."
-            safetyNote="Остановка номера блокирует только новые бронирования. Принятые бронирования сохраняются."
-            scopeType="room"
-            status="active"
-            title="Остановка бронирования номера"
-          />
-        </aside>
+                )}
+              </CardContent>
+              <CardFooter><StyledLink href="/partner/availability/rooms">Управление доступностью номеров</StyledLink></CardFooter>
+            </Card>
+          );
+        })}
       </section>
+      <Card>
+        <CardContent className="p-4 text-sm text-muted">
+          Закрытие даты блокирует только новые бронирования. Подтверждённые брони, оплаты, количество мест и цены остаются неизменными.
+        </CardContent>
+      </Card>
     </PartnerLayout>
-  );
-}
-
-function Breadcrumb({ current }: { current: string }) {
-  return (
-    <Card>
-      <CardContent className="flex flex-wrap items-center gap-2 p-4 text-sm font-medium text-muted">
-        <StyledLink href="/partner">Партнёр</StyledLink>
-        <span>/</span>
-        <StyledLink href="/partner/catalog">Каталог</StyledLink>
-        <span>/</span>
-        <span>Жильё</span>
-        <span>/</span>
-        <span className="text-foreground">{current}</span>
-      </CardContent>
-    </Card>
   );
 }
 
@@ -159,18 +112,16 @@ function StyledLink({ children, href }: { children: ReactNode; href: string }) {
   );
 }
 
-function NotFoundState() {
+function NotFoundState({ unavailable = false }: { unavailable?: boolean }) {
   return (
     <PartnerLayout>
       <Card>
         <CardHeader>
-          <Badge className="w-fit" variant="warning">Не найдено</Badge>
-          <CardTitle>Жильё не найдено</CardTitle>
+          <Badge className="w-fit" variant="warning">{unavailable ? "Недоступно" : "Не найдено"}</Badge>
+          <CardTitle>{unavailable ? "Доступность номеров недоступна: безопасное чтение данных не удалось." : "Жильё не найдено"}</CardTitle>
           <CardDescription>Объект недоступен или не принадлежит авторизованному бизнесу.</CardDescription>
         </CardHeader>
-        <CardFooter>
-          <StyledLink href="/partner/catalog">Назад к каталогу</StyledLink>
-        </CardFooter>
+        <CardFooter><StyledLink href="/partner/catalog/stays">Назад к каталогу</StyledLink></CardFooter>
       </Card>
     </PartnerLayout>
   );
