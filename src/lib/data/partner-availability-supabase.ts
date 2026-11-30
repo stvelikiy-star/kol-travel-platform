@@ -32,8 +32,8 @@ function mapStay(row: unknown, businessId: string): PartnerStay | null {
     !nonEmptyString(row.id) ||
     !nonEmptyString(row.slug) ||
     !nonEmptyString(row.title) ||
-    !nonEmptyString(row.description) ||
-    !nonEmptyString(row.type) ||
+    !(row.description === null || typeof row.description === "string") ||
+    !(row.type === null || typeof row.type === "string") ||
     !finiteNumber(row.price_from) ||
     row.price_from < 0 ||
     !nonEmptyString(row.currency) ||
@@ -48,8 +48,8 @@ function mapStay(row: unknown, businessId: string): PartnerStay | null {
     businessId,
     slug: row.slug,
     title: row.title,
-    description: row.description,
-    type: row.type,
+    description: typeof row.description === "string" ? row.description : "",
+    type: typeof row.type === "string" ? row.type : "",
     minPricePerNight: row.price_from,
     currency: row.currency,
     location: row.location,
