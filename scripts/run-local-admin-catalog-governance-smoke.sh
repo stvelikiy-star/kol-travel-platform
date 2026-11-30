@@ -113,6 +113,12 @@ for content_file in \
   kol-site-visuals-storage-20261123.sql; do
   psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f "ops/release-sql/$content_file" >/dev/null
 done
+# Reproduce the deployed 046D public content read policies, not the older
+# 046A policies that call an authenticated-only helper for anonymous reads.
+# The remainder of 046D depends on later review schema outside this fixture.
+sed '/^DROP POLICY IF EXISTS "public reads published reviews"/,$d' \
+  ops/release-sql/kol-public-api-privacy-20261121.sql | \
+  psql "$DB_URL" -X -v ON_ERROR_STOP=1 >/dev/null
 psql "$DB_URL" -X -v ON_ERROR_STOP=1 -c "NOTIFY pgrst, 'reload schema';" >/dev/null
 
 npm run build >/dev/null
