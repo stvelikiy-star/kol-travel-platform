@@ -230,16 +230,33 @@ async function runPublicRequestFlow(page, label) {
     if (body.includes('Заявка принята.')) throw new Error(`${label}: Mock mode exposes fake accepted request`);
   }
 
-  await page.goto(base + '/booking/checkout?type=stay&id=41000000-0000-0000-0000-000000000001&title=%D0%A2%D0%B5%D1%81%D1%82%D0%BE%D0%B2%D0%BE%D0%B5%20%D0%B6%D0%B8%D0%BB%D1%8C%D1%91', { waitUntil: 'domcontentloaded' });
+  await page.goto(base + '/booking/checkout?type=stay&id=41000000-0000-0000-0000-000000000001&title=%D0%A2%D0%B5%D1%81%D1%82%D0%BE%D0%B2%D0%BE%D0%B5%20%D0%B6%D0%B8%D0%BB%D1%8C%D1%91&roomId=42000000-0000-0000-0000-000000000001&roomTitle=QA-Original-Room', { waitUntil: 'domcontentloaded' });
   await expectText(page, 'Бронирование тура или жилья');
   if ((await page.getByPlaceholder('Название отеля / жилья *').inputValue()) !== 'Тестовое жильё') {
     throw new Error(`${label}: Stay selection was not transferred into booking request`);
   }
+  await expectText(page, 'QA-Original-Room');
+  await page.getByRole('button', {name: /^Тур Экскурсия/}).click();
+  if (await page.getByPlaceholder('Название тура *').inputValue()) throw new Error(`${label}: Old stay title retained after switching to tour`);
+  await page.getByRole('button', {name: /^Жильё Отель/}).click();
+  if (await page.getByPlaceholder('Название отеля / жилья *').inputValue()) throw new Error(`${label}: Old selection restored after switching back`);
+  if (await page.getByText('QA-Original-Room', {exact:true}).count()) throw new Error(`${label}: Stale room retained after changing type`);
+  await page.reload({waitUntil:'domcontentloaded'});
+  await expectText(page, 'QA-Original-Room');
+  await page.getByPlaceholder('Название отеля / жилья *').fill('QA-Corrected-Stay');
+  if (await page.getByText('QA-Original-Room', {exact:true}).count()) throw new Error(`${label}: Stale room retained after editing title`);
   await page.getByPlaceholder('Ваше имя *').fill('Тест KÖL');
   await page.getByPlaceholder('Телефон *').fill('+996700000000');
   await page.locator('input[type="date"]').first().fill('2026-09-26');
   await page.waitForTimeout(2800);
-  await page.getByRole('button', { name: 'Отправить заявку на бронирование', exact: true }).click();
+  const [bookingRequest] = await Promise.all([
+    page.waitForRequest(req => req.method() === 'POST' && new URL(req.url()).pathname === '/booking/checkout' && Boolean(req.headers()['next-action'])),
+    page.getByRole('button', { name: 'Отправить заявку на бронирование', exact: true }).click()
+  ]);
+  const bookingPayload = bookingRequest.postData() || '';
+  if (!bookingPayload.includes('QA-Corrected-Stay') || bookingPayload.includes('41000000-0000-0000-0000-000000000001') || bookingPayload.includes('42000000-0000-0000-0000-000000000001') || bookingPayload.includes('QA-Original-Room')) {
+    throw new Error(`${label}: Edited booking request carried stale catalog identity or missing updated title`);
+  }
   if (process.env.DATA_SOURCE_MODE === 'mock') {
     await page.getByText('Сервис заявок временно недоступен. Попробуйте ещё раз.', { exact: true }).waitFor();
   }

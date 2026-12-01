@@ -37,7 +37,8 @@ function BookingCheckoutForm() {
   const initialEndDate = (searchParams.get("endDate") ?? "").slice(0, 20);
   const initialGuests = Math.max(1, Number(searchParams.get("guests")) || 2);
   const [bookingType, setBookingType] = useState<BookingType>(initialType);
-  const [objectId] = useState(initialObjectId);
+  const [catalogSelectionActive, setCatalogSelectionActive] = useState(Boolean(initialObjectId));
+  const objectId = catalogSelectionActive ? initialObjectId : "";
   const [objectTitle, setObjectTitle] = useState(initialObjectTitle);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -53,6 +54,18 @@ function BookingCheckoutForm() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+
+  function changeBookingType(next: BookingType) {
+    if (next === bookingType) return;
+    setBookingType(next);
+    setCatalogSelectionActive(false);
+    setObjectTitle("");
+  }
+
+  function changeObjectTitle(next: string) {
+    if (next !== objectTitle) setCatalogSelectionActive(false);
+    setObjectTitle(next);
+  }
 
   async function submitRequest() {
     setSubmitError(null);
@@ -74,7 +87,7 @@ function BookingCheckoutForm() {
           object: {
             id: objectId || null,
             title: objectTitle.trim(),
-            ...(bookingType === "stay" ? { room_id: initialRoomId || null, room_title: initialRoomTitle || null } : { schedule_id: initialScheduleId || null })
+            ...(bookingType === "stay" ? { room_id: catalogSelectionActive ? initialRoomId || null : null, room_title: catalogSelectionActive ? initialRoomTitle || null : null } : { schedule_id: catalogSelectionActive ? initialScheduleId || null : null })
           },
           dates: { start: startDate, ...(bookingType === "stay" && endDate ? { end: endDate } : {}) },
           guests: { adults, children },
@@ -100,8 +113,8 @@ function BookingCheckoutForm() {
         <SectionTitle eyebrow="Реальная заявка" title="Бронирование тура или жилья" description="Без регистрации. KÖL сохранит заявку, оператор проверит доступность и подтвердит условия." />
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <button className={bookingType === "tour" ? "rounded-lg border border-primary bg-primary p-5 text-left text-white" : "rounded-lg border border-border bg-surface p-5 text-left"} onClick={() => setBookingType("tour")} type="button"><span className="text-lg font-semibold">Тур</span><span className="mt-2 block text-sm">Экскурсия, гид, катер или маршрут</span></button>
-          <button className={bookingType === "stay" ? "rounded-lg border border-primary bg-primary p-5 text-left text-white" : "rounded-lg border border-border bg-surface p-5 text-left"} onClick={() => setBookingType("stay")} type="button"><span className="text-lg font-semibold">Жильё</span><span className="mt-2 block text-sm">Отель, гостевой дом, коттедж или номер</span></button>
+          <button className={bookingType === "tour" ? "rounded-lg border border-primary bg-primary p-5 text-left text-white" : "rounded-lg border border-border bg-surface p-5 text-left"} aria-pressed={bookingType === "tour"} onClick={() => changeBookingType("tour")} type="button"><span className="text-lg font-semibold">Тур</span><span className="mt-2 block text-sm">Экскурсия, гид, катер или маршрут</span></button>
+          <button className={bookingType === "stay" ? "rounded-lg border border-primary bg-primary p-5 text-left text-white" : "rounded-lg border border-border bg-surface p-5 text-left"} aria-pressed={bookingType === "stay"} onClick={() => changeBookingType("stay")} type="button"><span className="text-lg font-semibold">Жильё</span><span className="mt-2 block text-sm">Отель, гостевой дом, коттедж или номер</span></button>
         </div>
 
         <Card className="border-primary/30 bg-lake-light/40"><CardContent className="p-5 text-sm leading-6">Заявка не является подтверждённой бронью и не списывает деньги. Оператор сначала проверит доступность и цену.</CardContent></Card>
@@ -112,8 +125,8 @@ function BookingCheckoutForm() {
           <Card>
             <CardHeader><CardTitle>{bookingType === "tour" ? "Тур" : "Объект размещения"}</CardTitle><CardDescription>Название подставляется из выбранной карточки, но его можно уточнить.</CardDescription></CardHeader>
             <CardContent className="grid gap-4">
-              <Input placeholder={bookingType === "tour" ? "Название тура *" : "Название отеля / жилья *"} value={objectTitle} onChange={(e) => setObjectTitle(e.target.value)} />
-              {bookingType === "stay" && initialRoomTitle ? <p className="text-sm text-muted">Номер: <span className="font-semibold text-foreground">{initialRoomTitle}</span></p> : null}
+              <Input placeholder={bookingType === "tour" ? "Название тура *" : "Название отеля / жилья *"} value={objectTitle} onChange={(e) => changeObjectTitle(e.target.value)} />
+              {bookingType === "stay" && catalogSelectionActive && initialRoomTitle ? <p className="text-sm text-muted">Номер: <span className="font-semibold text-foreground">{initialRoomTitle}</span></p> : null}
               <Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
               {bookingType === "stay" ? <Input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} /> : null}
             </CardContent>
