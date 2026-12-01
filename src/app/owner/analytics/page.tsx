@@ -10,13 +10,15 @@ import {selectBishkekFinanceMonth} from "@/lib/finance/report-period";
 import {readOwnerOperationsAnalytics} from "@/lib/analytics/operations";
 import {readOwnerJournalReport} from "@/lib/finance/journal";
 import {readOwnerCosts} from "@/lib/finance/workspace";
+import {readOwnerSettlementBalances} from "@/lib/finance/owner-settlements";
 
 function money(amount:number){
  return Number.isFinite(amount)?new Intl.NumberFormat("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:2}).format(amount):"—";
 }
-function accruedDifference(revenue:number,cost:number){
- const r=Math.round(revenue*100),c=Math.round(cost*100);
- return Number.isSafeInteger(r)&&Number.isSafeInteger(c)&&Number.isSafeInteger(r-c)?money((r-c)/100):"—";
+function accruedDifference(revenue:number,cost:number,reduction:number){
+ const r=Math.round(revenue*100),c=Math.round(cost*100),a=Math.round(reduction*100);
+ const net=r-a;
+ return [r,c,a,net,net-c].every(Number.isSafeInteger)?money((net-c)/100):"—";
 }
 
 export const dynamic="force-dynamic";
@@ -24,7 +26,7 @@ export default async function OwnerOperationsAnalytics({searchParams}:{searchPar
  const actor=await requireSuperAdmin();
  if(!actor.ok)redirect("/not-authorized");
  const period=selectBishkekFinanceMonth((await searchParams).month);
- const [result,journal,costs,adjustments]=await Promise.all([readOwnerOperationsAnalytics(period),readOwnerJournalReport(period),readOwnerCosts(period),readRefundAdjustmentPeriod(period)]);
+ const [result,journal,costs,adjustments,balances]=await Promise.all([readOwnerOperationsAnalytics(period),readOwnerJournalReport(period),readOwnerCosts(period),readRefundAdjustmentPeriod(period),readOwnerSettlementBalances()]);
  const currencies=journal.ok&&costs!==null&&adjustments!==null?Array.from(new Set([...journal.data.by_currency.map(x=>x.currency),...costs.map(x=>x.currency),...adjustments.map(x=>x.currency)])).sort():[];
  const days=result.ok?result.data.daily.filter(d=>d.orders+d.bookings>0).slice(-12):[];
  const hours=result.ok?[...result.data.hourly_created_operations]
@@ -43,6 +45,8 @@ export default async function OwnerOperationsAnalytics({searchParams}:{searchPar
       <Link href="/owner" className="rounded-md border border-border p-3">Кабинет собственника</Link>
       <Link href="/admin/finance" className="rounded-md border border-border p-3">Финансовый журнал</Link>
       <Link href="/admin/finance/costs" className="rounded-md border border-border p-3">Учтённые расходы</Link>
+      <Link href="/admin/finance/settlements" className="rounded-md border border-border p-3">Документальные взаиморасчёты</Link>
+      <Link href="/admin/finance/requests" className="rounded-md border border-border p-3">Возвраты и выплаты</Link>
      </div>
     </CardContent>
    </Card>
@@ -64,7 +68,7 @@ export default async function OwnerOperationsAnalytics({searchParams}:{searchPar
         <div><p className="text-muted">Признанная комиссия</p><strong className="text-xl">{money(revenue)} {currency}</strong></div>
         <div><p className="text-muted">Корректировка комиссии по документам</p><strong className="text-xl">{money(reduction)} {currency}</strong></div>
         <div><p className="text-muted">Начисленные расходы</p><strong className="text-xl">{money(cost)} {currency}</strong></div>
-        <div><p className="text-muted">Результат по проведённым записям</p><strong className="text-xl">{accruedDifference(revenue,Math.round(cost*100+reduction*100)/100)} {currency}</strong></div>
+        <div><p className="text-muted">Результат по проведённым записям</p><strong className="text-xl">{accruedDifference(revenue,cost,reduction)} {currency}</strong></div>
         <div><p className="text-muted">Подтверждённый оборот по проводкам</p><strong>{money(row?.verified_provider_gross??0)} {currency}</strong></div>
         <div><p className="text-muted">Начислено партнёрам до выплат</p><strong>{money(row?.posted_partner_payable_before_payouts??0)} {currency}</strong></div>
         <div><p className="text-muted">Начислено к получению от партнёров до оплат</p><strong>{money(row?.posted_partner_receivable_before_collections??0)} {currency}</strong></div>
@@ -73,6 +77,25 @@ export default async function OwnerOperationsAnalytics({searchParams}:{searchPar
      }):<p className="text-muted">За период нет признанных доходов и начисленных расходов.</p>):<p className="text-muted">Финансовая сводка недоступна.</p>}
      <p className="text-muted">Разница признанных комиссий и начисленных расходов не является чистой прибылью: налоги, полнота затрат и банковские расчёты учитываются отдельно.</p>
      <Link href="/admin/finance" className="inline-flex rounded-lg border border-border px-4 py-3 font-semibold text-primary">Открыть финансовый раздел</Link>
+    </CardContent>
+   </Card>
+   <Card>
+    <CardHeader>
+     <CardTitle>Документальные взаиморасчёты</CardTitle>
+     <CardDescription>За всё время, отдельно по валютам. Учтены документальные корректировки возвратов; банковская сверка остаётся отдельной.</CardDescription>
+    </CardHeader>
+    <CardContent className="space-y-3 text-sm">
+     {balances===null?<p className="text-muted">Сводка взаиморасчётов недоступна.</p>:balances.length?balances.map(row=><section key={row.currency+":"+row.kind} className="space-y-3 rounded-lg border border-border bg-background p-4">
+      <h3 className="font-semibold">{row.kind==="payout"?"Выплата партнёру":"Получение комиссии"} · {row.currency}</h3>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+       <div><p className="text-muted">Учётное обязательство</p><strong>{money(row.obligation)} {row.currency}</strong></div>
+       <div><p className="text-muted">Учтено по документам</p><strong>{money(row.recorded)} {row.currency}</strong></div>
+       <div><p className="text-muted">Остаток по документам</p><strong>{money(row.remaining)} {row.currency}</strong></div>
+       <div><p className="text-muted">Превышение начисления по документам</p><strong>{money(row.excess)} {row.currency}</strong></div>
+      </div>
+     </section>):<p className="text-muted">Нет зарегистрированных начислений.</p>}
+     <p className="text-muted">Денежный расчёт с банком, фактические выплаты и чистая прибыль — Не подтверждено.</p>
+     <Link href="/admin/finance/settlements" className="inline-flex rounded-lg border border-border px-4 py-3 font-semibold text-primary">Документальные взаиморасчёты</Link>
     </CardContent>
    </Card>
    {!result.ok?<Card><CardContent className="p-5 text-sm">
