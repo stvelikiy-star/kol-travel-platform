@@ -13,6 +13,13 @@
   ],
   "preflight": "supabase/staging/000_preflight_read_only.sql",
   "postflight": "supabase/staging/999_postflight_read_only.sql",
+  "localRuntimeEvidence": [
+    {
+      "version": "20261130071719",
+      "source": "supabase/migrations/20261130071719_kol_partner_room_write_atomic_v1.sql",
+      "verifiedBy": "scripts/run-local-partner-catalog-write-smoke.sh"
+    }
+  ],
   "migrations": [
     {
       "id": "005",
