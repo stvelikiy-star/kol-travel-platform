@@ -2,7 +2,7 @@ name: KOL Production Cleanroom Schema Rehearsal
 
 on:
   push:
-    branches: [release/kol-unified-p0-20261120]
+    branches: [release/kol-unified-p0-20261120, fix/kol-completion-20261201]
     paths:
       - ".github/workflows/kol-production-cleanroom.yml"
       - "scripts/rehearse-kol-production-cleanroom.sh"

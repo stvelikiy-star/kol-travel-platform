@@ -216,7 +216,7 @@ async function runPublicRequestFlow(page, label) {
   await expectText(page, 'Заказать еду или товар');
   await page.getByPlaceholder('Ваше имя *').fill('Тест KÖL');
   await page.getByPlaceholder('Телефон *').fill('+996700000000');
-  const details = page.getByPlaceholder('Например: 2 порции плова, вода 1.5 л × 2');
+  const details = page.locator('#checkout-requested-items');
   if (!(await details.inputValue()).includes('Бешбармак')) {
     throw new Error(`${label}: Catalog item was not transferred into public request`);
   }
