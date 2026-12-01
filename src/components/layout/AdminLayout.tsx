@@ -111,9 +111,6 @@ export function AdminLayout({ children, className, status = "attention" }: Admin
                 <Metric label="Роль" value={editorMode ? "Контент" : "Админ"} />
                 <Metric label="Доступ" value="защищён" />
               </div>
-              <div className="rounded-md border border-primary/25 bg-lake-light p-3 text-sm font-medium leading-6 text-foreground">
-                Критические действия проходят проверку прав на сервере. Финансовые и операционные изменения отделены от интерфейсных подсказок и AI-рекомендаций.
-              </div>
             </CardContent>
           </Card>
 
@@ -124,20 +121,6 @@ export function AdminLayout({ children, className, status = "attention" }: Admin
                 <Badge variant={statusVariant[status]}>{statusLabel[status]}</Badge>
               </div>
             </CardHeader>
-            <CardContent className="grid gap-2">
-              {(["stable", "attention", "incident"] as SystemStatus[]).map((item) => (
-                <div
-                  className={cn(
-                    "flex items-center justify-between rounded-md border border-border/80 bg-background/80 p-3 text-sm",
-                    item === status ? "border-primary bg-lake-light" : ""
-                  )}
-                  key={item}
-                >
-                  <span className="font-medium text-foreground">{statusLabel[item]}</span>
-                  <Badge variant={statusVariant[item]}>{item === status ? "Текущий" : "Статус"}</Badge>
-                </div>
-              ))}
-            </CardContent>
           </Card>
 
           <Card className="kol-adm-nav hidden lg:block shadow-card">

@@ -3,6 +3,7 @@ export type UserRole = "guest" | "client" | "partner" | "admin" | "courier" | "s
 export type PartnerType =
   | "hotel"
   | "guest_house"
+  | "resort"
   | "restaurant"
   | "cafe"
   | "shop"

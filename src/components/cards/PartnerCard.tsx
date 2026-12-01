@@ -7,6 +7,7 @@ import { cn } from "@/lib/cn";
 const partnerTypeLabels: Record<PartnerType, string> = {
   hotel: "Отель",
   guest_house: "Гостевой дом",
+  resort: "Курорт",
   restaurant: "Ресторан",
   cafe: "Кафе",
   shop: "Магазин",
@@ -33,7 +34,7 @@ export function PartnerCard({ partner, className }: PartnerCardProps) {
       ? `/food/${partner.slug}`
       : partner.type === "shop"
         ? `/shop/${partner.slug}`
-        : partner.type === "hotel" || partner.type === "guest_house"
+        : partner.type === "hotel" || partner.type === "guest_house" || partner.type === "resort"
           ? "/stays"
           : "/tours";
 

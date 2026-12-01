@@ -48,7 +48,7 @@ const support: Record<string, string> = {
 const type: Record<string, string> = {
   food: "Еда", shop: "Магазин", tour: "Тур", stay: "Жильё",
   products: "Товары", tours: "Туры", stays: "Жильё", categories: "Категории",
-  hotel: "Отель", guest_house: "Гостевой дом",
+  hotel: "Отель", guest_house: "Гостевой дом", resort: "Курорт",
   restaurant: "Ресторан", cafe: "Кафе",
   tour_operator: "Туроператор", guide: "Гид",
   delivery_service: "Служба доставки", alcohol_partner: "Товары с ограничениями"

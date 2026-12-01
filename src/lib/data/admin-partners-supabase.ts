@@ -30,7 +30,7 @@ function numberValue(value: unknown, fallback = 0) {
   return fallback;
 }
 function partnerType(value: unknown): PartnerType | null {
-  if (["hotel", "guest_house", "restaurant", "cafe", "shop", "tour_operator", "guide", "delivery_service"].includes(String(value))) return value as PartnerType;
+  if (["hotel", "guest_house", "resort", "restaurant", "cafe", "shop", "tour_operator", "guide", "delivery_service"].includes(String(value))) return value as PartnerType;
   return null;
 }
 function partnerStatus(value: unknown): PartnerStatus | null {
