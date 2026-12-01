@@ -43,6 +43,7 @@ if [[ -z "$SUPABASE_ANON_KEY" ]]; then
 fi
 export NEXT_PUBLIC_SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
 export DATA_SOURCE_MODE="supabase"
+export KOL_ASSISTANT_PREVIEW_ENABLED="true"
 export KOL_DEPLOYMENT_ENV="staging"
 export ALCOHOL_MODULE_ENABLED="false"
 export NEXT_TELEMETRY_DISABLED="1"
@@ -80,6 +81,47 @@ psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/schema/006f_authenticated_read_
 
 bash scripts/qa-local-admin-catalog-taxonomy-hardening.sh
 
+# Finance dashboard acceptance shares this disposable local browser and database.
+case "$DB_URL" in
+  postgresql://*@127.0.0.1:54322/postgres|postgresql://*@localhost:54322/postgres) ;;
+  *) echo "Refusing finance fixture against non-disposable database." >&2; exit 1 ;;
+esac
+for finance_file in \
+  kol-finance-contract-settlement-preview-v1-20261121.sql \
+  kol-double-entry-recognition-ledger-20261121.sql \
+  kol-finance-request-approval-workflow-20261121.sql \
+  kol-owner-cost-accrual-reversal-v1-20261121.sql \
+  20261126052320_kol_finance_settlement_evidence_v1.sql \
+  20261126052340_kol_settlement_immutable_journal_lock_fix.sql \
+  20261126052808_kol_finance_documented_refund_adjustments_v1.sql \
+  kol-operations-analytics-v1-20261121.sql; do
+  psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f "ops/release-sql/$finance_file" >/dev/null
+done
+# Same disposable grants used by the existing local finance transaction smoke.
+psql "$DB_URL" -X -v ON_ERROR_STOP=1 <<'KOL_OWNER_FINANCE_LOCAL'
+GRANT SELECT ON public.user_roles,public.user_profiles,public.partner_profiles,
+ public.rooms,public.stays,public.tours,public.partners,public.payments,public.orders,
+ public.bookings,public.refunds,public.audit_logs,public.deliveries,public.support_tickets TO service_role;
+GRANT INSERT ON public.audit_logs TO service_role;
+GRANT SELECT ON private.payment_provider_events TO service_role;
+NOTIFY pgrst, 'reload schema';
+KOL_OWNER_FINANCE_LOCAL
+
+# Use the existing release SQL in the same disposable local browser fixture.
+for content_file in \
+  kol-content-admin-core-20261121.sql \
+  kol-content-publish-rpc-20261121.sql \
+  kol-site-visuals-storage-20261123.sql; do
+  psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f "ops/release-sql/$content_file" >/dev/null
+done
+# Reproduce the deployed 046D public content read policies, not the older
+# 046A policies that call an authenticated-only helper for anonymous reads.
+# The remainder of 046D depends on later review schema outside this fixture.
+sed '/^DROP POLICY IF EXISTS "public reads published reviews"/,$d' \
+  ops/release-sql/kol-public-api-privacy-20261121.sql | \
+  psql "$DB_URL" -X -v ON_ERROR_STOP=1 >/dev/null
+psql "$DB_URL" -X -v ON_ERROR_STOP=1 -c "NOTIFY pgrst, 'reload schema';" >/dev/null
+
 npm run build >/dev/null
 npm run start -- -H 127.0.0.1 -p "$APP_PORT" >"$APP_LOG" 2>&1 &
 APP_PID=$!
@@ -95,5 +137,9 @@ if [[ "$ready" -ne 1 ]]; then
   exit 1
 fi
 
-node scripts/qa-local-admin-catalog-governance-runtime.mjs "$APP_BASE_URL"
+if ! node scripts/qa-local-admin-catalog-governance-runtime.mjs "$APP_BASE_URL"; then
+  echo "KÖL public ad server diagnostics:" >&2
+  grep -F "KOL ad public read" "$APP_LOG" | tail -n 60 >&2 || true
+  exit 1
+fi
 echo "KÖL local Admin catalog governance staging smoke: PASS"

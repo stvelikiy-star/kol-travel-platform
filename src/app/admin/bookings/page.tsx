@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireSuperAdmin } from "@/lib/auth/roles";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isSupabaseMode } from "@/lib/data/data-source";
-import { displayBookingStatus } from "@/lib/i18n/status-labels";
+import { displayBookingStatus, displayPaymentStatus } from "@/lib/i18n/status-labels";
 import { AdminLayout } from "@/components/layout/AdminLayout";
 import { Badge, type BadgeVariant } from "@/components/ui/Badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card";
@@ -102,18 +102,18 @@ export default async function AdminBookingsPage({searchParams}:{searchParams:Pro
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <CardTitle>{booking.title}</CardTitle>
-                  <CardDescription>{booking.type === "tour" ? "Тур" : "Жильё"} · {booking.id}</CardDescription>
+                  <CardDescription>{booking.type === "tour" ? "Тур" : "Жильё"} · <span translate="no">{booking.id}</span></CardDescription>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Badge variant={statusVariant[booking.status]}>{displayBookingStatus(booking.status)}</Badge>
-                  <Badge variant={booking.paymentStatus === "paid" ? "success" : booking.paymentStatus === "failed" ? "danger" : "muted"}>{booking.paymentStatus}</Badge>
+                  <Badge variant={booking.paymentStatus === "paid" ? "success" : booking.paymentStatus === "failed" ? "danger" : "muted"}>{displayPaymentStatus(booking.paymentStatus)}</Badge>
                 </div>
               </div>
             </CardHeader>
             <CardContent className="grid gap-3 md:grid-cols-3">
-              <Info label="ID клиента" value={booking.clientUserId} />
-              <Info label="ID партнёра" value={booking.businessId} />
-              <Info label="ID объекта" value={booking.targetId} />
+              <Info preserveValue label="ID клиента" value={booking.clientUserId} />
+              <Info preserveValue label="ID партнёра" value={booking.businessId} />
+              <Info preserveValue label="ID объекта" value={booking.targetId} />
               <Info label="Даты" value={`${booking.startDate}${booking.endDate ? ` - ${booking.endDate}` : ""}`} />
               <Info label="Гости" value={`${booking.guests}`} />
               <Info label="Итого" value={`${booking.total} ${booking.currency}`} />
@@ -148,8 +148,8 @@ export default async function AdminBookingsPage({searchParams}:{searchParams:Pro
 function StatCard({ label, tone, value }: { label: string; tone: BadgeVariant; value: string | number }) {
   return <Card><CardContent className="space-y-3 p-5"><p className="text-sm font-medium text-muted">{label}</p><p className="text-3xl font-semibold text-primary">{value}</p><Badge variant={tone}>Брони</Badge></CardContent></Card>;
 }
-function Info({ label, value }: { label: string; value: string }) {
-  return <div className="rounded-md border border-border bg-background p-3"><p className="text-xs font-medium text-muted">{label}</p><p className="mt-1 break-all font-semibold text-foreground">{value}</p></div>;
+function Info({ label, value, preserveValue = false }: { label: string; value: string; preserveValue?: boolean }) {
+  return <div className="rounded-md border border-border bg-background p-3"><p className="text-xs font-medium text-muted">{label}</p><p translate={preserveValue ? "no" : undefined} className="mt-1 break-all font-semibold text-foreground">{value}</p></div>;
 }
 function EmptyRow({ text }: { text: string }) {
   return <div className="rounded-md border border-dashed border-border bg-background p-4 text-sm text-muted">{text}</div>;

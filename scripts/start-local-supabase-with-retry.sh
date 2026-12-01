@@ -27,35 +27,44 @@ PY
   fi
 fi
 # The recovered KÖL baseline is loaded by the caller AFTER Supabase starts.
-# This hosted migration is registered in QA with an exact SQL payload and must
+# These hosted migrations are registered in QA with exact SQL payloads and must
 # not be rewritten to silently succeed on an empty database. Temporarily keep
-# ONLY this known dependent migration out of CLI auto-discovery during startup.
-# The file is restored byte-for-byte on all normal/failure exits. This helper
+# ONLY these two known dependent migrations out of CLI auto-discovery during startup.
+# The files are restored byte-for-byte on all normal/failure exits. This helper
 # never runs db push and never changes the cloud migration history.
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ROOM_MIGRATION="$ROOT/supabase/migrations/20261126133626_kol_room_moderation_guarded_v1.sql"
+ROOM_WRITE_MIGRATION="$ROOT/supabase/migrations/20261130071719_kol_partner_room_write_atomic_v1.sql"
+ROOM_MIGRATIONS=("$ROOM_MIGRATION" "$ROOM_WRITE_MIGRATION")
 HOLD_DIR=""
 restore_room_migration() {
   if [[ -n "$HOLD_DIR" ]]; then
-    local saved="$HOLD_DIR/$(basename "$ROOM_MIGRATION")"
-    if [[ -e "$saved" ]]; then
-      if [[ -e "$ROOM_MIGRATION" ]]; then
-        echo "Refusing to overwrite room migration; original preserved at $saved" >&2
-        return 1
+    local migration saved
+    for migration in "${ROOM_MIGRATIONS[@]}"; do
+      saved="$HOLD_DIR/$(basename "$migration")"
+      if [[ -e "$saved" ]]; then
+        if [[ -e "$migration" ]]; then
+          echo "Refusing to overwrite room migration; original preserved at $saved" >&2
+          return 1
+        fi
+        mv -- "$saved" "$migration" || return 1
       fi
-      mv -- "$saved" "$ROOM_MIGRATION" || return 1
-    fi
+    done
     rmdir -- "$HOLD_DIR" || return 1
   fi
 }
 trap 'rc=$?; restore_room_migration || rc=1; exit "$rc"' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
-if [[ -f "$ROOM_MIGRATION" ]]; then
-  HOLD_DIR="$(mktemp -d "$ROOT/supabase/.kol-room-migration-hold.XXXXXX")"
-  mv -- "$ROOM_MIGRATION" "$HOLD_DIR/"
-  echo "Deferred hosted room moderation migration until the recovered baseline exists."
-fi
+for migration in "${ROOM_MIGRATIONS[@]}"; do
+  if [[ -f "$migration" ]]; then
+    if [[ -z "$HOLD_DIR" ]]; then
+      HOLD_DIR="$(mktemp -d "$ROOT/supabase/.kol-room-migration-hold.XXXXXX")"
+    fi
+    mv -- "$migration" "$HOLD_DIR/"
+    echo "Deferred hosted room migration until the recovered baseline exists: $(basename "$migration")."
+  fi
+done
 for attempt in 1 2 3 4; do
   # Supabase CLI supports the Docker Hub image namespace explicitly.
   # If GHCR is throttled, use the alternate registry on subsequent attempts

@@ -119,6 +119,7 @@ export default async function PartnerRoomsAvailabilityPage({ searchParams }: Par
 
             return (
               <PartnerAvailabilityCalendarCard
+                live={result.source === "supabase"}
                 dates={dates.length > 0 || result.source !== "mock" ? dates : [{
                   date: "2026-07-01",
                   label: `${stay.title} · от ${stay.minPricePerNight} сом/ночь`,

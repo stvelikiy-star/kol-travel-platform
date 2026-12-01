@@ -205,6 +205,56 @@ race_two_auth_calls \
 assert_true "stay race cannot overbook" "select available_count=0 from public.room_availability where room_id='${ROOM_ID}' and date='2030-07-20'"
 assert_true "stay race commits exactly one booking" "select count(*)=1 from public.bookings where client_id='${CLIENT_ID}' and metadata->>'idempotency_key' in ('stay-race-0001','stay-race-0002')"
 
+# Stage 02: stress the same authoritative inventory row via independent
+# PostgreSQL connections. This is disposable local QA, not hosted JWT/API QA.
+stress_stay_race() (
+  local count="$1" start="$2" end="$3"
+  local prefix="stage02-stay-${count}-" dir i pid rc successes=0 denied=0 winner='' blocked=0
+  local -a pids=()
+  case "$DB_URL" in
+    postgresql://*@127.0.0.1:54322/postgres|postgresql://*@localhost:54322/postgres) ;;
+    *) fail 'stage02 stress requires the disposable loopback database' ;;
+  esac
+  dir="$(mktemp -d)"
+  trap 'for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; done; rm -rf "$dir"' EXIT
+  scalar "insert into public.room_availability(room_id,date,status,available_count,price_override) values ('${ROOM_ID}','${start}','available',1,5500)" >/dev/null
+  for ((i=1; i<=count; i++)); do
+    PGAPPNAME="${prefix}${i}" run_auth_sql "$CLIENT_ID" "set local statement_timeout='25s'; select public.create_stay_booking_atomic('${ROOM_ID}'::uuid,'${start}','${end}',1,'${prefix}${i}'); select pg_sleep(5);" >"$dir/$i.log" 2>&1 &
+    pids+=("$!")
+  done
+  # Verify actual overlapping lock contention, not just concurrent shell starts.
+  for ((i=0; i<40; i++)); do
+    blocked="$(scalar "select count(*) from pg_stat_activity where application_name like '${prefix}%' and wait_event_type='Lock'")"
+    [[ "$blocked" =~ ^[0-9]+$ ]] || fail 'stage02 lock observation invalid'
+    if (( blocked > 0 )); then break; fi
+    sleep 0.1
+  done
+  for ((i=1; i<=count; i++)); do
+    if wait "${pids[i-1]}"; then
+      successes=$((successes+1)); winner="${prefix}${i}"
+    else
+      if ! grep -Eq 'stay_not_available|stay_inventory_changed' "$dir/$i.log"; then
+        cat "$dir/$i.log" >&2; fail "stage02 ${count}: unexpected loser error"
+      fi
+      denied=$((denied+1))
+    fi
+  done
+  pids=()
+  (( blocked > 0 )) || fail "stage02 ${count}: no overlapping database lock observed"
+  (( successes == 1 && denied == count-1 )) || fail "stage02 ${count}: expected 1 winner, $((count-1)) denials"
+  assert_true "stage02 ${count}: one booking with authoritative price" "select count(*)=1 and min(total)=5500 from public.bookings where object_id='${ROOM_ID}' and start_date='${start}' and metadata->>'idempotency_key' like '${prefix}%'"
+  assert_true "stage02 ${count}: inventory exhausted once" "select available_count=0 from public.room_availability where room_id='${ROOM_ID}' and date='${start}'"
+  local original replay
+  original="$(scalar "select id from public.bookings where client_id='${CLIENT_ID}' and metadata->>'idempotency_key'='${winner}'")"
+  replay="$(capture_auth_scalar "$CLIENT_ID" "select public.create_stay_booking_atomic('${ROOM_ID}'::uuid,'${start}','${end}',1,'${winner}');")"
+  [[ -n "$original" && "$original" == "$replay" ]] || fail "stage02 ${count}: replay returned another booking"
+  assert_true "stage02 ${count}: replay leaves inventory unchanged" "select available_count=0 from public.room_availability where room_id='${ROOM_ID}' and date='${start}'"
+  echo "PASS: stage02 ${count} independent SQL sessions, observed lock contention, one winner, ${denied} expected denials, replay verified"
+)
+
+stress_stay_race 10 "$(scalar 'select current_date+40')" "$(scalar 'select current_date+41')"
+stress_stay_race 25 "$(scalar 'select current_date+43')" "$(scalar 'select current_date+44')"
+
 # ---------------------------------------------------------------------------
 # Tour booking: capacity + idempotent payload binding.
 # ---------------------------------------------------------------------------

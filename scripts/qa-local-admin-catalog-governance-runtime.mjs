@@ -354,6 +354,287 @@ await Promise.all([
 ]);
 assertEqual(queryDbScalar(`select count(*) from public.categories where slug=${sqlLiteral(browserCategorySlug)} and status='active'`), "1", "Browser category create DB row");
 console.log("Super-admin browser category create -> server action -> RPC -> DB: PASS");
+ 
+// Finance uses the same isolated owner/client/business, never cloud or bank data.
+const financeKey = "qa-owner-finance-" + RUN_SUFFIX;
+const financeDate = queryDbScalar("select (now() at time zone 'Asia/Bishkek')::date::text");
+const financeOrder = queryDbScalar("select gen_random_uuid()::text");
+const financePayment = queryDbScalar("select gen_random_uuid()::text");
+execDb(`BEGIN;
+INSERT INTO public.orders(id,client_id,business_id,type,status,subtotal,delivery_fee,discount,total,payment_status,metadata)
+VALUES(${sqlLiteral(financeOrder)}::uuid,${sqlLiteral(clientId)}::uuid,${sqlLiteral(businessId)}::uuid,'food','completed',1000,0,0,1000,'paid','{"qa_only":true}');
+INSERT INTO public.payments(id,user_id,order_id,method,status,amount,provider,provider_reference,metadata)
+VALUES(${sqlLiteral(financePayment)}::uuid,${sqlLiteral(clientId)}::uuid,${sqlLiteral(financeOrder)}::uuid,'qa-only','paid',1000,'qa-fixture-only',${sqlLiteral(financeKey)},'{"qa_only":true}');
+INSERT INTO private.payment_provider_events(provider,event_id,provider_reference,event_type,requested_status,amount,payload_hash,processing_status,payment_id,metadata,processed_at)
+VALUES('qa-fixture-only',${sqlLiteral(financeKey+'-event')},${sqlLiteral(financeKey)},'qa_synthetic','paid',1000,repeat('a',64),'applied',${sqlLiteral(financePayment)}::uuid,'{"qa_only":true}',now());
+INSERT INTO public.kol_finance_terms_v1(business_id,service_line,currency,rate_percent,fixed_fee,collection_model,valid_from,valid_until,agreement_reference,approved_by)
+VALUES(${sqlLiteral(businessId)}::uuid,'food','KGS',15,0,'platform',${sqlLiteral(financeDate)}::date-1,${sqlLiteral(financeDate)}::date+2,${sqlLiteral(financeKey+'-contract')},${sqlLiteral(superAdminId)}::uuid);
+SET LOCAL ROLE service_role;
+DO $finance$
+DECLARE j jsonb; req jsonb; x jsonb; rid uuid;
+BEGIN
+ j:=public.kol_post_verified_recognition_v1('order',${sqlLiteral(financeOrder)}::uuid,${sqlLiteral(financeKey+'-journal')},${sqlLiteral(superAdminId)}::uuid,'QA ONLY browser recognition');
+ IF (j->>'platform_fee')::numeric IS DISTINCT FROM 150::numeric THEN RAISE EXCEPTION 'finance commission mismatch';END IF;
+ req:=public.kol_create_finance_request_v1('refund',${sqlLiteral(financePayment)}::uuid,200,${sqlLiteral(clientId)}::uuid,${sqlLiteral(financeKey+'-refund')},'QA ONLY browser refund');
+ rid:=(req->>'request_id')::uuid;
+ x:=public.kol_decide_finance_request_v1(rid,'approved',${sqlLiteral(superAdminId)}::uuid,'QA ONLY independent approval');
+ IF x->>'money_transferred' IS DISTINCT FROM 'false' THEN RAISE EXCEPTION 'unexpected transfer';END IF;
+ x:=public.kol_record_refund_adjustment_v1(rid,30,${sqlLiteral(financeKey+'-adjustment')},${sqlLiteral(financeDate)}::date,${sqlLiteral(superAdminId)}::uuid,null);
+ IF x->>'ok' IS DISTINCT FROM 'true' THEN RAISE EXCEPTION 'adjustment failed';END IF;
+ x:=public.kol_post_finance_cost_v1('expense',70,'KGS','logistics',${sqlLiteral(businessId)}::uuid,${sqlLiteral(financeKey+'-document')},${sqlLiteral(superAdminId)}::uuid,'QA ONLY browser cost approval',${sqlLiteral(financeKey+'-cost')},null);
+ IF (x->>'recognized_cost')::numeric IS DISTINCT FROM 70::numeric THEN RAISE EXCEPTION 'cost mismatch';END IF;
+END $finance$;
+COMMIT;`);
+await superPage.goto(`${appBaseUrl}/owner/analytics?month=${financeDate.slice(0,7)}`, {waitUntil:"domcontentloaded"});
+await superPage.getByText("Финансовый результат по учтённым операциям",{exact:true}).waitFor({timeout:15000});
+const moneyText = amount => new Intl.NumberFormat("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:2}).format(amount).replace(/\s/g,"");
+for(const [label, amount] of [["Признанная комиссия",150],["Корректировка комиссии по документам",30],["Начисленные расходы",70],["Результат по проведённым записям",50],["Подтверждённый оборот по проводкам",1000],["Начислено партнёрам до выплат",850]]){
+ const cell=superPage.locator("div").filter({has:superPage.locator("p", {hasText:new RegExp("^"+label+"$")})}).filter({has:superPage.locator("strong")}).last();
+ await cell.waitFor({timeout:15000});
+ const rendered=(await cell.locator("strong").innerText()).replace(/\s/g,"");
+ assertEqual(rendered,moneyText(amount)+"KGS","OWNER finance "+label);
+}
+await superPage.getByText("Разница признанных комиссий и начисленных расходов не является чистой прибылью:",{exact:false}).waitFor({timeout:10000});
+console.log("OWNER finance browser: real journal 150 - adjustment 30 - costs 70 = accrued 50 KGS: PASS");
+
+
+
+/* Actual published content and storage readback, in this disposable environment. */
+const contentKey = "home.hero.subtitle";
+const editorial = {ru:"Проверка публикации KOL "+RUN_SUFFIX,ky:"Жарыялоону текшерүү KOL "+RUN_SUFFIX,en:"Editorial publication check KOL "+RUN_SUFFIX};
+const publicContext = await browser.newContext();
+const publicPage = await publicContext.newPage();
+async function contentPage() {
+  await superPage.goto(appBaseUrl+"/admin/content",{waitUntil:"domcontentloaded"});
+  await superPage.locator('form:has(input[name="content_key"][list])').waitFor({timeout:15000});
+}
+async function contentSubmit(form, result) {
+  await Promise.all([
+    superPage.waitForURL(url=>url.pathname==="/admin/content"&&url.searchParams.get("result")===result,{timeout:20000}),
+    form.locator('button[type="submit"]').click()
+  ]);
+}
+async function saveText(locale,value) {
+  await contentPage();
+  const form=superPage.locator('form:has(input[name="content_key"][list])');
+  await form.locator('input[name="content_key"]').fill(contentKey);
+  await form.locator('select[name="locale"]').selectOption(locale);
+  await form.locator('textarea[name="value"]').fill(value);
+  await contentSubmit(form,"saved");
+}
+async function publishText(locale) {
+  await contentPage();
+  const form=superPage.locator('form:has(input[name="content_key"][value="'+contentKey+'"]):has(input[name="locale"][value="'+locale+'"]):has(input[name="version"])').filter({has:superPage.getByRole("button",{name:/^Опубликовать v/})});
+  await contentSubmit(form,"published");
+}
+async function assertHomepage(locale,value) {
+  await publicPage.goto(appBaseUrl+"/",{waitUntil:"domcontentloaded"});
+  await publicPage.waitForFunction(()=>!!document.documentElement.dataset.kolLocale);
+  if(await publicPage.locator("html").getAttribute("lang")!==locale) {
+    await publicPage.locator('[data-language-option="'+locale+'"]:visible').first().click();
+  }
+  await publicPage.waitForFunction(l=>document.documentElement.lang===l,locale);
+  await publicPage.getByText(value,{exact:true}).filter({visible:true}).waitFor({timeout:15000});
+}
+for(const [locale,value] of Object.entries(editorial)){
+  await saveText(locale,value);
+  const {data,error}=await anonApi.from("site_content").select("value").eq("content_key",contentKey).eq("locale",locale);
+  if(error)throw error;
+  assertEqual(data?.length??0,0,"Draft must not be public");
+  await publishText(locale);
+  await assertHomepage(locale,value);
+}
+const {error:forbiddenContent}=await clientApi.rpc("kol_site_content_write_v1",{p_operation:"draft",p_key:contentKey,p_locale:"ru",p_value:"unauthorized",p_version:null});
+if(!forbiddenContent)throw Error("Client edited site content");
+await saveText("ru",editorial.ru+" second");
+await assertHomepage("ru",editorial.ru);
+await publishText("ru");
+await assertHomepage("ru",editorial.ru+" second");
+await contentPage();
+const restoreForm=superPage.locator('form:has(input[name="content_key"][value="'+contentKey+'"]):has(input[name="locale"][value="ru"]):has(input[name="version"][value="1"])').filter({has:superPage.getByRole("button",{name:"Восстановить",exact:true})});
+await contentSubmit(restoreForm,"restored");
+await assertHomepage("ru",editorial.ru);
+console.log("OWNER content browser: draft privacy, RU/KY/EN publish, edit and restore on homepage: PASS");
+
+const png=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=","base64");
+const {error:forbiddenUpload}=await clientApi.storage.from("site-visuals").upload("banner/00000000-0000-4000-8000-000000000001.png",png,{contentType:"image/png",upsert:false});
+if(!forbiddenUpload)throw Error("Client uploaded site visual");
+async function uploadVisual(kind) {
+  await contentPage();
+  const form=superPage.locator('form:has(input[name="kind"][value="'+kind+'"])');
+  await form.locator('input[name="file"]').setInputFiles({name:"qa.png",mimeType:"image/png",buffer:png});
+  await contentSubmit(form,"uploaded");
+  const url=queryDbScalar("select value from public.site_content where content_key="+sqlLiteral("home.visual."+kind)+" and locale='ru' and status='draft'");
+  if(!url.startsWith(supabaseUrl.replace(/\/$/,"")+"/storage/v1/object/public/site-visuals/"+kind+"/"))throw Error("Unexpected uploaded URL");
+  const response=await fetch(url);
+  if(!response.ok||!Buffer.from(await response.arrayBuffer()).equals(png))throw Error("Stored image bytes mismatch");
+  return url;
+}
+async function publishVisual(kind) {
+  await contentPage();
+  const form=superPage.locator('form:has(input[name="content_key"][value="home.visual.'+kind+'"]):has(input[name="version"])').filter({has:superPage.getByRole("button",{name:"Опубликовать изображение",exact:true})});
+  await contentSubmit(form,"published");
+}
+const backgroundUrl=await uploadVisual("background");
+await publishVisual("background");
+const bannerUrl=await uploadVisual("banner");
+await publishVisual("banner");
+await contentPage();
+await superPage.locator('input[name="banner_link"]').fill("/tours");
+await contentSubmit(superPage.locator('form:has(input[name="banner_link"])'),"saved");
+await contentPage();
+await contentSubmit(superPage.locator('form:has(input[name="content_key"][value="home.visual.banner_link"])').filter({has:superPage.getByRole("button",{name:"Опубликовать ссылку баннера",exact:true})}),"published");
+await publicPage.goto(appBaseUrl+"/",{waitUntil:"domcontentloaded"});
+const publicBanner=publicPage.locator('img[src="'+bannerUrl+'"]');
+await publicBanner.waitFor({timeout:15000});
+assertEqual(await publicBanner.locator("..").getAttribute("href"),"/tours","Published banner link");
+if(!(await publicPage.locator("main.kol-home").getAttribute("style"))?.includes(backgroundUrl))throw Error("Published background not rendered");
+const secondBannerUrl=await uploadVisual("banner");
+if(secondBannerUrl===bannerUrl)throw Error("Image upload overwrote previous object");
+await publishVisual("banner");
+await publicPage.goto(appBaseUrl+"/",{waitUntil:"domcontentloaded"});
+await publicPage.locator('img[src="'+secondBannerUrl+'"]').waitFor({timeout:15000});
+await contentPage();
+const restoreBanner=superPage.locator('form:has(input[name="content_key"][value="home.visual.banner"]):has(input[name="version"][value="1"])').filter({has:superPage.getByRole("button",{name:"Восстановить",exact:true})});
+await contentSubmit(restoreBanner,"restored");
+await publicPage.goto(appBaseUrl+"/",{waitUntil:"domcontentloaded"});
+await publicPage.locator('img[src="'+bannerUrl+'"]').waitFor({timeout:15000});
+// Public advertising uses the anonymous audience, never editor privileges.
+const adFixtures = [["top_strip","/"],["home_between","/"],["catalog_inline","/stays"],["cart_banner","/cart"]];
+for (const [slot,path] of adFixtures) {
+ const adTitle = "QA campaign "+slot+" "+RUN_SUFFIX;
+ const {data:ad,error:adError} = await superAdminApi.from("site_ad_campaigns").insert({
+   slot_code:slot,advertiser_name:"QA ONLY",title_ru:adTitle,title_ky:adTitle+" KG",title_en:adTitle+" EN",
+   starts_at:new Date(Date.now()-60000).toISOString(),ends_at:new Date(Date.now()+3600000).toISOString(),
+   price_kgs:0,status:"draft",link_url:"/tours",disclosure_label:"Реклама",created_by:superAdminId
+ }).select("id").single();
+ if(adError||!ad?.id)throw Error("Ad fixture: "+adError?.message);
+ await publicPage.goto(appBaseUrl+path,{waitUntil:"domcontentloaded"});
+ assertEqual(await publicPage.locator('[data-ad-slot="'+slot+'"]').count(),0,"Draft campaign hidden");
+ const {error:activateError}=await superAdminApi.from("site_ad_campaigns").update({status:"active"}).eq("id",ad.id);
+ if(activateError)throw activateError;
+ const {data:publicSlot,error:slotError}=await anonApi.from("site_ad_slots").select("code").eq("code",slot).eq("is_active",true).maybeSingle();
+ if(slotError||publicSlot?.code!==slot)throw Error("Public slot "+slot+": "+(slotError?.message??"not enabled"));
+ const now=new Date().toISOString();
+ const {data:publicAd,error:publicAdError}=await anonApi.from("site_ad_campaigns")
+   .select("id,slot_code,title_ru,title_ky,title_en,image_path,link_url,disclosure_label")
+   .eq("slot_code",slot).eq("status","active").lte("starts_at",now).gt("ends_at",now)
+   .order("priority",{ascending:true}).order("id",{ascending:true}).limit(1).maybeSingle();
+ if(publicAdError||publicAd?.id!==ad.id)throw Error("Anonymous campaign read "+slot+": "+(publicAdError?.message??"unexpected record"));
+ console.log("Public campaign API read "+slot+": PASS");
+ await publicPage.goto(appBaseUrl+path,{waitUntil:"domcontentloaded"});
+ const rendered=publicPage.locator('[data-ad-slot="'+slot+'"]');
+ try {
+   await rendered.waitFor({timeout:15000});
+   await publicPage.waitForFunction(()=>document.documentElement.lang==="ru",null,{timeout:10000});
+   const titleNode=rendered.locator('p [data-kol-editor-locale~="ru"]');
+   await titleNode.waitFor({timeout:10000});
+   assertEqual(await titleNode.innerText(),adTitle,"Russian campaign title");
+ } catch(error) {
+   throw Error("Public campaign DOM "+slot+"; lang="+await publicPage.locator("html").getAttribute("lang")+"; slot count="+await rendered.count()+"; text="+JSON.stringify(await rendered.allTextContents())+"; "+error.message);
+ }
+ assertEqual(await rendered.locator("a").getAttribute("rel"),"sponsored noopener noreferrer","Advertising link disclosure");
+ const {error:pauseError}=await superAdminApi.from("site_ad_campaigns").update({status:"paused"}).eq("id",ad.id);
+ if(pauseError)throw pauseError;
+ await publicPage.goto(appBaseUrl+path,{waitUntil:"domcontentloaded"});
+ assertEqual(await publicPage.locator('[data-ad-slot="'+slot+'"]').count(),0,"Paused campaign hidden");
+}
+console.log("Public ads browser: four slots, draft/active/paused and sponsored disclosure: PASS");
+await publicContext.close();
+console.log("OWNER visuals browser: real upload bytes, publish background/banner/link, restore, client denied: PASS");
+
+// Same signed-in OWNER browser, separate public-answer preview.
+const kbKey="qa_assistant_"+RUN_SUFFIX.replaceAll("-","_");
+const kbTitles={ru:"Карбункул проверка",ky:"Карбункул текшерүү",en:"Carbuncle verification"};
+for(const [locale,title] of Object.entries(kbTitles)){
+ const {error}=await superAdminApi.from("kol_ai_materials_v1").insert({
+  material_key:kbKey,locale,kind:"faq",audience:"public",title,body:title+" approved",status:"published"
+ });
+ if(error)throw error;
+}
+for(const audience of ["staff","public"]){
+ const {error}=await superAdminApi.from("kol_ai_materials_v1").insert({
+  material_key:kbKey+"_"+audience,locale:"ru",kind:"faq",audience,title:"Карбункул закрытый",body:"QA PRIVATE SENTINEL",status:audience==="staff"?"published":"draft"
+ });
+ if(error)throw error;
+}
+await superPage.goto(appBaseUrl+"/",{waitUntil:"domcontentloaded"});
+await superPage.getByRole("button",{name:"Открыть помощника",exact:true}).click();
+const assistant=superPage.getByRole("region",{name:"Помощник KÖL",exact:true});
+await assistant.getByRole("textbox").fill("Карбункул");
+await assistant.getByRole("button",{name:"Найти ответ",exact:true}).click();
+await assistant.getByText(kbTitles.ru+" approved",{exact:true}).waitFor({timeout:15000});
+assertEqual(await assistant.getByText("QA PRIVATE SENTINEL",{exact:true}).count(),0,"Private or draft KB leaked");
+for (const [locale,openLabel,regionLabel,submitLabel,question] of [
+ ["ky","Жардамчыны ачуу","KÖL жардамчысы","Жооп табуу","Карбункул"],
+ ["en","Open assistant","KÖL assistant","Find answer","Carbuncle"]
+]){
+ await superPage.locator('[data-language-option="'+locale+'"]:visible').first().click();
+ await superPage.waitForFunction(l=>document.documentElement.lang===l,locale);
+ const translatedAssistant=superPage.getByRole("region",{name:regionLabel,exact:true});
+ if(await translatedAssistant.count()===0)await superPage.getByRole("button",{name:openLabel,exact:true}).click();
+ await translatedAssistant.getByRole("textbox").fill(question);
+ await translatedAssistant.getByRole("button",{name:submitLabel,exact:true}).click();
+ await translatedAssistant.getByText(kbTitles[locale]+" approved",{exact:true}).waitFor({timeout:15000});
+ assertEqual(await translatedAssistant.getByText(kbTitles.ru+" approved",{exact:true}).count(),0,"Wrong language knowledge returned");
+}
+await superPage.locator('[data-language-option="ru"]:visible').first().click();
+await superPage.waitForFunction(()=>document.documentElement.lang==="ru");
+if(await assistant.count()===0)await superPage.getByRole("button",{name:"Открыть помощника",exact:true}).click();
+await assistant.getByRole("textbox").fill("Возврат платежа");
+await assistant.getByRole("button",{name:"Найти ответ",exact:true}).click();
+await assistant.getByText("Для этого вопроса нужна помощь сотрудника.",{exact:true}).waitFor({timeout:15000});
+// Isolated, non-demo inventory with price override, two nights and a gap.
+const assistantStayId=queryDbScalar("select gen_random_uuid()");
+const assistantRoomId=queryDbScalar("select gen_random_uuid()");
+const assistantTourId=queryDbScalar("select gen_random_uuid()");
+const assistantScheduleId=queryDbScalar("select gen_random_uuid()");
+const dates=[3,4,5,6].map(offset=>new Date(Date.now()+offset*86400000).toISOString().slice(0,10));
+execDb(`begin;
+insert into public.stays(id,business_id,title,slug,type,description,location,price_from,status)
+values (${sqlLiteral(assistantStayId)},${sqlLiteral(businessId)},'QA Assistant Stay','qa-assistant-stay','hotel','Disposable inventory','QA Assistant Bay',1000,'active');
+insert into public.rooms(id,stay_id,business_id,title,capacity,price_per_night,status)
+values (${sqlLiteral(assistantRoomId)},${sqlLiteral(assistantStayId)},${sqlLiteral(businessId)},'QA Assistant Room',3,1000,'active');
+insert into public.room_availability(room_id,date,status,available_count,price_override) values
+(${sqlLiteral(assistantRoomId)},${sqlLiteral(dates[0])},'available',1,1200),
+(${sqlLiteral(assistantRoomId)},${sqlLiteral(dates[1])},'available',1,1000);
+insert into public.tours(id,business_id,category_id,title,slug,description,location,price,duration,status)
+values (${sqlLiteral(assistantTourId)},${sqlLiteral(businessId)},'30000000-0000-0000-0000-000000000001','QA Assistant Tour','qa-assistant-tour','Disposable schedule','QA Assistant Bay',500,'2h','active');
+insert into public.tour_schedules(id,tour_id,date,time,capacity,booked_count,status)
+values (${sqlLiteral(assistantScheduleId)},${sqlLiteral(assistantTourId)},${sqlLiteral(dates[0])},'10:00',4,1,'available');
+commit;`);
+await assistant.locator("details > summary").filter({hasText:"Подбор по датам"}).click();
+const filter=assistant.locator("form[data-assistant-filter]");
+await filter.locator('[name="location"]').fill("QA Assistant Bay");
+await filter.locator('[name="start"]').fill(dates[0]);
+await filter.locator('[name="end"]').fill(dates[2]);
+await filter.locator('[name="guests"]').fill("2");
+await filter.locator('[name="budget"]').fill("2200");
+await filter.getByRole("button",{name:"Подбор по датам",exact:true}).click();
+await assistant.locator("[data-assistant-estimate]").getByText("Расчёт по выбранным датам, сом: 2200",{exact:true}).waitFor({timeout:15000});
+await filter.locator('[name="budget"]').fill("2199");
+await filter.getByRole("button",{name:"Подбор по датам",exact:true}).click();
+await assistant.getByText("Подходящих предложений в проверенной части каталога нет.",{exact:true}).waitFor({timeout:15000});
+await filter.locator('[name="budget"]').fill("3000");
+await filter.locator('[name="end"]').fill(dates[3]);
+await filter.getByRole("button",{name:"Подбор по датам",exact:true}).click();
+await assistant.getByText("Подходящих предложений в проверенной части каталога нет.",{exact:true}).waitFor({timeout:15000});
+await filter.locator("select").selectOption("tour");
+await filter.locator('[name="budget"]').fill("1000");
+await filter.getByRole("button",{name:"Подбор по датам",exact:true}).click();
+await assistant.locator("[data-assistant-estimate]").getByText("Расчёт по выбранным датам, сом: 1000",{exact:true}).waitFor({timeout:15000});
+await filter.locator('[name="guests"]').fill("4");
+await filter.locator('[name="budget"]').fill("3000");
+await filter.getByRole("button",{name:"Подбор по датам",exact:true}).click();
+await assistant.getByText("Подходящих предложений в проверенной части каталога нет.",{exact:true}).waitFor({timeout:15000});
+console.log("Assistant availability browser: nightly override, budget boundary, missing night, tour capacity: PASS");
+await superPage.getByRole("button",{name:"Закрыть",exact:true}).first().click();
+const guestAssistantContext=await browser.newContext();
+const guestAssistantPage=await guestAssistantContext.newPage();
+await guestAssistantPage.goto(appBaseUrl+"/",{waitUntil:"domcontentloaded"});
+assertEqual(await guestAssistantPage.getByRole("button",{name:"Открыть помощника",exact:true}).count(),0,"Guest has staff preview");
+await guestAssistantContext.close();
+console.log("Assistant browser: RU/KY/EN public KB, private/draft exclusion, payment handoff, guest denied: PASS");
 
 const supportContext = await browser.newContext();
 const supportPage = await supportContext.newPage();

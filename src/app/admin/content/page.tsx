@@ -7,6 +7,7 @@ import { requireRole } from "@/lib/auth/roles";
 import { requireActiveProfile } from "@/lib/auth/profile";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { saveSiteContent, publishSiteContent, restoreSiteContent } from "@/app/actions/admin/content";
+import { HOME_CONTENT_KEYS } from "@/lib/data/site-content-keys";
 import { uploadSiteVisual } from "@/app/actions/admin/siteVisuals";
 import { safeSiteVisualUrl, safeSiteBannerLink } from "@/lib/data/home-visuals-read";
 
@@ -210,7 +211,9 @@ export default async function SiteContentAdminPage({
               <form action={saveAndReturn} className="grid gap-4">
                 <label className="grid gap-2 text-sm font-semibold">Ключ блока
                   <input required minLength={3} maxLength={80} pattern="[a-z0-9_.-]+" name="content_key"
-                    placeholder="home.hero.subtitle" className={field} />
+                    placeholder="home.hero.subtitle" list="kol-home-content-keys" className={field} />
+                  <datalist id="kol-home-content-keys">{HOME_CONTENT_KEYS.map(key => <option key={key} value={key} />)}</datalist>
+                  <span className="text-xs text-muted">Выберите подключённый ключ главной страницы. Другие ключи сохраняются, но не отображаются без подключения к странице.</span>
                 </label>
                 <label className="grid gap-2 text-sm font-semibold">Язык
                   <select name="locale" className={field} defaultValue="ru">

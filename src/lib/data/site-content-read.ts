@@ -1,4 +1,6 @@
 import "server-only";
+import { connection } from "next/server";
+import { getServerSupabaseConfig } from "@/lib/supabase/types";
 
 import { isSupabaseMode } from "@/lib/data/data-source";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -19,7 +21,7 @@ export type PublicGuestRating = {
 };
 
 const keyPattern = /^[a-z0-9_.-]{3,80}$/;
-const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const slots = new Set(["top_strip", "home_between", "catalog_inline", "detail_side", "cart_banner"]);
 
 export async function getPublishedSiteText(
@@ -48,17 +50,52 @@ function safeAdUrl(value: unknown): string | null {
 
 export async function getActiveAdSlot(slot: string): Promise<PublicAd | null> {
   if (!isSupabaseMode() || !slots.has(slot)) return null;
+  // A campaign is time-dependent, so never prerender this read at build time.
+  await connection();
+  const diagnostic = (reason: string) => {
+    if (process.env.KOL_DEPLOYMENT_ENV === "staging") console.warn("KOL ad public read", slot, reason);
+  };
   try {
-    const client = await createSupabaseServerClient();
-    if (!client) return null;
-    const {data,error}=await client.from("site_ad_campaigns")
-      .select("id,slot_code,title_ru,title_ky,title_en,image_path,link_url,disclosure_label")
-      .eq("slot_code",slot).eq("status","active").order("priority",{ascending:true}).limit(1).maybeSingle();
-    if (error||!data||typeof data.title_ru!=="string"||typeof data.disclosure_label!=="string")return null;
+    // Use the same public REST endpoint as anonymous QA. Do not inherit editor
+    // cookies or privileged credentials; the existing RLS remains authoritative.
+    const config = getServerSupabaseConfig();
+    if (!config.url || !config.publicKey) { diagnostic("missing public configuration"); return null; }
+    const headers: Record<string,string> = { apikey: config.publicKey, Accept: "application/json" };
+    if (config.publicKey.startsWith("eyJ")) headers.Authorization = "Bearer " + config.publicKey;
+    const rows = async (table: string, query: Record<string,string>) => {
+      const url = new URL("/rest/v1/" + table, config.url);
+      url.search = new URLSearchParams(query).toString();
+      const response = await fetch(url, { headers, cache: "no-store" });
+      if (!response.ok) { diagnostic(table + " HTTP " + response.status); return []; }
+      const data: unknown = await response.json();
+      return Array.isArray(data) ? data : [];
+    };
+    const enabled = await rows("site_ad_slots", {select:"code",code:"eq."+slot,is_active:"eq.true",limit:"1"});
+    if (enabled[0]?.code !== slot) { diagnostic("slot disabled or absent"); return null; }
+    const now = new Date().toISOString();
+    const data = (await rows("site_ad_campaigns", {
+      select:"id,slot_code,title_ru,title_ky,title_en,image_path,link_url,disclosure_label",
+      slot_code:"eq."+slot,status:"eq.active",starts_at:"lte."+now,ends_at:"gt."+now,
+      order:"priority.asc,id.asc",limit:"1"
+    }))[0];
+    if (!data) { diagnostic("no eligible campaign"); return null; }
+    if (data.slot_code!==slot || typeof data.id!=="string" ||
+        !uuidPattern.test(data.id) || typeof data.title_ru!=="string" || !data.title_ru.trim()) {
+      diagnostic("invalid public row"); return null;
+    }
     const link=safeAdUrl(data.link_url);
-    if (data.link_url!==null && !link) return null;
-    return {...data,link_url:link} as PublicAd;
-  } catch {return null;}
+    if (data.link_url!==null && !link) { diagnostic("invalid campaign link"); return null; }
+    const image=typeof data.image_path==="string" &&
+      /^\/media\/kol\/[a-zA-Z0-9_/-]+\.(?:png|jpe?g|webp)$/i.test(data.image_path)
+      ? data.image_path : null;
+    return {id:data.id,slot_code:slot,title_ru:data.title_ru,
+      title_ky:typeof data.title_ky==="string"?data.title_ky:null,
+      title_en:typeof data.title_en==="string"?data.title_en:null,
+      image_path:image,link_url:link,disclosure_label:"Реклама"};
+  } catch (error) {
+    diagnostic(error instanceof Error ? error.name : "unexpected error");
+    return null;
+  }
 }
 
 export async function getActivePromotions(type: "stay"|"tour"): Promise<PublicPromotion[]> {
@@ -91,4 +128,23 @@ export async function getVerifiedGuestRatings(type:"stay"|"tour", ids:string[]):
        typeof v.guest_rating==="number"&&Number.isFinite(v.guest_rating)&&
        typeof v.review_count==="number"&&Number.isInteger(v.review_count)&&v.review_count>0);
   }catch{return [];}
+}
+
+/** One scoped public read; only published, explicitly requested text blocks. */
+export async function getPublishedSiteTextBlocks(keys: readonly string[]): Promise<Record<string, Partial<Record<SiteLocale, string>>>> {
+  const result: Record<string, Partial<Record<SiteLocale, string>>> = {};
+  if (!isSupabaseMode() || !keys.length || keys.length > 30 || keys.some(key => !keyPattern.test(key))) return result;
+  try {
+    const client = await createSupabaseServerClient();
+    if (!client) return result;
+    const { data, error } = await client.from("site_content").select("content_key,locale,value")
+      .eq("status", "published").in("content_key", [...keys]).in("locale", ["ru","ky","en"]);
+    if (error || !Array.isArray(data)) return result;
+    for (const row of data) {
+      if (!keys.includes(row.content_key) || !["ru","ky","en"].includes(row.locale) ||
+          typeof row.value !== "string" || !row.value.trim() || row.value.length > 2000) continue;
+      (result[row.content_key] ??= {})[row.locale as SiteLocale] = row.value;
+    }
+    return result;
+  } catch { return {}; }
 }

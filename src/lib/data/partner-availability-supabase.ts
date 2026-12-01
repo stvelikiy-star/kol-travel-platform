@@ -32,8 +32,8 @@ function mapStay(row: unknown, businessId: string): PartnerStay | null {
     !nonEmptyString(row.id) ||
     !nonEmptyString(row.slug) ||
     !nonEmptyString(row.title) ||
-    !nonEmptyString(row.description) ||
-    !nonEmptyString(row.type) ||
+    !(row.description === null || typeof row.description === "string") ||
+    !(row.type === null || typeof row.type === "string") ||
     !finiteNumber(row.price_from) ||
     row.price_from < 0 ||
     !nonEmptyString(row.currency) ||
@@ -48,8 +48,8 @@ function mapStay(row: unknown, businessId: string): PartnerStay | null {
     businessId,
     slug: row.slug,
     title: row.title,
-    description: row.description,
-    type: row.type,
+    description: typeof row.description === "string" ? row.description : "",
+    type: typeof row.type === "string" ? row.type : "",
     minPricePerNight: row.price_from,
     currency: row.currency,
     location: row.location,
@@ -92,11 +92,11 @@ function mapTour(row: unknown, businessId: string): PartnerTour | null {
     !nonEmptyString(row.id) ||
     !nonEmptyString(row.slug) ||
     !nonEmptyString(row.title) ||
-    !nonEmptyString(row.description) ||
+    !(row.description === null || typeof row.description === "string") ||
     !finiteNumber(row.price) ||
     row.price < 0 ||
     !nonEmptyString(row.currency) ||
-    !nonEmptyString(row.duration) ||
+    !(row.duration === null || typeof row.duration === "string") ||
     !nonEmptyString(row.location) ||
     !nonEmptyString(row.status)
   ) {
@@ -108,10 +108,10 @@ function mapTour(row: unknown, businessId: string): PartnerTour | null {
     businessId,
     slug: row.slug,
     title: row.title,
-    description: row.description,
+    description: typeof row.description === "string" ? row.description : "",
     price: row.price,
     currency: row.currency,
-    duration: row.duration,
+    duration: typeof row.duration === "string" ? row.duration : "",
     location: row.location,
     status: row.status
   };

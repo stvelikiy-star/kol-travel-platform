@@ -1,3 +1,4 @@
+import { PublicAdSlot } from "@/components/catalog/PublicAdSlot";
 import { CatalogSection } from "@/components/catalog/CatalogSection";
 import { presentationMedia } from "@/lib/presentation-media";
 import { CatalogToolbar } from "@/components/catalog/CatalogToolbar";
@@ -56,6 +57,7 @@ export default async function ToursPage({ searchParams }: { searchParams: PageSe
       <PublicHeader />
       <PageHero crumb="Туры" glassLabel="Каталог" glassText="Туры и отдых" image={presentationMedia.kolTours} lead="Катера, горы, каньоны, горячие источники и локальные маршруты вокруг Иссык-Куля." number="02" titleAccent="и туры" titleTop="Впечатления" />
       <Container className="py-10">
+        <PublicAdSlot slot="catalog_inline" />
         <CatalogSection
           description="Катера, конные прогулки, горячие источники, джип-туры, экскурсии и локальные впечатления."
           emptyState={<EmptyState actionLabel="Сбросить фильтры" description="Попробуйте изменить локацию, поиск, тип тура или сортировку." href="/tours" title="Туры не найдены" />}

@@ -70,5 +70,32 @@ class RoomLifecycleContract(unittest.TestCase):
         self.assertIn('demoStay',UI)
         self.assertIn('Массовое одобрение исключено',UI)
 
+    def test_room_review_ui_handles_relation_shape_and_rejects_invalid_inputs(self):
+        self.assertIn('Array.isArray(room.stays)',UI)
+        self.assertIn('Number.isFinite(price)',UI)
+        self.assertIn('Number.isInteger(capacity)',UI)
+        self.assertIn('capacity > 0',UI)
+        self.assertIn('title.trim().length > 0',UI)
+        self.assertIn('Показаны не более 100 номеров.',UI)
+        self.assertIn('Публикация номера не создаёт доступные даты.',UI)
+        self.assertNotIn('Только после применения и приёмки отдельной миграции',UI)
+
+class PartnerRoomContract(unittest.TestCase):
+    def test_scoped_workflow(self):
+        sql=(ROOT/'supabase/migrations/20261130071719_kol_partner_room_write_atomic_v1.sql').read_text()
+        action=(ROOT/'src/app/actions/partner/partnerRoomWrite.ts').read_text()
+        self.assertIn("ur.role in ('partner_owner','partner_manager')",sql)
+        self.assertIn("up.status='active'",sql)
+        self.assertIn('stay_id=p_stay_id and business_id=v_business',sql)
+        self.assertIn('room_idempotency_payload_conflict',sql)
+        self.assertIn('room_capacity_conflicts_with_booking',sql)
+        self.assertIn("v_room.status not in ('draft','rejected','under_review','approved')",sql)
+        self.assertIn("status='under_review'",sql)
+        self.assertIn('revoke insert, update, delete on table public.rooms',sql)
+        for mutation in ['update public.bookings','update public.room_availability','insert into public.room_availability','update public.payments']:
+            self.assertNotIn(mutation,sql.lower())
+        self.assertIn('await requirePartner()',action)
+        self.assertIn('supabase.rpc("partner_room_write_atomic"',action)
+
 if __name__=='__main__':
     unittest.main()
