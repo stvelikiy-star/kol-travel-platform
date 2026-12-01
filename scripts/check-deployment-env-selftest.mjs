@@ -50,7 +50,7 @@ runScenario(
     ...base,
     KOL_DEPLOYMENT_ENV: "production",
     DATA_SOURCE_MODE: "supabase",
-    NEXT_PUBLIC_SUPABASE_URL: "https://example.supabase.co",
+    NEXT_PUBLIC_SUPABASE_URL: "https://sggajelagfonzpovnsiz.supabase.co",
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_ci_test"
   },
   1
@@ -62,7 +62,7 @@ runScenario(
     KOL_DEPLOYMENT_ENV: "production",
     DATA_SOURCE_MODE: "supabase",
     KOL_PRODUCTION_RUNTIME_READY: "true",
-    NEXT_PUBLIC_SUPABASE_URL: "https://example.supabase.co",
+    NEXT_PUBLIC_SUPABASE_URL: "https://sggajelagfonzpovnsiz.supabase.co",
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_ci_test"
   },
   1
@@ -75,7 +75,7 @@ runScenario(
     DATA_SOURCE_MODE: "supabase",
     KOL_DEMO_ACCESS: "false",
     KOL_PRODUCTION_RUNTIME_READY: "true",
-    NEXT_PUBLIC_SUPABASE_URL: "https://example.supabase.co",
+    NEXT_PUBLIC_SUPABASE_URL: "https://sggajelagfonzpovnsiz.supabase.co",
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_ci_test",
     SUPABASE_SERVICE_ROLE_KEY: "sb_secret_ci_test_only",
     KOL_INTAKE_IP_HMAC_KEY: "independent-ci-HMAC-only-2026-1234567890123456"
@@ -87,7 +87,7 @@ runScenario(
   {
     ...base, KOL_DEPLOYMENT_ENV: "production", DATA_SOURCE_MODE: "supabase",
     KOL_PRODUCTION_RUNTIME_READY: "true",
-    NEXT_PUBLIC_SUPABASE_URL: "https://example.supabase.co",
+    NEXT_PUBLIC_SUPABASE_URL: "https://sggajelagfonzpovnsiz.supabase.co",
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_ci_test",
     SUPABASE_SERVICE_ROLE_KEY: "sb_secret_ci_test_only"
   },
@@ -98,7 +98,7 @@ runScenario(
   {
     ...base, KOL_DEPLOYMENT_ENV: "production", DATA_SOURCE_MODE: "supabase",
     KOL_PRODUCTION_RUNTIME_READY: "true",
-    NEXT_PUBLIC_SUPABASE_URL: "https://example.supabase.co",
+    NEXT_PUBLIC_SUPABASE_URL: "https://sggajelagfonzpovnsiz.supabase.co",
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_ci_test",
     SUPABASE_SERVICE_ROLE_KEY: "service-role-key-for-ci-test-only-1234567890",
     KOL_INTAKE_IP_HMAC_KEY: "service-role-key-for-ci-test-only-1234567890"
@@ -109,7 +109,7 @@ runScenario(
   "preview_weak_hmac_key_blocked",
   {
     ...base, KOL_DEPLOYMENT_ENV: "preview", DATA_SOURCE_MODE: "supabase",
-    NEXT_PUBLIC_SUPABASE_URL: "https://example.supabase.co",
+    NEXT_PUBLIC_SUPABASE_URL: "https://mphruawzozrpwcjgejhs.supabase.co",
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_ci_test",
     KOL_INTAKE_IP_HMAC_KEY: "short"
   },
@@ -125,6 +125,17 @@ runScenario(
   { ...base, NEXT_PUBLIC_SERVICE_ROLE_KEY: "not-a-real-secret" },
   1
 );
+
+const qa={...base,VERCEL_ENV:"preview",DATA_SOURCE_MODE:"supabase",NEXT_PUBLIC_SUPABASE_URL:"https://mphruawzozrpwcjgejhs.supabase.co",NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:"sb_publishable_ci_test"};
+runScenario("hosted_preview_qa_allowed",qa,0);
+runScenario("hosted_preview_production_url_denied",{...qa,NEXT_PUBLIC_SUPABASE_URL:"https://sggajelagfonzpovnsiz.supabase.co"},1);
+runScenario("preview_override_cannot_select_production",{...qa,KOL_DEPLOYMENT_ENV:"production",KOL_PRODUCTION_RUNTIME_READY:"true",NEXT_PUBLIC_SUPABASE_URL:"https://sggajelagfonzpovnsiz.supabase.co",SUPABASE_SERVICE_ROLE_KEY:"sb_secret_ci_test_only",KOL_INTAKE_IP_HMAC_KEY:"independent-ci-HMAC-only-2026-1234567890123456"},1);
+runScenario("conflicting_supabase_alias_denied",{...qa,SUPABASE_URL:"https://sggajelagfonzpovnsiz.supabase.co"},1);
+runScenario("unlisted_host_denied",{...qa,NEXT_PUBLIC_SUPABASE_URL:"https://example.invalid"},1);
+runScenario("production_with_qa_url_denied",{...qa,VERCEL_ENV:"production",KOL_PRODUCTION_RUNTIME_READY:"true",SUPABASE_SERVICE_ROLE_KEY:"sb_secret_ci_test_only",KOL_INTAKE_IP_HMAC_KEY:"independent-ci-HMAC-only-2026-1234567890123456"},1);
+runScenario("disposable_loopback_allowed",{...qa,VERCEL_ENV:"",KOL_DEPLOYMENT_ENV:"staging",NEXT_PUBLIC_SUPABASE_URL:"http://127.0.0.1:54321"},0);
+runScenario("hosted_preview_loopback_denied",{...qa,NEXT_PUBLIC_SUPABASE_URL:"http://127.0.0.1:54321"},1);
+runScenario("secret_key_in_public_config_denied",{...qa,NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:"sb_secret_ci_test_only"},1);
 
 if (!process.exitCode) {
   console.log("Deployment environment self-test: PASS");

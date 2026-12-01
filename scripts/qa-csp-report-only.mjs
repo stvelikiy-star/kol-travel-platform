@@ -40,6 +40,7 @@ try {
         continue;
       }
       const headers = response.headers();
+      if (headers["x-powered-by"]) failures.push(route + ": X-Powered-By must be absent");
       const reportOnly = headers["content-security-policy-report-only"] ?? "";
       const enforcing = headers["content-security-policy"] ?? "";
       if (!reportOnly.includes("default-src 'self'") ||

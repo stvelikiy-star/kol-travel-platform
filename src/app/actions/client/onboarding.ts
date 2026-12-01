@@ -3,6 +3,8 @@
 import { cookies } from "next/headers";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import {getDeploymentEnvironment} from "@/lib/deployment-safety";
+import {selfRegistrationAvailable} from "@/lib/auth/public-auth-response";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const onboardingCookie = "kol_client_onboarding";
@@ -17,6 +19,8 @@ function registerRedirect(params: Record<string, string>): never {
 }
 
 export async function requestClientAccessAction(formData: FormData) {
+  // Initial release uses manual requests; self-registration is not approved.
+  if(!selfRegistrationAvailable(getDeploymentEnvironment()))registerRedirect({error:"unavailable"});
   const fullName = clean(formData.get("fullName"), 120);
   const phone = clean(formData.get("phone"), 40);
   const email = clean(formData.get("email"), 254).toLowerCase();

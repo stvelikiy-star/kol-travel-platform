@@ -1,4 +1,5 @@
 import "server-only";
+import {validSettlementPreviewRows} from "@/lib/finance/report-validation";
 
 import {requireRole} from "@/lib/auth/roles";
 import {getAuthenticatedPartnerReadContext} from "@/lib/data/authenticated-read-utils";
@@ -60,7 +61,7 @@ async function readPreview(p:FinancePeriod,businessId:string|null):Promise<Resul
     const value=data as Record<string,unknown>;
     if(value.schema_version!==1||value.kind!=="non_posting_settlement_preview"||
        value.period_from!==p.from||value.period_to_exclusive!==p.toExclusive||
-       value.business_id!==businessId||!value.counts||!Array.isArray(value.by_currency)||
+       value.business_id!==businessId||!validSettlementPreviewRows(value)||
        value.recognized_revenue!==null||value.actual_partner_payable!==null||
        value.actual_paid_payout!==null||value.profit!==null)
       return {ok:false,code:"unavailable"};

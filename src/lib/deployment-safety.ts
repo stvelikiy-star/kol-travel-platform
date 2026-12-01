@@ -1,5 +1,6 @@
 import { getDataSourceMode } from "@/lib/data/data-source";
 import { getPublicSupabaseConfig } from "@/lib/supabase/types";
+import {supabaseProjectMismatch} from "@/lib/deployment-project";
 
 export type DeploymentEnvironment = "development" | "preview" | "production" | string;
 
@@ -9,7 +10,8 @@ export type DeploymentSafetyReason =
   | "production_requires_supabase"
   | "production_supabase_not_configured"
   | "production_service_key_missing"
-  | "production_runtime_not_ready";
+  | "production_runtime_not_ready"
+  | "supabase_environment_mismatch";
 
 export type DeploymentSafetySnapshot = {
   environment: DeploymentEnvironment;
@@ -31,8 +33,8 @@ export function getDeploymentEnvironment(): DeploymentEnvironment {
   // Vercel's platform-provided production marker is authoritative. A manually
   // configured KOL_DEPLOYMENT_ENV must never be able to downgrade a real
   // production deployment to preview/development and bypass fail-closed gates.
-  if (process.env.VERCEL_ENV === "production") {
-    return "production";
+  if (process.env.VERCEL_ENV === "production" || process.env.VERCEL_ENV === "preview") {
+    return process.env.VERCEL_ENV;
   }
 
   return process.env.KOL_DEPLOYMENT_ENV ?? process.env.VERCEL_ENV ?? "development";
@@ -73,6 +75,10 @@ export function getDeploymentSafetySnapshot(): DeploymentSafetySnapshot {
 
   if (production && !supabaseConfigured) {
     return { ...snapshot, safe: false, reason: "production_supabase_not_configured" };
+  }
+
+  if (dataSourceMode === "supabase" && supabaseProjectMismatch(environment,process.env)) {
+    return { ...snapshot, safe: false, reason: "supabase_environment_mismatch" };
   }
 
   if (production && !process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()) {

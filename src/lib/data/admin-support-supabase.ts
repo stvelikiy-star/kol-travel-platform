@@ -1,4 +1,5 @@
 import { requireAdmin } from "@/lib/auth/roles";
+import {parseSupportQueueFilter,type SupportQueueFilter} from "@/lib/support/queue-filter";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export type AdminSupportMessage = {
@@ -27,7 +28,7 @@ export type AdminSupportTicket = {
 export type AdminSupportReadResult = {
   ok: boolean;
   tickets: AdminSupportTicket[];
-  code?: "not_authorized" | "supabase_not_configured" | "read_failed" | "server_error";
+  code?: "not_authorized" | "supabase_not_configured" | "read_failed" | "server_error" | "invalid_filter";
 };
 
 type RawTicket = {
@@ -106,19 +107,22 @@ function parseMessage(value: RawMessage): AdminSupportMessage | null {
   };
 }
 
-export async function getAdminSupportTicketsFromSupabase(): Promise<AdminSupportReadResult> {
+export async function getAdminSupportTicketsFromSupabase(filter:SupportQueueFilter={}): Promise<AdminSupportReadResult> {
   const admin = await requireAdmin();
   if (!admin.ok) return { ok: false, tickets: [], code: "not_authorized" };
+  const validated=parseSupportQueueFilter(filter.status,filter.ticketId);
+  if(!validated)return {ok:false,tickets:[],code:"invalid_filter"};
 
   try {
     const supabase = await createSupabaseServerClient();
     if (!supabase) return { ok: false, tickets: [], code: "supabase_not_configured" };
 
-    const { data, error } = await supabase
+    let query = supabase
       .from("support_tickets")
-      .select("id,created_by,category,priority,status,title,request_payload,related_order_id,related_booking_id,created_at,updated_at")
-      .order("created_at", { ascending: false })
-      .limit(100);
+      .select("id,created_by,category,priority,status,title,request_payload,related_order_id,related_booking_id,created_at,updated_at");
+    if(validated.status)query=query.eq("status",validated.status);
+    if(validated.ticketId)query=query.eq("id",validated.ticketId);
+    const {data,error}=await query.order("created_at",{ascending:false}).order("id",{ascending:false}).limit(100);
 
     if (error || !Array.isArray(data)) {
       return { ok: false, tickets: [], code: "read_failed" };

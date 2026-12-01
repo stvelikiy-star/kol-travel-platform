@@ -1,0 +1,4 @@
+{
+  "basePlan": "supabase/staging/migration-plan.json",
+  "migration": "supabase/migrations/20261130071719_kol_partner_room_write_atomic_v1.sql"
+}

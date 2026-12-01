@@ -32,6 +32,8 @@ const activationRequirements = [
 
 async function recognize(form: FormData): Promise<never> {
   "use server";
+  const actor=await requireRole(["super_admin"]);
+  if(!actor.ok)redirect("/not-authorized");
   const subject = String(form.get("subject") ?? "");
   const [subjectType, subjectId, ...extra] = subject.split(":");
   if (extra.length || (subjectType !== "order" && subjectType !== "booking") || !subjectId) {

@@ -19,6 +19,8 @@ function auditSourceContracts() {
   const adminDashboard = read("src/app/admin/page.tsx");
   const adminOrdersPage = read("src/app/admin/orders/page.tsx");
   const adminBookingsPage = read("src/app/admin/bookings/page.tsx");
+  const actualClientOrderDetail=read("src/app/client/orders/[id]/page.tsx");
+  const orderStatusBadge=read("src/components/status/OrderStatusBadge.tsx");
   const adminBookingsSupabase = read("src/lib/data/admin-bookings-supabase.ts");
   const adminPartnersSupabase = read("src/lib/data/admin-partners-supabase.ts");
   const authAction = read("src/app/actions/auth.ts");
@@ -79,6 +81,9 @@ function auditSourceContracts() {
   assertSource(!adminBookingsPage.includes('from "@/lib/data/admin"'), "Admin bookings page must use a scoped authenticated read.");
   assertSource(!/index\s*%/.test(adminOrdersPage), "Admin orders must not invent risk from array position.");
   assertSource(!/index\s*%/.test(adminBookingsPage), "Admin bookings must not invent risk from array position.");
+  assertSource(!actualClientOrderDetail.includes("История статусов") && actualClientOrderDetail.includes("status={order.status}"), "Client order detail must display the actual stored status, not invented history.");
+  assertSource(orderStatusBadge.includes("Object.hasOwn(orderStatusConfig,normalized)") && !orderStatusBadge.includes('default: return "new"'), "Unknown status must not become a new order.");
+  assertSource((adminBookingsPage.match(/value=\{unavailable \? "—" : /g)??[]).length===5, "Unavailable bookings must not appear as five zero counters.");
   assertSource(!adminBookingsPage.includes('"2026-07-01"'), "Admin bookings must not use a hard-coded today date.");
   assertSource(!/client demo|Partner demo|Demo admin panel/i.test(adminOrdersPage), "Admin orders must not present demo identity labels as real operations.");
   assertSource(!/client demo|Demo admin panel/i.test(adminBookingsPage), "Admin bookings must not present demo identity labels as real operations.");

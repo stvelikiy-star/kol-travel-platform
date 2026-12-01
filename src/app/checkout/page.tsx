@@ -125,10 +125,10 @@ function CheckoutForm() {
           </Card>
 
           <Card>
-            <CardHeader><CardTitle>Что нужно</CardTitle><CardDescription>Можно заказать еду и товары одной заявкой.</CardDescription></CardHeader>
+            <CardHeader><CardTitle>Что нужно</CardTitle><CardDescription>Одна заявка — один партнёр и один тип заказа. Еду и товары магазина оформляйте отдельно.</CardDescription></CardHeader>
             <CardContent className="space-y-4">
               {cart.items.length > 0 ? <div className="rounded-md border border-primary/20 bg-lake-light/50 p-3 text-sm"><p className="font-semibold">Из корзины: {cart.itemCount} позиций · {cart.subtotal} KGS</p><div className="mt-2 grid gap-1 text-muted">{cart.items.map((item) => <p key={`${item.itemType}-${item.id}`}>{item.title} × {item.quantity}</p>)}</div></div> : null}
-              <Textarea className="min-h-36" placeholder="Например: 2 порции плова, вода 1.5 л × 2" value={orderDetails || cartOrderDetails} onChange={(e) => setOrderDetails(e.target.value)} />
+              <Textarea id="checkout-requested-items" className="min-h-36" placeholder="Например: 2 порции плова" value={orderDetails || cartOrderDetails} onChange={(e) => setOrderDetails(e.target.value)} />
             </CardContent>
           </Card>
 

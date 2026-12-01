@@ -4,6 +4,7 @@ import {requireRole} from "@/lib/auth/roles";
 import {isSupabaseMode} from "@/lib/data/data-source";
 import {getAuthenticatedPartnerReadContext} from "@/lib/data/authenticated-read-utils";
 import {createSupabaseServiceRoleClient} from "@/lib/supabase/service-role";
+import {validPostedJournalRows} from "@/lib/finance/report-validation";
 import type {FinancePeriod} from "@/lib/finance/analytics";
 
 type FinanceActionResult =
@@ -70,7 +71,7 @@ async function readScoped(p:FinancePeriod,businessId:string|null):Promise<Report
   if(v.schema_version!==1||v.kind!=="posted_recognition_journal"||
    v.business_id!==businessId||v.period_from!==p.from||
    v.period_to_exclusive!==p.toExclusive||!Array.isArray(v.by_currency)||
-   v.bank_settled!==null||v.net_profit!==null)return {ok:false,code:"unavailable"};
+   v.bank_settled!==null||v.net_profit!==null||!validPostedJournalRows(v))return {ok:false,code:"unavailable"};
   return {ok:true,data:data as PostedJournalReport};
  }catch{return {ok:false,code:"unavailable"};}
 }

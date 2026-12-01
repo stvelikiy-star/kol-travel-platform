@@ -1,4 +1,5 @@
 import { chromium } from "./playwright-qa.mjs";
+import {isolatePhotoCreditsImages} from "./qa-photo-credits-network.mjs";
 
 const base = "http://127.0.0.1:3100";
 const profiles = [
@@ -11,6 +12,7 @@ const browser = await chromium.launch({ headless: true });
 try {
   for (const [label, viewport] of profiles) {
     const context = await browser.newContext({ viewport });
+    const isolatedImages=await isolatePhotoCreditsImages(context,base);
     const page = await context.newPage();
     const pageErrors = [];
     const consoleErrors = [];
@@ -74,6 +76,7 @@ try {
     const seriousConsole = consoleErrors.filter((text) => !/favicon|Failed to load resource.*404/i.test(text));
     if (seriousConsole.length) throw new Error(`${label}: console errors: ${seriousConsole.join(" | ")}`);
 
+    console.log(`${label}: external image availability NOT VERIFIED (isolated origins: ${isolatedImages.size}); local page/credit checks retained`);
     await context.close();
   }
 } finally {

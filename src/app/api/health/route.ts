@@ -30,11 +30,13 @@ async function probePublicSupabase(): Promise<"reachable" | "unreachable" | "not
 
 export async function GET() {
   const safety = getDeploymentSafetySnapshot();
-  const commit = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 12) ?? undefined;
+  const rawReleaseSha = process.env.VERCEL_GIT_COMMIT_SHA;
+  const releaseSha = rawReleaseSha && /^[0-9a-f]{40}$/.test(rawReleaseSha) ? rawReleaseSha : undefined;
+  const commit = releaseSha?.slice(0, 12);
   const requestHeaders = await headers();
   const requestId = requestHeaders.get("x-request-id") ?? undefined;
   const databaseConnectivity =
-    safety.dataSourceMode === "supabase"
+    safety.safe && safety.dataSourceMode === "supabase"
       ? await probePublicSupabase()
       : "not_checked";
   const ready = safety.safe &&
@@ -59,6 +61,7 @@ export async function GET() {
       alcoholModuleEnabled: safety.alcoholModuleEnabled,
       reason: safety.reason ?? (!ready ? "supabase_public_read_unavailable" : undefined),
       commit,
+      releaseSha,
       requestId
     },
     {

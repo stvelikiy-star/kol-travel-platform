@@ -73,7 +73,11 @@ psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/schema/019_partner_catalog_writ
 psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/staging/998_api_role_privilege_postflight_VERIFY.sql >/dev/null
 
 # Hosted room write migration depends on the recovered baseline above.
-psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261130071719_kol_partner_room_write_atomic_v1.sql >/dev/null
+room_migration="$(node -p "require('./supabase/staging/partner-room-runtime.json').migration")"
+[[ "$room_migration" == "supabase/migrations/20261130071719_kol_partner_room_write_atomic_v1.sql" ]] || {
+  echo "Unexpected partner room migration in local staging plan" >&2; exit 1;
+}
+psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f "$room_migration" >/dev/null
 psql "$DB_URL" -X -v ON_ERROR_STOP=1 -c "NOTIFY pgrst, 'reload schema';" >/dev/null
 npm run build >/dev/null
 npm run start -- -H 127.0.0.1 -p "$APP_PORT" >"$APP_LOG" 2>&1 &

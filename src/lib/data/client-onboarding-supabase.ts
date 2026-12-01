@@ -1,3 +1,5 @@
+import {getDeploymentEnvironment} from "@/lib/deployment-safety";
+import {selfRegistrationAvailable} from "@/lib/auth/public-auth-response";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export type ClientOnboardingInput = {
@@ -9,6 +11,7 @@ export type ClientOnboardingInput = {
 };
 
 export async function completeClientOnboarding(input: ClientOnboardingInput) {
+  if(!selfRegistrationAvailable(getDeploymentEnvironment()))return {ok:false as const,code:"onboarding_disabled"};
   const supabase = await createSupabaseServerClient();
   if (!supabase) return { ok: false as const, code: "supabase_not_configured" };
 

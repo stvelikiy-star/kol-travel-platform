@@ -71,3 +71,24 @@ psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f "$ROOT/ops/production-baseline/kol-produ
 psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f "$ROOT/ops/production-baseline/kol-production-catalog-media-storage-20261122.sql"
 psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f "$ROOT/ops/production-baseline/kol-production-postflight.sql"
 echo 'KOL_CLEANROOM_APPLICATION_SCHEMA_REPLAY_PASS tables=72 qa_users_imported=0'
+
+# Replay the later versioned migrations and the ordered 26 November release
+# on the local restored database. These files are independent of the QA ledger.
+for migration in \
+  "$MIGRATION_HOLD/20261125074203_kol_blocked_jwt_direct_data_guard_v1.sql" \
+  "$MIGRATION_HOLD/20261125074710_kol_blocked_jwt_privileged_rpc_guard_v1.sql" \
+  "$MIGRATION_HOLD/20261125101500_kol_privileged_mfa_postgrest_gate_v1.sql" \
+  "$MIGRATION_HOLD/20261125173735_kol_managed_access_atomic_v1.sql" \
+  "$MIGRATION_HOLD/20261125174241_kol_managed_invite_atomic_v1.sql" \
+  "$ROOT/ops/release-sql/20261126032825_kol_stage2_fk_indexes_reviews_initplan.sql" \
+  "$ROOT/ops/release-sql/20261126043824_kol_booking_release_and_owner_cancel_v1.sql" \
+  "$ROOT/ops/release-sql/20261126052320_kol_finance_settlement_evidence_v1.sql" \
+  "$ROOT/ops/release-sql/20261126052340_kol_settlement_immutable_journal_lock_fix.sql" \
+  "$ROOT/ops/release-sql/20261126052808_kol_finance_documented_refund_adjustments_v1.sql" \
+  "$MIGRATION_HOLD/20261126133626_kol_room_moderation_guarded_v1.sql" \
+  "$MIGRATION_HOLD/20261130071719_kol_partner_room_write_atomic_v1.sql"
+do
+  psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f "$migration"
+  printf 'Replayed %s\n' "${migration##*/}"
+done
+echo 'KOL_CLEANROOM_LATER_REPLAY_PASS versioned=7 release_sql=5'

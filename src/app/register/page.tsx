@@ -1,4 +1,6 @@
 import Link from "next/link";
+import {getDeploymentEnvironment} from "@/lib/deployment-safety";
+import {selfRegistrationAvailable} from "@/lib/auth/public-auth-response";
 import { requestClientAccessAction } from "@/app/actions/client/onboarding";
 import { PublicHeader } from "@/components/layout/PublicHeader";
 import { Button } from "@/components/ui/Button";
@@ -20,6 +22,7 @@ const errors: Record<string, string> = {
 
 export default async function RegisterPage({ searchParams }: { searchParams?: Promise<SearchParams> }) {
   const params = await searchParams;
+  const registrationAvailable=selfRegistrationAvailable(getDeploymentEnvironment());
   const error = params?.error ? errors[params.error] : undefined;
 
   return (
@@ -32,7 +35,7 @@ export default async function RegisterPage({ searchParams }: { searchParams?: Pr
           <div className="hidden max-w-xl lg:block">
             <p className="text-sm font-semibold uppercase tracking-[0.26em] text-cyan-200">Личный кабинет KÖL</p>
             <h1 className="mt-4 text-5xl font-semibold leading-tight">Один шаг — и ваши поездки всегда под рукой.</h1>
-            <p className="mt-5 text-lg leading-8 text-white/75">Без сложной регистрации и нового пароля. Оставьте контакты — мы отправим одноразовую ссылку на электронную почту.</p>
+            <p className="mt-5 text-lg leading-8 text-white/75">{registrationAvailable?"Без сложной регистрации и нового пароля. Оставьте контакты — мы отправим одноразовую ссылку на электронную почту.":errors.unavailable}</p>
           </div>
           <Card className="border-white/20 bg-white/95 text-foreground shadow-2xl">
             <CardHeader>
@@ -40,7 +43,12 @@ export default async function RegisterPage({ searchParams }: { searchParams?: Pr
               <CardDescription>Это необязательно: заявку можно отправить и без кабинета.</CardDescription>
             </CardHeader>
             <CardContent>
-              {params?.sent ? (
+              {!registrationAvailable ? (
+                <div className="space-y-4 rounded-xl border border-border p-4 text-sm leading-6" role="status">
+                  <p>{errors.unavailable}</p>
+                  <Link className="font-semibold text-primary hover:underline" href="/contacts">Контакты</Link>
+                </div>
+              ) : params?.sent ? (
                 <div className="space-y-4 rounded-xl border border-success/30 bg-success/10 p-4 text-sm leading-6" role="status">
                   <p className="font-semibold text-success">Ссылка отправлена.</p>
                   <p>Откройте ссылку из письма в том же браузере, где вы её запросили. Пароль создавать не нужно.</p>

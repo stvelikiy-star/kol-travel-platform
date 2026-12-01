@@ -12,9 +12,9 @@ const wording = {
   en: { filter:"Search by dates",stay:"Accommodation",tour:"Tours",location:"Location or name",start:"Start date",end:"Check-out date",guests:"Guests / participants",budget:"Total budget, KGS (optional)",estimate:"Estimate for selected dates, KGS",invalid:"Check dates, group size and budget. Dates must be within the next 89 days.",empty:"No matching offers in the checked catalog.",partial:"Only the checked part of the catalog is shown.", teaser:"Need a hand?", title:"KÖL assistant", welcome:"Hello! I'll help you find the right section of KÖL.", limit:"Staff only. Search published instructions and the catalogue; generative AI is not connected.", question:"Your question", submit:"Find answer", busy:"Searching…", notFound:"No answer in published materials. Contact support.", handoff:"This question needs help from a staff member.", unavailable:"Data is currently unavailable.", source:"Source", price:"Catalogue price, KGS", from:"From", date:"Next published date", noDates:"Dates are not confirmed", check:"Check dates and terms", privacy:"Do not send passwords, payment details or personal information.", caution:"Only partners can confirm prices and available dates.", close:"Close", open:"Open assistant", dismiss:"Dismiss tip", links:[["Stays","/stays"],["Tours","/tours"],["Delivery","/delivery"],["Contact","/contacts"]] }
 } as const;
 const excluded = ["/admin","/editor","/partner","/client","/courier","/owner","/team","/login","/register","/cart","/checkout","/presentation","/design-system","/account-blocked","/not-authorized"];
-export function KolVisitorAssistant() {
+export function KolVisitorAssistant({workspace=false,modelConfigured=false}:{workspace?:boolean;modelConfigured?:boolean}={}) {
   const path=usePathname() || "/";
-  const hidden=excluded.some(prefix => path===prefix || path.startsWith(prefix+"/"));
+  const hidden=workspace ? !["/admin/ai","/editor/ai"].includes(path) : excluded.some(prefix => path===prefix || path.startsWith(prefix+"/"));
   const [locale,setLocale]=useState<Locale>("ru");
   const [open,setOpen]=useState(false);
   const [teaser,setTeaser]=useState(false);
@@ -41,7 +41,7 @@ export function KolVisitorAssistant() {
     event.preventDefault();
     if(requestActive.current||question.trim().length<3)return;
     requestActive.current=true;setBusy(true);setReply(null);
-    try{const value=await askPublicAssistant(locale,question.trim(),allowModel);setReply({locale,value});}
+    try{const value=await askPublicAssistant(locale,question.trim(),modelConfigured&&allowModel);setReply({locale,value});}
     catch{setReply({locale,value:{kind:"unavailable"}});}
     finally{requestActive.current=false;setBusy(false);}
   }
@@ -53,11 +53,11 @@ export function KolVisitorAssistant() {
     return ()=>observer.disconnect();
   },[]);
   useEffect(()=>{
-    if(hidden)return;
+    if(hidden||workspace)return;
     try { if(sessionStorage.getItem("kol-assistant-invited")==="1")return; } catch {}
     const id=window.setTimeout(()=>{setTeaser(true);try{sessionStorage.setItem("kol-assistant-invited","1");}catch{}},6000);
     return ()=>window.clearTimeout(id);
-  },[hidden]);
+  },[hidden,workspace]);
   useEffect(()=>{
     if(!open)return;
     const escape=(e:KeyboardEvent)=>{if(e.key==="Escape"){setOpen(false);button.current?.focus();}};
@@ -66,8 +66,8 @@ export function KolVisitorAssistant() {
   },[open]);
   if(hidden)return null;
   const t=wording[locale];
-  return <div translate="no" data-i18n-ignore="true" className="pointer-events-none fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-3 z-[110] sm:bottom-20 sm:right-5">
-    {open&&<section aria-label={t.title} className="pointer-events-auto mb-3 flex h-[min(70dvh,31rem)] w-[min(calc(100vw-1.5rem),23rem)] flex-col overflow-hidden rounded-3xl border border-primary/20 bg-white shadow-[0_25px_65px_rgba(11,62,65,.23)]">
+  return <div translate="no" data-i18n-ignore="true" className={workspace?"relative w-full max-w-sm":"pointer-events-none fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-3 z-[110] sm:bottom-20 sm:right-5"}>
+    {open&&<section aria-label={t.title} className="pointer-events-auto mb-3 flex h-[min(70dvh,31rem)] w-[min(calc(100vw-1.5rem),23rem)] max-w-full flex-col overflow-hidden rounded-3xl border border-primary/20 bg-white shadow-[0_25px_65px_rgba(11,62,65,.23)]">
       <header className="flex items-center justify-between bg-linear-to-r from-primary to-secondary px-5 py-4 text-white">
         <div><p className="text-xs tracking-widest text-white/80">KÖL · ISSYK-KUL</p><h2 className="text-lg font-bold">{t.title}</h2></div>
         <button type="button" aria-label={t.close} onClick={()=>{setOpen(false);button.current?.focus();}} className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-2xl hover:bg-white/25">×</button>
@@ -80,7 +80,7 @@ export function KolVisitorAssistant() {
             <input value={question} onChange={e=>setQuestion(e.target.value)} minLength={3} maxLength={240} required className="min-w-0 rounded-xl border border-border bg-white px-3 py-3 text-base text-slate-900"/>
           </label>
           <p className="text-xs leading-5 text-muted">{t.privacy}</p>
-          <label className="flex items-start gap-2 text-xs text-muted"><input type="checkbox" checked={allowModel} onChange={e=>setAllowModel(e.target.checked)} />{locale==="ru"?"Разрешить отправить вопрос внешней модели OpenAI для поиска опубликованной инструкции, если обычный поиск не найдёт ответ (при подключённой модели).":locale==="ky"?"Кадимки издөө жооп таппаса, жарыяланган нускаманы табуу үчүн суроону OpenAI тышкы моделине жөнөтүүгө уруксат берем (модель туташкан болсо).":"Allow sending this question to the external OpenAI model to find a published instruction if regular search fails (when the model is connected)."}</label>
+          {modelConfigured&&<label className="flex items-start gap-2 text-xs text-muted"><input type="checkbox" checked={allowModel} onChange={e=>setAllowModel(e.target.checked)} />{locale==="ru"?"Разрешить передать внешней модели OpenAI только разрешённые общие поисковые слова и фрагменты опубликованной инструкции, если обычный поиск не найдёт ответ (при подключённой модели).":locale==="ky"?"Кадимки издөө жооп таппаса, OpenAI тышкы моделине уруксат берилген жалпы издөө сөздөрүн жана жарыяланган нускаманын үзүндүлөрүн гана жөнөтүүгө уруксат берем (модель туташкан болсо).":"Allow sending only approved generic search words and published guide excerpts to the external OpenAI model if regular search fails (when the model is connected)."}</label>}
           <button disabled={busy} type="submit" className="w-full rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">{busy?t.busy:t.submit}</button>
         </form>
         <details className="rounded-xl border border-primary/15 bg-white p-3">
@@ -105,7 +105,7 @@ export function KolVisitorAssistant() {
         </div>}
         <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-950">{t.caution}</p>
       </div>
-      <footer className="border-t border-border px-4 py-3 text-xs leading-5 text-muted">{t.limit}</footer>
+      <footer className="border-t border-border px-4 py-3 text-xs leading-5 text-muted">{modelConfigured?(locale==="ru"?"Только для сотрудников. Поиск по опубликованным материалам; внешняя модель используется только с согласия.":locale==="ky"?"Кызматкерлер үчүн гана. Жарыяланган материалдар боюнча издөө; тышкы модель макулдук менен гана колдонулат.":"Staff only. Published material search; external model use requires consent."):t.limit}</footer>
     </section>}
     <div className="pointer-events-auto flex items-center justify-end gap-2">
       {teaser&&!open&&<div className="flex items-center gap-1 rounded-full border border-primary/15 bg-white px-2 py-1 shadow-lg">

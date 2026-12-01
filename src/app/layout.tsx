@@ -5,6 +5,7 @@ import { KolAmbientBackground } from "@/components/visual/KolAmbientBackground";
 import { MediaResilienceRuntime } from "@/components/visual/MediaResilienceRuntime";
 import { KolVisitorAssistant } from "@/components/visitor/KolVisitorAssistant";
 import { isAssistantStaffSearchEnabled } from "@/lib/assistant/preview-gate";
+import {isAssistantModelConfigured} from "@/lib/assistant/model-retrieval";
 import { requireRole } from "@/lib/auth/roles";
 import { getDataSourceMode } from "@/lib/data/data-source";
 import "./globals.css";
@@ -29,7 +30,7 @@ export default async function RootLayout({
           <div className="relative z-1">{children}</div>
           <MediaResilienceRuntime />
           <LanguageRuntime />
-          {showAssistant && <KolVisitorAssistant />}
+          {showAssistant && <KolVisitorAssistant modelConfigured={isAssistantModelConfigured()} />}
         </CartProvider>
       </body>
     </html>

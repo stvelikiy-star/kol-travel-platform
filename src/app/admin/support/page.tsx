@@ -1,4 +1,5 @@
 import { displaySupportStatus } from "@/lib/i18n/status-labels";
+import {parseSupportQueueFilter} from "@/lib/support/queue-filter";
 import { randomUUID } from "node:crypto";
 import { adminSupportFormAction, type AdminSupportStatus } from "@/app/actions/admin/adminSupport";
 import { adminQuoteIntakeDeliveryAction } from "@/app/actions/admin/adminQuoteIntakeDelivery";
@@ -20,6 +21,8 @@ type AdminSupportSearchParams = {
   business?: string | string[];
   fee?: string | string[];
   zone?: string | string[];
+  queueStatus?: string | string[];
+  lookup?: string | string[];
 };
 
 function first(value?: string | string[]) {
@@ -78,9 +81,11 @@ export default async function AdminSupportPage({
   const mutationTicket = first(params?.ticket);
   const mutationCode = first(params?.code);
   const supabaseMode = isSupabaseMode();
+  // Mutation/quote redirects keep the selected ticket visible even outside the latest 100.
+  const filter=parseSupportQueueFilter(params?.queueStatus,params?.lookup??params?.ticket);
   const [result, supportOperator] = await Promise.all([
     supabaseMode
-      ? getAdminSupportTicketsFromSupabase()
+      ? filter ? getAdminSupportTicketsFromSupabase(filter) : Promise.resolve({ok:false as const,tickets:[],code:"invalid_filter" as const})
       : Promise.resolve({ ok: false as const, tickets: [], code: "supabase_not_configured" as const }),
     supabaseMode
       ? requireRole(["support_admin", "super_admin"])
@@ -114,6 +119,29 @@ export default async function AdminSupportPage({
         </Card>
       ) : null}
 
+      {supabaseMode && <Card>
+        <CardHeader><CardTitle>Фильтры очереди поддержки</CardTitle></CardHeader>
+        <CardContent>
+          <form action="/admin/support" method="get" className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-4" data-testid="support-queue-filter">
+            <label className="grid gap-2 text-sm font-medium">Статус
+              <select name="queueStatus" defaultValue={filter?.status??""} className="min-h-11 rounded-md border border-border bg-background px-3">
+                <option value="">Все статусы</option>
+                <option value="open">Открыто</option>
+                <option value="in_progress">В работе</option>
+                <option value="resolved">Решено</option>
+                <option value="closed">Закрыто</option>
+              </select>
+            </label>
+            <label className="grid gap-2 text-sm font-medium">Идентификатор обращения
+              <input name="lookup" defaultValue={filter?.ticketId??""} maxLength={36} className="min-h-11 min-w-0 rounded-md border border-border bg-background px-3" />
+            </label>
+            <Button type="submit" variant="outline">Применить фильтр</Button>
+            <a href="/admin/support" className="inline-flex min-h-11 items-center justify-center rounded-md border border-border px-3 text-sm font-semibold">Сбросить фильтр</a>
+          </form>
+          {!filter&&<p className="mt-3 text-sm text-danger" role="alert">Проверьте статус и идентификатор обращения.</p>}
+        </CardContent>
+      </Card>}
+
       {!supabaseMode ? (
         <Card className="border-warning/40 bg-warning/10">
           <CardHeader>
@@ -121,7 +149,7 @@ export default async function AdminSupportPage({
             <CardDescription>Система поддержки не показывает и не создаёт вымышленные обращения.</CardDescription>
           </CardHeader>
         </Card>
-      ) : !result.ok ? (
+      ) : !filter ? null : !result.ok ? (
         <Card className="border-danger/40 bg-danger/10">
           <CardHeader>
             <CardTitle>Не удалось прочитать очередь поддержки</CardTitle>
@@ -133,7 +161,7 @@ export default async function AdminSupportPage({
           <CardHeader>
             <CardTitle>Обращения клиентов</CardTitle>
             <CardDescription>
-              Не более 100 последних обращений. Изменять их могут только администраторы поддержки и главный администратор; остальные имеют доступ только для просмотра.
+              Не более 100 последних обращений по выбранным фильтрам. Изменять их могут только администраторы поддержки и главный администратор; остальные имеют доступ только для просмотра.
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4">
@@ -143,7 +171,7 @@ export default async function AdminSupportPage({
               </div>
             ) : null}
             {result.tickets.length === 0 ? (
-              <div className="rounded-md border border-border bg-background p-4 text-sm text-muted">Очередь пуста.</div>
+              <div className="rounded-md border border-border bg-background p-4 text-sm text-muted">{filter.status||filter.ticketId?"По выбранным фильтрам обращений нет.":"Очередь пуста."}</div>
             ) : result.tickets.map((ticket) => {
               const transition = nextStatus(ticket.status);
               const details = intakeDetails(ticket.requestPayload);
