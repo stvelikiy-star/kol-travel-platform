@@ -57,6 +57,7 @@ function toPartnerType(value: string): PartnerType | null {
   switch (value) {
     case "hotel":
     case "guest_house":
+    case "resort":
     case "restaurant":
     case "cafe":
     case "shop":

@@ -88,7 +88,7 @@ function PageHero({ description, title }: { description: string; title: string }
   return <Card className="overflow-hidden"><div className="bg-linear-to-br from-slate-900 via-primary to-accent p-6 text-white"><Badge className="border-white/30 bg-white text-primary">KÖL · Управление партнёрами</Badge><h2 className="mt-4 text-2xl font-semibold leading-tight sm:text-3xl">{title}</h2><p className="mt-3 max-w-3xl text-sm leading-6 text-white/85">{description}</p></div></Card>;
 }
 function StatCard({ label, tone, value }: { label: string; tone: BadgeVariant; value: string | number }) {
-  return <Card><CardContent className="space-y-3 p-5"><p className="text-sm font-medium text-muted">{label}</p><p className="text-3xl font-semibold text-primary">{value}</p><Badge variant={tone}>Партнёры</Badge></CardContent></Card>;
+  return <Card><CardContent className="space-y-3 p-5"><p className="text-sm font-medium text-muted">{label}</p><p className={value === "—" ? "text-3xl font-semibold text-muted" : tone === "warning" ? "text-3xl font-semibold text-warning" : "text-3xl font-semibold text-primary"}>{value}</p></CardContent></Card>;
 }
 function Info({ label, value }: { label: string; value: string }) {
   return <div className="rounded-md border border-border bg-background p-3"><p className="text-xs font-medium text-muted">{label}</p><p className="mt-1 break-all font-semibold text-foreground">{value}</p></div>;
