@@ -71,3 +71,18 @@ psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f "$ROOT/ops/production-baseline/kol-produ
 psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f "$ROOT/ops/production-baseline/kol-production-catalog-media-storage-20261122.sql"
 psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f "$ROOT/ops/production-baseline/kol-production-postflight.sql"
 echo 'KOL_CLEANROOM_APPLICATION_SCHEMA_REPLAY_PASS tables=72 qa_users_imported=0'
+
+# Rehearse the later tracked versions only after the baseline postflight succeeds.
+for migration in \
+  '20261125074203_kol_blocked_jwt_direct_data_guard_v1.sql' \
+  '20261125074710_kol_blocked_jwt_privileged_rpc_guard_v1.sql' \
+  '20261125101500_kol_privileged_mfa_postgrest_gate_v1.sql' \
+  '20261125173735_kol_managed_access_atomic_v1.sql' \
+  '20261125174241_kol_managed_invite_atomic_v1.sql' \
+  '20261126133626_kol_room_moderation_guarded_v1.sql' \
+  '20261130071719_kol_partner_room_write_atomic_v1.sql'
+do
+  psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f "$MIGRATION_HOLD/$migration"
+  printf 'Replayed versioned migration %s\n' "$migration"
+done
+echo 'KOL_CLEANROOM_LATER_VERSIONED_MIGRATIONS_PASS count=7'
