@@ -333,3 +333,14 @@ VERCEL_ENV=production имеет приоритет; запрет demo в produc
 | 1.5 | OPEN / частичный PASS | 6c52b4a530eb | GitHub tree comparison: 21/21 protected blobs identical. node scripts/check-production-baseline.mjs rejected altered fixture: KOL_IMMUTABLE_BASELINE_TAMPER_REJECTED. CI hash guard добавлен; positive full checkout hash и полный cleanroom replay NOT VERIFIED. |
 
 Не включать #193: staff-only scope текущего задания, исходный PR сохранён. Без merge, внешних интеграций, изменения gate и живых систем.
+
+## Дополнение — этап 1, вторая серия исправлений
+
+| Пункт | Статус | Коммит | Доказательство и остаток |
+|---|---|---|---|
+| 1.6 | OPEN / локальный PASS | 14b5a5e24e2b | 2/2 node tests: missing/malformed journal rows rejected; empty distinct from unavailable; settlement totals reconciled; direct owner guard on recognize. DB-backed runtime and all finance screens NOT VERIFIED on new HEAD. |
+| 1.7 | OPEN / локальный PASS | 9ebdfb19e259 | 3/3 mocked-fetch tests. Staff-only gate retained, model disabled without opt-in; only controlled search vocabulary and projected published/public article snippets, no raw contacts/links/numbers. Unknown vocabulary falls back locally. Privacy draft RU/KG/EN requires legal review and Kyrgyz native review. Cannot guarantee a generic word never coincides with a person's name. |
+| 1.8 / 3.4 | OPEN / локальный PASS | c375497ae44b | 2/2 tests: generic email response for success/error/429/transport; bounded credentials input; production self-registration blocked in action and page. Provider rate-limit configuration, timing enumeration, direct Auth endpoints and all public APIs NOT VERIFIED. |
+| 1.1 (earlier series) | partial PASS | 7b509f448b84 | 12/12 workflow success; cloud-auth-qa, cloud-delivery-e2e, authorized-visual-qa, authorized-design-screenshots, real-source-proof skipped. No claim of live proof. |
+
+1.2 remains OPEN: prior tool rejected saving migration-plan block; disposable SQL execution not confirmed. No retry bypass, no immutable SQL changes. 1.9/1.10 still OPEN. No live actions.
