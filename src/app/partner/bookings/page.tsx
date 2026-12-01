@@ -4,7 +4,8 @@ import { PartnerBookingActions } from "@/components/partner/PartnerBookingAction
 import { PartnerWarningCard } from "@/components/partner/PartnerWarningCard";
 import { BookingStatusBadge } from "@/components/status/BookingStatusBadge";
 import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
+import Link from "next/link";
+import { displayOrderType, displayPaymentStatus } from "@/lib/i18n/status-labels";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card";
 import { getPartnerBookingsReadResult } from "@/lib/data/partner-bookings-read";
 
@@ -12,9 +13,19 @@ type BookingSearchParams = {
   partnerAction?: string | string[];
   action?: string | string[];
   code?: string | string[];
+  status?: string | string[];
 };
 
-const filters = ["Все", "Новые", "Подтверждённые", "Завершённые", "Отменённые"];
+const filters = [
+  { key: "all", label: "Все" },
+  { key: "pending", label: "Новые" },
+  { key: "confirmed", label: "Подтверждённые" },
+  { key: "checked_in", label: "Гости заселены" },
+  { key: "completed", label: "Завершённые" },
+  { key: "cancelled", label: "Отменённые" },
+  { key: "rejected", label: "Отклонённые" },
+  { key: "no_show", label: "Неявки" }
+] as const;
 
 function first(value?: string | string[]) {
   return Array.isArray(value) ? value[0] : value;
@@ -27,9 +38,14 @@ export default async function PartnerBookingsPage({ searchParams }: { searchPara
   const actionCode = first(resolvedSearchParams?.code);
   const result = await getPartnerBookingsReadResult();
   const bookings = result.ok ? result.data : [];
+  const requestedStatus = first(resolvedSearchParams?.status);
+  const selectedStatus = filters.find(filter => filter.key === requestedStatus)?.key ?? "all";
+  const visibleBookings = selectedStatus === "all" ? bookings : bookings.filter(booking => booking.status === selectedStatus);
   const newBookings = bookings.filter((booking) => booking.status === "pending").length;
   const confirmedBookings = bookings.filter((booking) => booking.status === "confirmed").length;
-  const today = new Date().toISOString().slice(0, 10);
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bishkek", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+  const date = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  const today = `${date.year}-${date.month}-${date.day}`;
   const todayBookings = bookings.filter((booking) => booking.startDate === today).length;
   const attentionBookings = bookings.filter((booking) => ["pending", "cancelled", "rejected", "no_show"].includes(booking.status)).length;
 
@@ -77,13 +93,16 @@ export default async function PartnerBookingsPage({ searchParams }: { searchPara
       <Card>
         <CardHeader>
           <CardTitle>Фильтры</CardTitle>
-          <CardDescription>Фильтрация бронирований будет добавлена отдельно и не изменит серверные правила статусов.</CardDescription>
+          <CardDescription>Выберите статус бронирования.</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-2">
-          {filters.map((filter, index) => (
-            <Button key={filter} variant={index === 0 ? "primary" : "outline"}>
-              {filter}
-            </Button>
+          {filters.map(filter => (
+            <Link key={filter.key}
+              href={filter.key === "all" ? "/partner/bookings" : `/partner/bookings?status=${filter.key}`}
+              aria-current={selectedStatus === filter.key ? "page" : undefined}
+              className={`inline-flex min-h-11 items-center rounded-md border px-4 py-2 text-sm font-semibold ${selectedStatus === filter.key ? "border-primary bg-primary text-white" : "border-border bg-surface text-foreground"}`}>
+              {filter.label}
+            </Link>
           ))}
         </CardContent>
       </Card>
@@ -102,7 +121,10 @@ export default async function PartnerBookingsPage({ searchParams }: { searchPara
       />
 
       <section className="grid gap-4">
-        {bookings.map((booking) => (
+        {result.ok && visibleBookings.length === 0 ? (
+          <Card><CardContent className="p-4 text-sm text-muted">По выбранному статусу бронирований нет.</CardContent></Card>
+        ) : null}
+        {visibleBookings.map((booking) => (
           <Card key={booking.id}>
             <CardHeader>
               <div className="flex flex-wrap items-start justify-between gap-3">
@@ -117,13 +139,13 @@ export default async function PartnerBookingsPage({ searchParams }: { searchPara
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid gap-3 md:grid-cols-4">
-                <Info label="Тип" value={booking.type === "tour" ? "tour" : "stay"} />
+                <Info label="Тип" value={displayOrderType(booking.type)} />
                 <Info label="Даты" value={`${booking.startDate}${booking.endDate ? ` - ${booking.endDate}` : ""}`} />
                 <Info label="Гости" value={`${booking.guests}`} />
                 <Info label="Сумма" value={`${booking.total} ${booking.currency}`} />
               </div>
               <div className="grid gap-3 md:grid-cols-3">
-                <Info label="Оплата" value={booking.paymentStatus} />
+                <Info label="Оплата" value={displayPaymentStatus(booking.paymentStatus)} />
                 <Info label="Бизнес" value={booking.businessId} />
                 <Info label="Объект" value={booking.title} />
               </div>
@@ -162,7 +184,7 @@ function StatCard({ label, value }: { label: string; value: string | number }) {
       <CardContent className="space-y-3 p-5">
         <p className="text-sm font-medium text-muted">{label}</p>
         <p className="text-3xl font-semibold text-primary">{value}</p>
-        <Badge variant="muted">bookings</Badge>
+        <Badge variant="muted">Брони</Badge>
       </CardContent>
     </Card>
   );

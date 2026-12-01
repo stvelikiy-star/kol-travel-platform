@@ -9,12 +9,17 @@ import { selectBishkekFinanceMonth } from "@/lib/finance/report-period";
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card";
 
-const financeFields = [
-  { label: "Подтверждённая выручка", note: "Требуется финансовый журнал." },
-  { label: "Комиссия KÖL", note: "Ставка берётся из договора или серверных настроек, а не рассчитывается интерфейсом." },
-  { label: "К выплате", note: "Требуется подтверждённый остаток к выплате." },
-  { label: "Выплачено", note: "Требуется история фактических выплат." }
-];
+type FinanceCardAmount = { currency: string; amount: number };
+
+function FinanceAmounts({ amounts }: { amounts: FinanceCardAmount[] | null }) {
+  if (amounts === null) return <Badge variant="muted">Не подтверждено</Badge>;
+  if (!amounts.length) return <p className="text-sm text-muted">Нет зарегистрированных начислений.</p>;
+  return <div className="grid gap-1">{amounts.map(row => (
+    <strong key={row.currency} className="break-words text-lg text-foreground">
+      {new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(row.amount)} {row.currency}
+    </strong>
+  ))}</div>;
+}
 
 export default async function PartnerFinancePage({searchParams}:{searchParams:Promise<{month?:string}>}) {
   const period=selectBishkekFinanceMonth((await searchParams).month);
@@ -22,6 +27,12 @@ export default async function PartnerFinancePage({searchParams}:{searchParams:Pr
     readPartnerSettlementPreview(period),
     readPartnerJournalReport(period),readPartnerRefundAdjustmentPeriod(period),readPartnerSettlementBalances()
   ]);
+  const financeFields: { label: string; note: string; amounts: FinanceCardAmount[] | null }[] = [
+    { label: "Оборот по признанным операциям", note: "Выбранный месяц · до корректировок возвратов.", amounts: journal.ok ? journal.data.by_currency.map(row => ({currency:row.currency,amount:row.verified_provider_gross})) : null },
+    { label: "Комиссия KÖL", note: "Выбранный месяц · до корректировок возвратов.", amounts: journal.ok ? journal.data.by_currency.map(row => ({currency:row.currency,amount:row.recognized_platform_fee})) : null },
+    { label: "Остаток к выплате по документам", note: "За всё время · банковская сверка отдельно.", amounts: balances === null ? null : balances.filter(row => row.kind === "payout").map(row => ({currency:row.currency,amount:row.remaining})) },
+    { label: "Выплачено", note: "Требуется история фактических выплат.", amounts: null }
+  ];
   return (
     <PartnerLayout>
       <section className="space-y-6">
@@ -30,7 +41,7 @@ export default async function PartnerFinancePage({searchParams}:{searchParams:Pr
           <Badge variant="warning">Финансовые операции ограничены</Badge>
           <h2 className="mt-3 text-2xl font-semibold text-foreground">Финансы</h2>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-muted">
-            Финансовый контур партнёра ещё не подключён. Неподтверждённые комиссии, выплаты и выручка не рассчитываются из заказов или броней на стороне интерфейса.
+            Начисления, комиссии и документальные остатки отображаются из финансового журнала. Фактические банковские выплаты не подтверждаются этим экраном.
           </p>
         </div>
 
@@ -119,7 +130,7 @@ export default async function PartnerFinancePage({searchParams}:{searchParams:Pr
             <Card key={field.label}>
               <CardContent className="space-y-3 p-5">
                 <p className="text-sm font-semibold text-foreground">{field.label}</p>
-                <Badge variant="muted">Не подтверждено</Badge>
+                <FinanceAmounts amounts={field.amounts}/>
                 <p className="text-sm leading-6 text-muted">{field.note}</p>
               </CardContent>
             </Card>
@@ -130,7 +141,7 @@ export default async function PartnerFinancePage({searchParams}:{searchParams:Pr
           <Card>
             <CardHeader>
               <CardTitle>Транзакции и выплаты</CardTitle>
-              <CardDescription>Не отображаются до подключения подтверждённого финансового источника.</CardDescription>
+              <CardDescription>Документальные начисления доступны выше. Банковские выплаты требуют отдельного подтверждения.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3 text-sm leading-6 text-muted">
               <p>Заказ или бронь не считаются фактом выплаты партнёру.</p>
@@ -154,9 +165,9 @@ export default async function PartnerFinancePage({searchParams}:{searchParams:Pr
 
         <Card className="border-danger/30 bg-danger/10">
           <CardHeader>
-            <CardTitle>Финансовые действия отключены</CardTitle>
+            <CardTitle>Банковские выплаты подтверждаются отдельно</CardTitle>
             <CardDescription>
-              Этот экран не создаёт выплат, не меняет payment status и не формирует финансовые документы.
+              Этот экран не переводит деньги и не изменяет статус оплаты. Заявки на выплату доступны по зарегистрированным обязательствам.
             </CardDescription>
           </CardHeader>
         </Card>
