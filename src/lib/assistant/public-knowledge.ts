@@ -1,7 +1,7 @@
 import "server-only";
 import {isSupabaseMode} from "@/lib/data/data-source";
 import {createSupabaseServerClient} from "@/lib/supabase/server";
-import {isAssistantPreviewEnabled} from "@/lib/assistant/preview-gate";
+import {isAssistantStaffSearchEnabled} from "@/lib/assistant/preview-gate";
 import {getPublicStaysReadResult} from "@/lib/data/public-stays-read";
 import {getPublicToursReadResult} from "@/lib/data/public-tours-read";
 import {getPublicFoodReadResult} from "@/lib/data/public-catalog-read";
@@ -34,7 +34,7 @@ const live=(r:{source:string;ok:boolean;code?:string})=>r.source==="supabase"&&(
 const today=()=>new Date(Date.now()+6*60*60*1000).toISOString().slice(0,10);
 export async function findPublicAssistantReply(locale:AssistantLocale,question:string):Promise<AssistantReply>{
  if(!["ru","ky","en"].includes(locale)||typeof question!=="string"||question.length>240||question.trim().length<3)return {kind:"not_found"};
- if(!isAssistantPreviewEnabled()||!isSupabaseMode())return {kind:"unavailable"};
+ if(!isAssistantStaffSearchEnabled()||!isSupabaseMode())return {kind:"unavailable"};
  if(sensitive.test(question)||privateData.test(question))return {kind:"handoff"};
  const query=question.trim();
  try{
@@ -99,7 +99,7 @@ function day(value:unknown):number|null{
 }
 const cents=(n:number)=>Number.isFinite(n)&&n>0&&n<=1e9?Math.round(n*100):null;
 export async function findAssistantAvailability(criteria:AssistantCriteria):Promise<AssistantReply>{
- if(!isAssistantPreviewEnabled()||!isSupabaseMode())return {kind:"unavailable"};
+ if(!isAssistantStaffSearchEnabled()||!isSupabaseMode())return {kind:"unavailable"};
  if(!criteria||!["stay","tour"].includes(criteria.kind)||typeof criteria.location!=="string"||criteria.location.length>80||
     !Number.isSafeInteger(criteria.guests)||criteria.guests<1||criteria.guests>100||
     (criteria.budget!==null&&(typeof criteria.budget!=="number"||cents(criteria.budget)===null)))return {kind:"invalid_criteria"};
