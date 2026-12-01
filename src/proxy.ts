@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getDataSourceMode } from "@/lib/data/data-source";
 import { getDeploymentSafetySnapshot } from "@/lib/deployment-safety";
+import {responseCspHeaders} from "@/lib/security/response-csp";
 import {
   attachRequestId,
   createForwardedRequestHeaders,
@@ -35,42 +36,12 @@ function shouldNoIndex(pathname: string) {
   return noIndexPrefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }
 
-function cspSourceForSupabase() {
-  const raw = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  if (!raw) return "";
-  try {
-    const url = new URL(raw);
-    if (url.protocol !== "https:") return "";
-    return url.origin + " " + url.origin.replace(/^https:/, "wss:");
-  } catch {
-    return "";
-  }
-}
-
-function reportOnlyCsp(pathname: string) {
-  const supabase = cspSourceForSupabase();
-  return [
-    "default-src 'self'",
-    // Next hydration and the preserved static /kol-stage/scene.html use inline JS.
-    // Report-only first: tighten using real browser violation reports.
-    "script-src 'self' 'unsafe-inline' blob:",
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src 'self' data: https://fonts.gstatic.com",
-    "img-src 'self' data: blob: https:",
-    "connect-src 'self' https://*.supabase.co wss://*.supabase.co " + supabase,
-    "frame-src 'self'",
-    "frame-ancestors " + (pathname === "/kol-stage/scene.html" ? "'self'" : "'none'"),
-    "worker-src 'self' blob:",
-    "object-src 'none'",
-    "base-uri 'self'",
-    "form-action 'self'"
-  ].join("; ");
-}
-
 function applySecurityHeaders(response: NextResponse, pathname: string, request: NextRequest) {
   response.headers.set("X-Content-Type-Options", "nosniff");
   response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
-  response.headers.set("Content-Security-Policy-Report-Only", reportOnlyCsp(pathname));
+  for(const [name,value] of Object.entries(responseCspHeaders(pathname,process.env.NEXT_PUBLIC_SUPABASE_URL,process.env.KOL_CSP_ENFORCE==="true"))) {
+    response.headers.set(name,value);
+  }
   if ((process.env.KOL_DEPLOYMENT_ENV === "production" || process.env.VERCEL_ENV === "production") && request.nextUrl.protocol === "https:") {
     response.headers.set("Strict-Transport-Security", "max-age=31536000");
   }
@@ -78,7 +49,6 @@ function applySecurityHeaders(response: NextResponse, pathname: string, request:
   // All other routes, especially authenticated workspaces, remain DENY.
   if (pathname === "/kol-stage/scene.html") {
     response.headers.set("X-Frame-Options", "SAMEORIGIN");
-    response.headers.set("Content-Security-Policy", "frame-ancestors 'self'");
   } else {
     response.headers.set("X-Frame-Options", "DENY");
   }

@@ -25,7 +25,8 @@ async function runScenario(name, environment) {
       KOL_PRODUCTION_RUNTIME_READY: "false",
       KOL_DEMO_ACCESS: "false",
       ALCOHOL_MODULE_ENABLED: "false",
-      NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_TELEMETRY_DISABLED: "1",
+      KOL_CSP_ENFORCE: environment.KOL_CSP_ENFORCE ?? "false"
     },
     stdio: ["ignore", "pipe", "pipe"]
   });
@@ -45,15 +46,19 @@ async function runScenario(name, environment) {
       await sleep(500);
     }
     if (!ready) throw new Error(name + ": no safe readiness response from local Next; " + output);
-    for (const route of ["/client", "/admin", "/owner", "/partner", "/courier"]) {
+    const enforce=environment.KOL_CSP_ENFORCE==="true";
+    for (const route of ["/api/health","/client", "/admin", "/owner", "/partner", "/courier"]) {
       const response = await fetch(base + route, { redirect: "manual", signal: AbortSignal.timeout(4000) });
       const body = await response.text();
       const reportCsp = response.headers.get("content-security-policy-report-only");
       const hsts = response.headers.get("strict-transport-security");
-      if (!reportCsp?.includes("default-src 'self'") || hsts) {
-        throw new Error(name + " " + route + " violated CSP report-only or HTTPS-only HSTS");
+      const enforcedCsp=response.headers.get("content-security-policy");
+      if ((enforce?(!enforcedCsp?.includes("default-src 'self'")||reportCsp):(!reportCsp?.includes("default-src 'self'")||enforcedCsp?.includes("default-src"))) || hsts ||
+          response.headers.has("x-powered-by") || response.headers.get("x-frame-options")!=="DENY" ||
+          response.headers.get("x-content-type-options")!=="nosniff") {
+        throw new Error(name + " " + route + " violated response security-header contract");
       }
-      if (response.status !== 503 || !body.includes("Service temporarily unavailable.")) {
+      if (response.status !== 503 || (route!=="/api/health"&&!body.includes("Service temporarily unavailable."))) {
         throw new Error(name + " " + route + " returned HTTP " + response.status + " instead of fail-closed 503");
       }
       console.log(name + " " + route + ": 503 PASS");
@@ -82,4 +87,5 @@ async function runScenario(name, environment) {
 
 await runScenario("kol_production_mock", { KOL_DEPLOYMENT_ENV: "production", VERCEL_ENV: "" });
 await runScenario("vercel_production_mock", { KOL_DEPLOYMENT_ENV: "preview", VERCEL_ENV: "production" });
+await runScenario("vercel_production_enforced_csp",{KOL_DEPLOYMENT_ENV:"preview",VERCEL_ENV:"production",KOL_CSP_ENFORCE:"true"});
 console.log("KÖL production mock route isolation: PASS");
