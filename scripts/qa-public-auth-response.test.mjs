@@ -18,3 +18,19 @@ test("bounded input and manual-only production registration",()=>{
  assert.match(readFileSync("src/app/actions/auth.ts","utf8"),/requestPrivateEmailLink\(\(\)=>supabase\.auth\.signInWithOtp/);
  assert.match(readFileSync("src/app/actions/accountSecurity.ts","utf8"),/requestPrivateEmailLink\(\(\)=>supabase\.auth\.resetPasswordForEmail/);
 });
+
+test("existing role and account-security callbacks remain ahead of the manual-only onboarding guard",()=>{
+ const callback=readFileSync("src/app/auth/callback/route.ts","utf8");
+ const role=callback.indexOf("if (existingRoles?.length)");
+ const recovery=callback.indexOf('if (next === "/account/security"');
+ const guard=callback.indexOf("if(!selfRegistrationAvailable(getDeploymentEnvironment()))");
+ const rpc=callback.indexOf("await completeClientOnboarding");
+ assert.ok(role>=0&&recovery>=0&&guard>role&&guard>recovery&&rpc>guard);
+ assert.match(callback.slice(guard,rpc),/delete\(onboardingCookie\)/);
+ assert.match(callback.slice(guard,rpc),/NextResponse\.redirect\(new URL\("\/profile-required"/);
+ const data=readFileSync("src/lib/data/client-onboarding-supabase.ts","utf8");
+ const blocked=data.indexOf("if(!selfRegistrationAvailable(getDeploymentEnvironment()))");
+ assert.ok(blocked>=0&&blocked<data.indexOf('supabase.rpc("client_onboarding_complete_atomic"'));
+ const page=readFileSync("src/app/profile-required/page.tsx","utf8");
+ assert.match(page,/registrationAvailable\?"\/register":"\/contacts"/);
+});

@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import {getDeploymentEnvironment} from "@/lib/deployment-safety";
+import {selfRegistrationAvailable} from "@/lib/auth/public-auth-response";
 import { cookies } from "next/headers";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { completeClientOnboarding } from "@/lib/data/client-onboarding-supabase";
@@ -40,6 +42,12 @@ export async function GET(request: Request) {
   if (existingRoles?.length) {
     (await cookies()).delete(onboardingCookie);
     return NextResponse.redirect(new URL(next, url));
+  }
+
+  // A previously issued link must not bypass manual-only registration.
+  if(!selfRegistrationAvailable(getDeploymentEnvironment())){
+    (await cookies()).delete(onboardingCookie);
+    return NextResponse.redirect(new URL("/profile-required",url));
   }
 
   const metadata = user.user_metadata ?? {};
