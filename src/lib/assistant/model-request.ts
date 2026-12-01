@@ -9,10 +9,10 @@ const vocabulary={
 type Locale=keyof typeof vocabulary;
 type Candidate={title:string;body:string;locale:string;audience:string;status:string;kind:string};
 const kinds=new Set(["faq","script","guide","policy"]);
-function words(value:string){return value.normalize("NFKC").toLocaleLowerCase().match(/\p{L}+/gu)??[];}
+function words(value:string){return value.normalize("NFKC").toLocaleLowerCase().match(new RegExp("\\p{L}+", "gu"))??[];}
 function safeQuestion(question:string,locale:Locale):string|null{
  if(typeof question!=="string"||question.length>240||question.trim().length<3||
- !/^[\p{L}\s?.,!]+$/u.test(question.normalize("NFKC")))return null;
+ !new RegExp("^[\\p{L}\\s?.,!]+$", "u").test(question.normalize("NFKC")))return null;
  const allowed=new Set(vocabulary[locale].split(" "));
  const list=words(question);
  return list.length&&list.every(w=>allowed.has(w))?list.join(" "):null;
