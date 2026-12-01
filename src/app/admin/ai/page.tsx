@@ -1,4 +1,7 @@
 import Link from "next/link";
+import {KolVisitorAssistant} from "@/components/visitor/KolVisitorAssistant";
+import {isAssistantStaffSearchEnabled} from "@/lib/assistant/preview-gate";
+import {isAssistantModelConfigured} from "@/lib/assistant/model-retrieval";
 import { redirect } from "next/navigation";
 import { AdminLayout } from "@/components/layout/AdminLayout";
 import { Badge } from "@/components/ui/Badge";
@@ -20,6 +23,8 @@ export default async function KolAiControlCenter() {
       ])
     : [{data:null,error:{message:"offline"}},{data:null,error:{message:"offline"}}];
   const available = Boolean(supabase && !materials.error && !channels.error);
+  const staffSearch = isAssistantStaffSearchEnabled();
+  const modelConfigured = isAssistantModelConfigured();
   const entries = available ? materials.data ?? [] : [];
   const integration = available ? channels.data ?? [] : [];
   return <AdminLayout status={available ? "stable" : "attention"}>
@@ -32,6 +37,17 @@ export default async function KolAiControlCenter() {
         не отправляет сообщения и не запускает автоматических действий.
       </p>
     </section>
+    <Card>
+      <CardHeader><CardTitle>Помощник для сотрудников</CardTitle></CardHeader>
+      <CardContent className="space-y-3 text-sm">
+        <div className="flex flex-wrap gap-2">
+          <Badge variant={staffSearch?"success":"warning"}>{staffSearch?"Поиск включён":"Поиск выключен"}</Badge>
+          <Badge variant={modelConfigured?"info":"muted"}>{modelConfigured?"Настройки модели заданы":"Модель не подключена"}</Badge>
+        </div>
+        <p>Поиск по опубликованным инструкциям и актуальному каталогу. Подтверждение бронирования и оплаты остаётся за оператором.</p>
+        {staffSearch&&<KolVisitorAssistant workspace modelConfigured={modelConfigured}/>}
+      </CardContent>
+    </Card>
     <div className="grid gap-3 sm:grid-cols-3">
       {[
         ["Материалов", available ? entries.length : "—"],
