@@ -4,7 +4,7 @@ import { LanguageRuntime } from "@/components/i18n/LanguageRuntime";
 import { KolAmbientBackground } from "@/components/visual/KolAmbientBackground";
 import { MediaResilienceRuntime } from "@/components/visual/MediaResilienceRuntime";
 import { KolVisitorAssistant } from "@/components/visitor/KolVisitorAssistant";
-import { isAssistantStaffSearchEnabled } from "@/lib/assistant/preview-gate";
+import { isAssistantStaffSearchEnabled,isAssistantClientSearchEnabled } from "@/lib/assistant/preview-gate";
 import {isAssistantModelConfigured} from "@/lib/assistant/model-retrieval";
 import { requireRole } from "@/lib/auth/roles";
 import { getDataSourceMode } from "@/lib/data/data-source";
@@ -20,7 +20,11 @@ export const metadata: Metadata = {
 export default async function RootLayout({
   children
 }: Readonly<{ children: React.ReactNode }>) {
-  const showAssistant = isAssistantStaffSearchEnabled() && (await requireRole(["super_admin","content_manager"])).ok;
+  const staffEnabled=isAssistantStaffSearchEnabled(),clientEnabled=isAssistantClientSearchEnabled();
+  const actor=staffEnabled||clientEnabled?await requireRole(["super_admin","content_manager","client"]):null;
+  const staff=Boolean(staffEnabled&&actor?.ok&&actor.data.role!=="client");
+  const client=Boolean(clientEnabled&&actor?.ok&&actor.data.role==="client");
+  const showAssistant=staff||client;
   return (
     <html lang="ru" data-kol-data-source-mode={getDataSourceMode()}>
       <body id="top" className="pb-[calc(4.5rem+env(safe-area-inset-bottom))] sm:pb-24">
@@ -30,7 +34,7 @@ export default async function RootLayout({
           <div className="relative z-1">{children}</div>
           <MediaResilienceRuntime />
           <LanguageRuntime />
-          {showAssistant && <KolVisitorAssistant modelConfigured={isAssistantModelConfigured()} />}
+          {showAssistant && <KolVisitorAssistant clientMode={client} modelConfigured={staff&&isAssistantModelConfigured()} />}
         </CartProvider>
       </body>
     </html>

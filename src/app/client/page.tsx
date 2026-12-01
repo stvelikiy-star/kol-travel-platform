@@ -1,3 +1,6 @@
+import {KolVisitorAssistant} from "@/components/visitor/KolVisitorAssistant";
+import {isAssistantClientSearchEnabled} from "@/lib/assistant/preview-gate";
+import {requireClient} from "@/lib/auth/roles";
 import { ClientLayout } from "@/components/layout/ClientLayout";
 import { BookingStatusBadge } from "@/components/status/BookingStatusBadge";
 import { OrderStatusBadge, type ExtendedOrderStatus } from "@/components/status/OrderStatusBadge";
@@ -15,6 +18,7 @@ export default async function ClientCabinetPage() {
     readClientFavorites(),
     readClientLoyalty()
   ]);
+  const assistantEnabled=isAssistantClientSearchEnabled()&&(await requireClient()).ok;
   const isPreview = ordersRead.source === "mock" && bookingsRead.source === "mock" && favorites.source === "mock" && loyalty.source === "mock";
   const orders = ordersRead.orders;
   const bookings = bookingsRead.bookings;
@@ -39,6 +43,10 @@ export default async function ClientCabinetPage() {
         </div>
       </Card>
 
+      {assistantEnabled&&<Card>
+        <CardHeader><CardTitle>Помощник KÖL</CardTitle></CardHeader>
+        <CardContent><KolVisitorAssistant workspace clientMode /></CardContent>
+      </Card>}
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Активные заказы" value={activeOrders.length} hint="Еда и магазин" />
         <StatCard label="Активные брони" value={bookingsRead.ok || bookingsRead.code === "empty_result" ? activeBookings.length : "—"} hint="Туры и жильё" />
