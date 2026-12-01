@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { usePublicIntakeRetry } from "@/lib/intake/use-public-intake-retry";
 import { PageHero } from "@/components/layout/PageHero";
 import { PublicFooter } from "@/components/layout/PublicFooter";
@@ -22,10 +23,15 @@ const requestLabels = {
 type ContactRequestType = keyof typeof requestLabels;
 
 export default function ContactsPage() {
+  return <Suspense fallback={<main className="min-h-screen bg-background" />}><ContactsFormPage /></Suspense>;
+}
+
+function ContactsFormPage() {
+  const fromAssistant = useSearchParams().get("source") === "assistant";
   const submitPublicIntakeRequest = usePublicIntakeRetry();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [kind, setKind] = useState<ContactRequestType>("partner");
+  const [kind, setKind] = useState<ContactRequestType>(fromAssistant ? "support" : "partner");
   const [message, setMessage] = useState("");
   const [honeypot, setHoneypot] = useState("");
   const [error, setError] = useState<string>();
@@ -47,7 +53,7 @@ export default function ContactsPage() {
         title: "Контакты KÖL · " + requestLabels[kind],
         contact: { name, phone },
         honeypot,
-        payload: { request_type: kind, message: message.trim(), source_path: "/contacts" }
+        payload: { request_type: kind, message: message.trim(), source_path: "/contacts", ...(fromAssistant ? { origin: "assistant" } : {}) }
       });
       if (!result.ok) {
         setError(result.message);
@@ -73,7 +79,7 @@ export default function ContactsPage() {
             </div>
           </div>
           <Card>
-            <CardContent className="space-y-4 p-5">
+            <CardContent className="space-y-4 p-5" id="support-form">
               <Input autoComplete="name" onChange={(event) => setName(event.target.value)} placeholder="Имя" required value={name} />
               <Input autoComplete="tel" onChange={(event) => setPhone(event.target.value)} placeholder="Телефон" required value={phone} />
               <Select onChange={(event) => setKind(event.target.value as ContactRequestType)} value={kind}>
