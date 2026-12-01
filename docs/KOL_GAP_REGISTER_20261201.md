@@ -1,0 +1,323 @@
+# KÖL — реестр пробелов 01.12.2026
+
+Источник: CODEX_KOL_ANALYSIS_AND_COMPLETION_PROMPT_2026-12-01.md. База `69c356d8f4efcdab6eed53a4560f58b96716c80d`. Только исходники, GitHub metadata и исторические доказательства. Живые системы не запрашивались; значения секретов не читались. Skipped не PASS.
+
+| Пункт | Статус | Доказательство/пробел | Закрытие/исполнитель |
+|---|---|---|---|
+| 0.1 | DONE-доказано | настоящий реестр | дополнять / Codex |
+| 0.2 | DONE-доказано (ограниченная выборка) | main check-runs, последние 100 runs | точечная история отсутствующих workflow / Codex |
+| 0.3 | DONE-доказано | старая ветка ahead=0 behind=25, #185 merged | не вливать старую ветку / Codex |
+| 0.4 | OPEN | инвентарь всех SQL/ops ниже; исторический ledger 22.11 | текущий ledger только владельцем; disposable Codex |
+| 0.5 | OPEN | deployment-safety.ts, check-deployment-env.mjs, env names ниже | полный статический скан checkout / Codex |
+| gate 1 / 2.1 | NOT VERIFIED | cloud-auth-qa/cloud-delivery-e2e skipped | disposable + защищённый облачный сценарий / Codex, live владелец |
+| gate 2 / 2.2 | NOT VERIFIED | исторический production-source-restore success; актуальный бэкап не проверен | восстановление disposable; реальная копия владельцем |
+| gate 3 / 2.3 | NOT VERIFIED | qa-local-public-intake-atomic.mjs | идемпотентность/конфликт/точное удаление disposable / Codex |
+| gate 4 / 1.1 | OPEN | main check-runs ниже; полный build/QA не исполнен | локальный/CI прогон / Codex |
+| gate 5 / 2.4 | NOT VERIFIED | gate canary, DNS не проверялся | runbook DNS/MX/SPF/DKIM/DMARC / Codex; владелец |
+| 1.2 | OPEN | 20261130071719 отсутствует в staging plan | plan + disposable RPC/ACL/аудит / Codex |
+| 1.3 | OPEN | CSP report-only; HSTS без includeSubDomains; poweredByHeader не задан | opt-in CSP, регрессия заголовков / Codex |
+| 1.4 | OPEN | preflight проверяет наличие ключей, не точный project ref | allowlist и проверка URL/ключа / Codex |
+| 1.5 | OPEN | historical ledger 35: 3 versioned, 24 candidate, 8 unresolved; cleanroom четыре delta | сверить baseline coverage и последующие SQL / Codex |
+| 1.6 | OPEN | owner-settlements.ts и finance UI существуют | тесты недоступных данных / Codex |
+| 1.7 | OPEN | staff-only; #191 индекс статьи; #192 кабинет; #193 client scope вне задания | privacy/mock fetch, RU/KG/EN юридический draft / Codex |
+| 1.8 | OPEN | public intake atomic; #193 check:action-auth FAIL | явные role guards, auth forms; не ослаблять CI / Codex |
+| 1.9 | NOT VERIFIED | audit 0 из промта на старой базе | npm audit prod/dev, SBOM, Docker / Codex |
+| 1.10 | OPEN | check-admin-translations.mjs, qa-i18n-route-matrix.mjs | прогон и исправления; KG проверка носителем |
+| 2.5 | OPEN | gate canary; изменения запрещены | документ diff/rollback / Codex, владелец |
+| 2.6 | DONE-без-доказательства | health endpoint существует | статический контракт + owner read-only script |
+| 3.1 | OPEN | пустой каталог допустим | disposable empty RU/KG/EN |
+| 3.2 | OPEN | admin support runtime | очередь/фильтры/аудит/roles |
+| 3.3 | OPEN | кабинеты существуют | рабочий сценарий или явно недоступно |
+| 3.4 | OPEN | payment/runtime gates | отрицательные тесты; ручное подтверждение |
+| 4.1–4.3 | NOT VERIFIED | финального HEAD нет | build/QA/CI exact SHA, baseline unchanged |
+
+## CI основного SHA
+
+- recovery-source-contract: success (142533142023)
+- production-source-restore: success (142533142022)
+- production-connection-check: success (142533141624)
+- authorized-visual-qa: skipped (142529698000)
+- cloud-delivery-e2e: skipped (142529697187)
+- cloud-auth-qa: skipped (142529696042)
+- verify: success (142529693495)
+- private-runtime (restore): success (142529693151)
+- private-runtime (runtime): success (142529692517)
+
+| Workflow | На main SHA в последних 100 runs | Последний наблюдаемый запуск |
+|---|---|---|
+| admin-catalog-governance-runtime.yml | NOT VERIFIED в выборке | success, 2026-12-01T09:26:55Z, f273b3161005, 46616538718 |
+| admin-support-runtime.yml | NOT VERIFIED в выборке | success, 2026-12-01T09:26:55Z, f273b3161005, 46616538773 |
+| ci.yml | success / 46615011249 | failure, 2026-12-01T09:26:55Z, f273b3161005, 46616538639 |
+| client-profile-runtime.yml | NOT VERIFIED в выборке | success, 2026-12-01T09:26:55Z, f273b3161005, 46616538849 |
+| client-support-runtime.yml | NOT VERIFIED в выборке | success, 2026-12-01T09:26:55Z, f273b3161005, 46616538698 |
+| kol-auth-email-branding.yml | NOT VERIFIED в выборке | нет в последних 100 runs |
+| kol-persistent-infrastructure.yml | success / 46615011288 | success, 2026-12-01T09:26:55Z, f273b3161005, 46616538802 |
+| kol-persistent-migration-proof.yml | NOT VERIFIED в выборке | success, 2026-12-01T09:26:55Z, f273b3161005, 46616538827 |
+| kol-production-cleanroom.yml | NOT VERIFIED в выборке | нет в последних 100 runs |
+| kol-ubuntu-docker.yml | NOT VERIFIED в выборке | success, 2026-12-01T09:26:55Z, f273b3161005, 46616538898 |
+| live-backup-restore-rehearsal.yml | NOT VERIFIED в выборке | нет в последних 100 runs |
+| local-supabase-smoke.yml | NOT VERIFIED в выборке | success, 2026-12-01T09:26:55Z, f273b3161005, 46616538812 |
+| partner-catalog-write-runtime.yml | NOT VERIFIED в выборке | success, 2026-12-01T09:26:55Z, f273b3161005, 46616538671 |
+| production-backup-restore.yml | success / 46616004148 | success, 2026-12-01T09:23:41Z, 69c356d8f4ef, 46616004148 |
+| public-flows.yml | NOT VERIFIED в выборке | success, 2026-12-01T09:26:55Z, f273b3161005, 46616538828 |
+| visual-qa.yml | NOT VERIFIED в выборке | success, 2026-12-01T09:26:55Z, f273b3161005, 46616538725 |
+
+## Ветки
+
+- fix/kol-owner-access-usability-20261127 HEAD fa3997c2: ahead 0, повторный merge не требуется; не удалять.
+- PR #192 HEAD b6a6e399187b: 12/12 workflow success по предыдущей проверке, open; сохранить staff workspace после проверки, без merge.
+- PR #193 HEAD f273b3161005: check:action-auth FAIL, run 46616538639/job 142534991861, две exported actions не имеют явного checked-role guard по контракту CI. Сохранить ветку; клиентское расширение не включать в staff-only релиз. Не ослаблять проверку.
+- Старую задачу KÖL automation прочитать не удалось: 404 Action not found. Остановка НЕ подтверждена.
+
+## Полная инвентаризация SQL
+
+Имена DRAFT не доказывают отсутствие применения; ledger 22.11 не доказывает SQL equality; фактическое применение в текущих live проектах NOT VERIFIED. Запрет на live доступ.
+
+| Файл | staging plan | historical ledger candidate | текущий live |
+|---|---|---|---|
+| `supabase/migrations/20261120061152_courier_delivery_issue_read_access.sql` | нет | 20261120061152: versioned_repo_file | NOT VERIFIED |
+| `supabase/migrations/20261120063622_admin_delivery_issue_lifecycle.sql` | нет | 20261120063622: versioned_repo_file | NOT VERIFIED |
+| `supabase/migrations/20261120070116_courier_issue_insert_validation.sql` | нет | 20261120070116: versioned_repo_file | NOT VERIFIED |
+| `supabase/migrations/20261122071537_content_policy_prerequisite.sql` | нет | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/migrations/20261122071538_kol_ai_admin_knowledge_hub_v1.sql` | нет | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/migrations/20261122073611_sync_auth_email_for_account_security.sql` | нет | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/migrations/20261122091114_kol_ai_updated_by_fk_indexes.sql` | нет | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/migrations/20261125074203_kol_blocked_jwt_direct_data_guard_v1.sql` | нет | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/migrations/20261125074710_kol_blocked_jwt_privileged_rpc_guard_v1.sql` | нет | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/migrations/20261125101500_kol_privileged_mfa_postgrest_gate_v1.sql` | нет | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/migrations/20261125173735_kol_managed_access_atomic_v1.sql` | нет | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/migrations/20261125174241_kol_managed_invite_atomic_v1.sql` | нет | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/migrations/20261126133626_kol_room_moderation_guarded_v1.sql` | нет | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/migrations/20261130071719_kol_partner_room_write_atomic_v1.sql` | нет | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/000_RUN_ORDER.md` | нет | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/001_initial_schema.sql` | нет | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/002_rls_policies_draft.sql` | нет | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/003_seed_demo_data_draft.sql` | нет | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/003_seed_demo_data_draft_FIXED.sql` | нет | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/004_minimal_additive_catalog_fields_DRAFT_NOT_APPLIED.sql` | нет | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/005_security_hardening_DRAFT_NOT_APPLIED.sql` | есть | 20260924060622: candidate_overlap_not_sql_verified | NOT VERIFIED |
+| `supabase/schema/005_security_hardening_VERIFY.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/005a_partner_policy_scope_DRAFT_NOT_APPLIED.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/006_rls_policy_completion_DRAFT_NOT_APPLIED.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/006_rls_policy_completion_VERIFY.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/006a_audit_log_write_lockdown_DRAFT_NOT_APPLIED.sql` | есть | 20261007131749: candidate_overlap_not_sql_verified | NOT VERIFIED |
+| `supabase/schema/006a_audit_log_write_lockdown_VERIFY.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/006b_rls_initplan_scope_hardening_DRAFT_NOT_APPLIED.sql` | есть | 20261007130525: candidate_overlap_not_sql_verified | NOT VERIFIED |
+| `supabase/schema/006c_transaction_entrypoint_lockdown_DRAFT_NOT_APPLIED.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/006d_api_role_privilege_hardening_DRAFT_NOT_APPLIED.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/006d_api_role_privilege_hardening_VERIFY.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/006e_public_booking_inventory_read_DRAFT_NOT_APPLIED.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/006e_public_booking_inventory_read_VERIFY.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/006f_authenticated_read_acl_DRAFT_NOT_APPLIED.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/006f_authenticated_read_acl_VERIFY.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/007_booking_transaction_core_DRAFT_NOT_APPLIED.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/007_booking_transaction_core_VERIFY.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/007a_booking_direct_write_lockdown_DRAFT_NOT_APPLIED.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/007a_booking_direct_write_lockdown_VERIFY.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/007b_booking_idempotency_serialization_DRAFT_NOT_APPLIED.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/007b_booking_idempotency_serialization_VERIFY.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/007c_booking_temporal_hardening_DRAFT_NOT_APPLIED.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/007c_booking_temporal_hardening_VERIFY.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/008_order_transaction_core_DRAFT_NOT_APPLIED.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/008_order_transaction_core_VERIFY.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/008a_order_idempotency_payload_hardening_DRAFT_NOT_APPLIED.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/008a_order_idempotency_payload_hardening_VERIFY.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/008b_client_transaction_role_scope_DRAFT_NOT_APPLIED.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/008b_client_transaction_role_scope_VERIFY.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/0090_catalog_media_bucket_PRODUCTION_PREACTION.sql` | нет | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/009_catalog_media_storage_DRAFT_NOT_APPLIED.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/009_catalog_media_storage_VERIFY.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/009a_media_uploaded_by_fk_index_DRAFT_NOT_APPLIED.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/009a_media_uploaded_by_fk_index_VERIFY.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/010_fk_index_baseline_DRAFT_NOT_APPLIED.sql` | есть | 20261007130434: candidate_overlap_not_sql_verified | NOT VERIFIED |
+| `supabase/schema/010_fk_index_baseline_VERIFY.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/011_payment_integrity_DRAFT_NOT_APPLIED.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/011_payment_integrity_VERIFY.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/011a_payment_event_replay_conflict_guard_DRAFT_NOT_APPLIED.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/011b_payment_projection_hardening_DRAFT_NOT_APPLIED.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/011b_payment_projection_hardening_VERIFY.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/011c_payment_service_role_acl_DRAFT_NOT_APPLIED.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/011c_payment_service_role_acl_VERIFY.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/012_delivery_lifecycle_DRAFT_NOT_APPLIED.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/012_delivery_lifecycle_VERIFY.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/012a_delivery_assignment_consistency_DRAFT_NOT_APPLIED.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/012b_delivery_role_consistency_hardening_DRAFT_NOT_APPLIED.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/012b_delivery_role_consistency_hardening_VERIFY.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/012c_courier_active_delivery_read_DRAFT_NOT_APPLIED.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/012c_courier_active_delivery_read_VERIFY.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/013_partner_booking_lifecycle_DRAFT_NOT_APPLIED.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/013_partner_booking_lifecycle_VERIFY.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/014_partner_availability_runtime_DRAFT_NOT_APPLIED.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/014_partner_availability_runtime_VERIFY.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/015_partner_order_lifecycle_DRAFT_NOT_APPLIED.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/015_partner_order_lifecycle_VERIFY.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/016_partner_stop_runtime_DRAFT_NOT_APPLIED.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/016_partner_stop_runtime_VERIFY.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/017_partner_catalog_availability_DRAFT_NOT_APPLIED.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/017_partner_catalog_availability_VERIFY.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/018_admin_catalog_moderation_DRAFT_NOT_APPLIED.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/018_admin_catalog_moderation_VERIFY.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/019_partner_catalog_write_runtime_DRAFT_NOT_APPLIED.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/019_partner_catalog_write_runtime_VERIFY.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/020_admin_catalog_governance_DRAFT_NOT_APPLIED.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/020_admin_catalog_governance_VERIFY.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/020a_catalog_category_active_guard_DRAFT_NOT_APPLIED.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/020a_catalog_category_active_guard_VERIFY.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/020b_category_scope_reference_guard_DRAFT_NOT_APPLIED.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/020b_category_scope_reference_guard_VERIFY.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/021_client_support_runtime_DRAFT_NOT_APPLIED.sql` | есть | 20260924061357: candidate_overlap_not_sql_verified | NOT VERIFIED |
+| `supabase/schema/021_client_support_runtime_VERIFY.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/022_admin_support_lifecycle_DRAFT_NOT_APPLIED.sql` | есть | 20260924061403: candidate_overlap_not_sql_verified | NOT VERIFIED |
+| `supabase/schema/022_admin_support_lifecycle_VERIFY.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/023_client_profile_runtime_DRAFT_NOT_APPLIED.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/023_client_profile_runtime_VERIFY.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/023_client_stay_booking_atomic_APPLIED_STAGING.sql` | нет | 20260928065214: candidate_overlap_not_sql_verified | NOT VERIFIED |
+| `supabase/schema/024_support_policy_consolidation_DRAFT_NOT_APPLIED.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/024_support_policy_consolidation_VERIFY.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/025_client_onboarding_atomic_DRAFT_NOT_APPLIED.sql` | есть | 20261007190013: candidate_overlap_not_sql_verified | NOT VERIFIED |
+| `supabase/schema/025_client_onboarding_atomic_VERIFY.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/026_partner_inventory_publish_DRAFT_NOT_APPLIED.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/026_partner_inventory_publish_VERIFY.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/027_public_intake_payload_DRAFT_NOT_APPLIED.sql` | есть | 20260925051259: candidate_overlap_not_sql_verified | NOT VERIFIED |
+| `supabase/schema/027_public_intake_payload_VERIFY.sql` | есть | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/028_admin_intake_pickup_order_link_DRAFT_NOT_APPLIED.sql` | нет | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/028_admin_intake_pickup_order_link_VERIFY.sql` | нет | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/029_verified_client_intake_claim_DRAFT_NOT_APPLIED.sql` | нет | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/029_verified_client_intake_claim_VERIFY.sql` | нет | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/030_approved_delivery_tariff_quote_DRAFT_NOT_APPLIED.sql` | нет | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/030_approved_delivery_tariff_quote_VERIFY.sql` | нет | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/031_shared_atomic_order_core_DRAFT_NOT_APPLIED.sql` | нет | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/031_shared_atomic_order_core_VERIFY.sql` | нет | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/032_admin_confirm_intake_order_DRAFT_NOT_APPLIED.sql` | нет | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/032_admin_confirm_intake_order_VERIFY.sql` | нет | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/033_public_intake_atomic_rate_limit_DRAFT_NOT_APPLIED.sql` | нет | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/033_public_intake_atomic_rate_limit_VERIFY.sql` | нет | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/045_admin_room_lifecycle_DRAFT_NOT_APPLIED.sql` | нет | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/045_admin_room_lifecycle_VERIFY.sql` | нет | нет привязки в ledger 22.11 | NOT VERIFIED |
+| `supabase/schema/combined_manual_setup.sql` | нет | нет привязки в ledger 22.11 | NOT VERIFIED |
+
+| Историческая запись | Классификация | Кандидат | SQL equality |
+|---|---|---|---|
+| 20260924060622 security_hardening_phase1_20260924 | candidate_overlap_not_sql_verified | supabase/schema/005_security_hardening_DRAFT_NOT_APPLIED.sql | NOT VERIFIED |
+| 20260924060745 auth_profile_rls_minimal_20260924 | source_unresolved | не найден | NOT VERIFIED |
+| 20260924061353 mvp_support_read_rls_20260924 | source_unresolved | не найден | NOT VERIFIED |
+| 20260924061357 client_support_runtime_20260924 | candidate_overlap_not_sql_verified | supabase/schema/021_client_support_runtime_DRAFT_NOT_APPLIED.sql | NOT VERIFIED |
+| 20260924061403 admin_support_lifecycle_20260924 | candidate_overlap_not_sql_verified | supabase/schema/022_admin_support_lifecycle_DRAFT_NOT_APPLIED.sql | NOT VERIFIED |
+| 20260925051259 public_intake_requests_mvp_20260925 | candidate_overlap_not_sql_verified | supabase/schema/027_public_intake_payload_DRAFT_NOT_APPLIED.sql | NOT VERIFIED |
+| 20260925051615 temporary_auth_bootstrap_token_store_20260925 | source_unresolved | не найден | NOT VERIFIED |
+| 20260925051647 remove_unused_auth_bootstrap_token_store_20260925 | source_unresolved | не найден | NOT VERIFIED |
+| 20260925052929 harden_public_intake_validation_20260925 | source_unresolved | не найден | NOT VERIFIED |
+| 20260925053800 restore_audited_admin_intake_lifecycle_20260925 | source_unresolved | не найден | NOT VERIFIED |
+| 20260928065214 client_stay_booking_atomic_v1 | candidate_overlap_not_sql_verified | supabase/schema/023_client_stay_booking_atomic_APPLIED_STAGING.sql | NOT VERIFIED |
+| 20261007130434 010_fk_index_baseline | candidate_overlap_not_sql_verified | supabase/schema/010_fk_index_baseline_DRAFT_NOT_APPLIED.sql | NOT VERIFIED |
+| 20261007130525 006b_rls_initplan_scope_hardening | candidate_overlap_not_sql_verified | supabase/schema/006b_rls_initplan_scope_hardening_DRAFT_NOT_APPLIED.sql | NOT VERIFIED |
+| 20261007131749 006a_audit_log_write_lockdown | candidate_overlap_not_sql_verified | supabase/schema/006a_audit_log_write_lockdown_DRAFT_NOT_APPLIED.sql | NOT VERIFIED |
+| 20261007133920 order_booking_auth_uid_initplan_hardening | source_unresolved | не найден | NOT VERIFIED |
+| 20261007190013 client_onboarding_atomic_20261008 | candidate_overlap_not_sql_verified | supabase/schema/025_client_onboarding_atomic_DRAFT_NOT_APPLIED.sql | NOT VERIFIED |
+| 20261007193325 support_queue_admin_read_20261008 | source_unresolved | не найден | NOT VERIFIED |
+| 20261119132246 kol_verified_runtime_20261119_no_storage_object_policy | candidate_overlap_not_sql_verified | ops/release-sql/kol-production-runtime-delta-20261119.sql | NOT VERIFIED |
+| 20261120061152 courier_delivery_issue_read_access | versioned_repo_file | supabase/migrations/20261120061152_courier_delivery_issue_read_access.sql | NOT VERIFIED |
+| 20261120063622 admin_delivery_issue_lifecycle | versioned_repo_file | supabase/migrations/20261120063622_admin_delivery_issue_lifecycle.sql | NOT VERIFIED |
+| 20261120070116 courier_issue_insert_validation | versioned_repo_file | supabase/migrations/20261120070116_courier_issue_insert_validation.sql | NOT VERIFIED |
+| 20261121062534 kol_finance_analytics_read_v1_20261121 | candidate_overlap_not_sql_verified | ops/release-sql/kol-finance-analytics-read-v1-20261121.sql | NOT VERIFIED |
+| 20261121065239 kol_046a_content_ads_core_20261121 | candidate_overlap_not_sql_verified | ops/release-sql/kol-content-admin-core-20261121.sql | NOT VERIFIED |
+| 20261121065247 kol_046b_verified_reviews_20261121 | candidate_overlap_not_sql_verified | ops/release-sql/kol-verified-reviews-20261121.sql | NOT VERIFIED |
+| 20261121065256 kol_046c_content_publish_actions_20261121 | candidate_overlap_not_sql_verified | ops/release-sql/kol-content-publish-rpc-20261121.sql | NOT VERIFIED |
+| 20261121065656 kol_046d_public_rls_column_privacy_20261121 | candidate_overlap_not_sql_verified | ops/release-sql/kol-public-api-privacy-20261121.sql | NOT VERIFIED |
+| 20261121070434 kol_046e_review_insert_audit_20261121 | candidate_overlap_not_sql_verified | ops/release-sql/kol-review-insert-audit-20261121.sql | NOT VERIFIED |
+| 20261121070651 kol_046f_paid_ad_identity_lock_20261121 | candidate_overlap_not_sql_verified | ops/release-sql/kol-ad-payment-immutability-20261121.sql | NOT VERIFIED |
+| 20261121072219 kol_047_commission_terms_preview_20261121 | candidate_overlap_not_sql_verified | ops/release-sql/kol-finance-contract-settlement-preview-v1-20261121.sql | NOT VERIFIED |
+| 20261121074742 kol_048_verified_double_entry_recognition_20261121 | candidate_overlap_not_sql_verified | ops/release-sql/kol-double-entry-recognition-ledger-20261121.sql | NOT VERIFIED |
+| 20261121075329 kol_049_immutable_finance_request_approval_20261121 | candidate_overlap_not_sql_verified | ops/release-sql/kol-finance-request-approval-workflow-20261121.sql | NOT VERIFIED |
+| 20261121090729 kol_050_owner_cost_accrual_reversal_20261121 | candidate_overlap_not_sql_verified | ops/release-sql/kol-owner-cost-accrual-reversal-v1-20261121.sql | NOT VERIFIED |
+| 20261121092224 kol_051_operations_analytics_20261121 | candidate_overlap_not_sql_verified | ops/release-sql/kol-operations-analytics-v1-20261121.sql | NOT VERIFIED |
+| 20261121092846 kol_052_stay_review_listing_id_20261121 | candidate_overlap_not_sql_verified | ops/release-sql/kol-stay-review-listing-id-20261121.sql | NOT VERIFIED |
+| 20261121153446 kol_legacy_booking_audit_key_unique_20261121 | candidate_overlap_not_sql_verified | ops/release-sql/kol-legacy-booking-audit-key-unique-20261121.sql | NOT VERIFIED |
+
+| ops-файл | Назначение |
+|---|---|
+| `ops/KOL_PRIVILEGED_MFA_ACTIVATION_RUNBOOK.md` | runbook/gate |
+| `ops/cloud/PRODUCTION_CUTOVER_GATE.json` | runbook/gate |
+| `ops/cloud/PRODUCTION_CUTOVER_GATE.md` | runbook/gate |
+| `ops/migration-reconciliation/kol-managed-ledger-20261122.json` | исторический ledger |
+| `ops/production-baseline/README.md` | baseline/overlay/postflight; не изменять |
+| `ops/production-baseline/kol-production-acl-parity-20261122.sql` | baseline/overlay/postflight; не изменять |
+| `ops/production-baseline/kol-production-catalog-media-storage-20261122.sql` | baseline/overlay/postflight; не изменять |
+| `ops/production-baseline/kol-production-column-acl-parity-20261122.sql` | baseline/overlay/postflight; не изменять |
+| `ops/production-baseline/kol-production-postflight.sql` | baseline/overlay/postflight; не изменять |
+| `ops/production-baseline/kol-production-preflight.sql` | baseline/overlay/postflight; не изменять |
+| `ops/production-baseline/kol-schema-20261122.sql` | baseline/overlay/postflight; не изменять |
+| `ops/release-sql/20261126032825_kol_stage2_fk_indexes_reviews_initplan.sql` | release SQL; не переигрывать вслепую |
+| `ops/release-sql/20261126043824_kol_booking_release_and_owner_cancel_v1.sql` | release SQL; не переигрывать вслепую |
+| `ops/release-sql/20261126052320_kol_finance_settlement_evidence_v1.sql` | release SQL; не переигрывать вслепую |
+| `ops/release-sql/20261126052340_kol_settlement_immutable_journal_lock_fix.sql` | release SQL; не переигрывать вслепую |
+| `ops/release-sql/20261126052808_kol_finance_documented_refund_adjustments_v1.sql` | release SQL; не переигрывать вслепую |
+| `ops/release-sql/RELEASE-20261126.md` | release SQL; не переигрывать вслепую |
+| `ops/release-sql/kol-ad-payment-immutability-20261121.sql` | release SQL; не переигрывать вслепую |
+| `ops/release-sql/kol-ad-payment-manager-20261121.sql` | release SQL; не переигрывать вслепую |
+| `ops/release-sql/kol-auth-legacy-null-repair-20261122.sql` | release SQL; не переигрывать вслепую |
+| `ops/release-sql/kol-content-admin-core-20261121.sql` | release SQL; не переигрывать вслепую |
+| `ops/release-sql/kol-content-publish-rpc-20261121.sql` | release SQL; не переигрывать вслепую |
+| `ops/release-sql/kol-double-entry-recognition-ledger-20261121.sql` | release SQL; не переигрывать вслепую |
+| `ops/release-sql/kol-finance-analytics-read-v1-20261121.sql` | release SQL; не переигрывать вслепую |
+| `ops/release-sql/kol-finance-contract-settlement-preview-v1-20261121.sql` | release SQL; не переигрывать вслепую |
+| `ops/release-sql/kol-finance-request-approval-workflow-20261121.sql` | release SQL; не переигрывать вслепую |
+| `ops/release-sql/kol-legacy-booking-audit-key-unique-20261121.sql` | release SQL; не переигрывать вслепую |
+| `ops/release-sql/kol-legacy-booking-audit-key-unique-rollback-REVIEW_ONLY.sql` | release SQL; не переигрывать вслепую |
+| `ops/release-sql/kol-operations-analytics-v1-20261121.sql` | release SQL; не переигрывать вслепую |
+| `ops/release-sql/kol-owner-cost-accrual-reversal-v1-20261121.sql` | release SQL; не переигрывать вслепую |
+| `ops/release-sql/kol-production-runtime-delta-20261119.sql` | release SQL; не переигрывать вслепую |
+| `ops/release-sql/kol-public-api-privacy-20261121.sql` | release SQL; не переигрывать вслепую |
+| `ops/release-sql/kol-review-insert-audit-20261121.sql` | release SQL; не переигрывать вслепую |
+| `ops/release-sql/kol-site-visuals-storage-20261123.sql` | release SQL; не переигрывать вслепую |
+| `ops/release-sql/kol-stay-inventory-missing-day-failclosed-20261122.sql` | release SQL; не переигрывать вслепую |
+| `ops/release-sql/kol-stay-review-listing-id-20261121.sql` | release SQL; не переигрывать вслепую |
+| `ops/release-sql/kol-storage-owner-policies-20261120.sql` | release SQL; не переигрывать вслепую |
+| `ops/release-sql/kol-storage-owner-verify-20261120.sql` | release SQL; не переигрывать вслепую |
+| `ops/release-sql/kol-verified-reviews-20261121.sql` | release SQL; не переигрывать вслепую |
+| `ops/ubuntu/DATABASE_CUTOVER_PLAN.md` | локальная/историческая инфраструктура |
+| `ops/ubuntu/KOL_SOURCE_PREFLIGHT_READONLY.sql` | локальная/историческая инфраструктура |
+| `ops/ubuntu/LOCAL_OPERATIONS.md` | локальная/историческая инфраструктура |
+| `ops/ubuntu/README.md` | локальная/историческая инфраструктура |
+| `ops/ubuntu/compose.yaml` | локальная/историческая инфраструктура |
+| `ops/ubuntu/kol-local-backup.service` | локальная/историческая инфраструктура |
+| `ops/ubuntu/kol-local-backup.timer` | локальная/историческая инфраструктура |
+| `ops/ubuntu/kol-local-health.service` | локальная/историческая инфраструктура |
+| `ops/ubuntu/kol-local-health.timer` | локальная/историческая инфраструктура |
+| `ops/ubuntu/live/README.md` | локальная/историческая инфраструктура |
+| `ops/ubuntu/live/compose.yaml` | локальная/историческая инфраструктура |
+| `ops/ubuntu/live/db/jwt.sql` | локальная/историческая инфраструктура |
+| `ops/ubuntu/live/db/roles.sql` | локальная/историческая инфраструктура |
+| `ops/ubuntu/live/historical-ledger-sha256.json` | локальная/историческая инфраструктура |
+| `ops/ubuntu/live/migration-bundle.json.zlib` | локальная/историческая инфраструктура |
+| `ops/ubuntu/preflight-readonly.sh` | локальная/историческая инфраструктура |
+| `ops/ubuntu/ubuntu-cutover.env.example` | локальная/историческая инфраструктура |
+
+Baseline SHA-256 из README: d5740eef4fa6bc8f76602900d22e6f856827ec308459c82a0175fc1ce87a6d7d. Schema-only источник; исторические тела не выдумывать. Cleanroom уже проверяет хеш, четыре delta, ACL/storage overlays; последующие миграции и release SQL сверять на disposable. Не применять все DRAFT.
+
+## Runtime gate и env
+
+VERCEL_ENV=production имеет приоритет; запрет demo в production, alcohol в любом окружении; production требует supabase, публичную конфигурацию, серверный service key, implementation-ready + env ready. Gate не меняем. Нет проверки точного project ref/соответствия ключа. Preflight дополнительно проверяет независимый HMAC. Ниже имена из .env.example и просмотренных runtime файлов; полный исходный scan NOT VERIFIED. Значения не читались.
+
+| Имя | Класс |
+|---|---|
+| `ALCOHOL_MODULE_ENABLED` | server config |
+| `DATA_SOURCE_MODE` | server config |
+| `KOL_ASSISTANT_MODEL_ENABLED` | server config |
+| `KOL_ASSISTANT_PREVIEW_ENABLED` | QA/CI |
+| `KOL_ASSISTANT_STAFF_LIVE_ENABLED` | server config |
+| `KOL_DEMO_ACCESS` | server config |
+| `KOL_DEPLOYMENT_ENV` | server config |
+| `KOL_INTAKE_IP_HMAC_KEY` | secret/server |
+| `KOL_INTAKE_TRUSTED_IP_HEADER` | server config |
+| `KOL_OPENAI_API_KEY` | secret/server |
+| `KOL_OPENAI_MODEL` | server config |
+| `KOL_PRODUCTION_RUNTIME_READY` | server config |
+| `NEXT_PUBLIC_SITE_URL` | public |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | public |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | public |
+| `NEXT_PUBLIC_SUPABASE_URL` | public |
+| `SUPABASE_ANON_KEY` | secret/server |
+| `SUPABASE_SERVICE_ROLE_KEY` | secret/server |
+| `SUPABASE_URL` | server config |
+| `VERCEL_ENV` | server config |
