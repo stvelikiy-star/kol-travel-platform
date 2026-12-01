@@ -362,6 +362,17 @@ await Promise.all([
 assertEqual(queryDbScalar(`select status from public.support_tickets where id=${sqlLiteral(browserTicketId)}::uuid`), "in_progress", "Browser status transition");
 console.log("Admin browser status -> server action -> RPC -> DB: PASS");
 
+await adminPage.goto(`${appBaseUrl}/admin/support?queueStatus=in_progress&lookup=${browserTicketId}`,{waitUntil:"domcontentloaded"});
+await adminPage.locator(`[data-support-ticket="${browserTicketId}"]`).waitFor({timeout:10000});
+assertEqual(await adminPage.locator("[data-support-ticket]").count(),1,"Exact support ticket filter");
+await adminPage.goto(`${appBaseUrl}/admin/support?queueStatus=open&lookup=${browserTicketId}`,{waitUntil:"domcontentloaded"});
+await adminPage.getByText("По выбранным фильтрам обращений нет.",{exact:true}).waitFor({timeout:10000});
+assertEqual(await adminPage.locator("[data-support-ticket]").count(),0,"Status filter excludes resolved selection");
+await adminPage.goto(`${appBaseUrl}/admin/support?lookup=invalid`,{waitUntil:"domcontentloaded"});
+await adminPage.getByText("Проверьте статус и идентификатор обращения.",{exact:true}).waitFor({timeout:10000});
+assertEqual(await adminPage.locator("[data-support-ticket]").count(),0,"Invalid filter cannot fall back to all tickets");
+console.log("Admin browser support exact ID/status filters: PASS");
+
 const dispatcherContext = await browser.newContext();
 const dispatcherPage = await dispatcherContext.newPage();
 await loginBrowser(dispatcherPage, "dispatcher", "/admin/support");
