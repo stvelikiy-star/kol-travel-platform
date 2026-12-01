@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { PartnerLayout } from "@/components/layout/PartnerLayout";
 import { PartnerIssueEscalationPanel } from "@/app/partner/_components/PartnerIssueEscalationPanel";
 import { PartnerBookingActions } from "@/components/partner/PartnerBookingActions";
-import { PartnerStatusTimeline, type PartnerTimelineStep } from "@/components/partner/PartnerStatusTimeline";
 import { PartnerWarningCard } from "@/components/partner/PartnerWarningCard";
 import { BookingStatusBadge } from "@/components/status/BookingStatusBadge";
 import { Badge } from "@/components/ui/Badge";
@@ -22,9 +21,6 @@ type PartnerBookingDetailPageProps = {
     code?: string | string[];
   }>;
 };
-
-const tourTimeline: BookingStatus[] = ["pending", "confirmed", "completed", "cancelled", "rejected", "no_show"];
-const stayTimeline: BookingStatus[] = ["pending", "confirmed", "checked_in", "completed", "cancelled", "rejected", "no_show"];
 
 function first(value?: string | string[]) {
   return Array.isArray(value) ? value[0] : value;
@@ -93,11 +89,16 @@ export default async function PartnerBookingDetailPage({ params, searchParams }:
             tone="warning"
           />
 
-          <PartnerStatusTimeline
-            description="Текущий статус читается из защищённой модели брони."
-            steps={buildBookingTimeline(booking)}
-            title="История статусов"
-          />
+          <Card>
+            <CardHeader>
+              <CardTitle>Текущий статус бронирования</CardTitle>
+              <CardDescription>Отображается сохранённый статус, а не история его изменений.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <BookingStatusBadge status={booking.status} />
+              <p className="text-sm leading-6 text-muted">{statusDescription(booking.status, booking.type)}</p>
+            </CardContent>
+          </Card>
 
           <div className="grid gap-5 lg:grid-cols-2">
             <PartnerWarningCard
@@ -231,34 +232,16 @@ function NotFoundState() {
   );
 }
 
-function buildBookingTimeline(booking: PartnerBooking): PartnerTimelineStep[] {
-  const statuses = booking.type === "stay" ? stayTimeline : tourTimeline;
-  const currentIndex = statuses.findIndex((status) => status === booking.status);
-
-  return statuses.map((status, index) => ({
-    label: status,
-    description: statusDescription(status, booking.type),
-    status:
-      status === "cancelled" || status === "rejected" || status === "no_show"
-        ? "warning"
-        : index < currentIndex
-          ? "done"
-          : index === currentIndex
-            ? "current"
-            : "upcoming"
-  }));
-}
-
 function statusDescription(status: BookingStatus, type: PartnerBooking["type"]) {
   const descriptions: Record<BookingStatus, string> = {
     pending: "Бронирование ожидает подтверждения партнёром.",
-    confirmed: "Partner confirmed the booking.",
-    checked_in: type === "stay" ? "Client checked in to stay." : "Not used for tour flow.",
-    completed: "Booking is completed.",
+    confirmed: "Бронь подтверждена.",
+    checked_in: type === "stay" ? "Гость заселён." : "Этот статус не предусмотрен для тура.",
+    completed: "Бронь завершена.",
     cancelled: "Окончательный статус после утверждённой отмены бронирования.",
-    rejected: "Partner rejected the pending booking and released trusted reserved inventory.",
+    rejected: "Бронь отклонена.",
     no_show: "Окончательный статус неявки гостя после утверждённой процедуры."
   };
 
-  return descriptions[status];
+  return Object.hasOwn(descriptions,status)?descriptions[status]:"Неизвестный статус";
 }
