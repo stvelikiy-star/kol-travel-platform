@@ -3,10 +3,15 @@ import {isAssistantStaffSearchEnabled} from "@/lib/assistant/preview-gate";
 
 type Candidate = {title:string;body:string};
 
+export function isAssistantModelConfigured():boolean {
+ const model=process.env.KOL_OPENAI_MODEL;
+ return isAssistantStaffSearchEnabled()&&process.env.KOL_ASSISTANT_MODEL_ENABLED==="true"&&Boolean(process.env.KOL_OPENAI_API_KEY&&model&&/^[a-zA-Z0-9_.-]{1,100}$/.test(model));
+}
+
 // Optional semantic fallback. The model selects an existing published article;
 // it never supplies prices, availability, links, free-form advice or actions.
 export async function selectPublishedArticle(question:string,locale:string,articles:Candidate[]):Promise<number|null>{
- if(!isAssistantStaffSearchEnabled()||process.env.KOL_ASSISTANT_MODEL_ENABLED!=="true")return null;
+ if(!isAssistantModelConfigured())return null;
  const key=process.env.KOL_OPENAI_API_KEY;
  const model=process.env.KOL_OPENAI_MODEL;
  if(!key||!model||!/^[a-zA-Z0-9_.-]{1,100}$/.test(model)||!["ru","ky","en"].includes(locale)||
