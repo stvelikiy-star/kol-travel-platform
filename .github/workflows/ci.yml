@@ -42,6 +42,22 @@ jobs:
       - name: Audit full dependency graph
         run: npm audit --audit-level=high
 
+      - name: Generate locked dependency SBOMs
+        run: |
+          npm sbom --package-lock-only --sbom-format cyclonedx > "$RUNNER_TEMP/kol-sbom-full.cdx.json"
+          npm sbom --package-lock-only --omit=dev --sbom-format cyclonedx > "$RUNNER_TEMP/kol-sbom-production.cdx.json"
+          node -e 'for(const p of process.argv.slice(1)){const s=JSON.parse(require("node:fs").readFileSync(p,"utf8"));if(s.bomFormat!=="CycloneDX"||!Array.isArray(s.components)||!s.components.length)throw Error("Invalid SBOM");console.log(p.split("/").pop()+": "+s.components.length+" components")}' "$RUNNER_TEMP/kol-sbom-full.cdx.json" "$RUNNER_TEMP/kol-sbom-production.cdx.json"
+
+      - name: Archive dependency SBOMs
+        uses: actions/upload-artifact@v7
+        with:
+          name: kol-dependency-sbom
+          if-no-files-found: error
+          retention-days: 30
+          path: |
+            ${{ runner.temp }}/kol-sbom-full.cdx.json
+            ${{ runner.temp }}/kol-sbom-production.cdx.json
+
       - name: Verify recovered Supabase schema files
         run: npm run check:supabase-schema-files
 

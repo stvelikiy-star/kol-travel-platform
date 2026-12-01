@@ -344,3 +344,9 @@ VERCEL_ENV=production имеет приоритет; запрет demo в produc
 | 1.1 (earlier series) | partial PASS | 7b509f448b84 | 12/12 workflow success; cloud-auth-qa, cloud-delivery-e2e, authorized-visual-qa, authorized-design-screenshots, real-source-proof skipped. No claim of live proof. |
 
 1.2 remains OPEN: prior tool rejected saving migration-plan block; disposable SQL execution not confirmed. No retry bypass, no immutable SQL changes. 1.9/1.10 still OPEN. No live actions.
+
+## Дополнение — этап 1, третья серия
+
+- 798e83928fc2: 2/12 workflows PASS; 10 FAIL. KOL CI run 46626957982: typecheck TS1501 in model-request.ts; public/docker builds orphaned reviewed translation key. Исправления f26d7eec9be87: Unicode RegExp constructor без изменения ES5 target; 1446 совпадающих EN/KY ключей, заменена точная строка, удалены дубли. Model privacy 3/3 local PASS; full TypeScript/build NOT VERIFIED.
+- 1.9 OPEN / partial PASS: run 46626957982 audit prod 0; full 7 moderate, no high/critical. Lock inventory 385 records, 64 non-dev, all declare licenses. Inventory docs/KOL_DEPENDENCY_INVENTORY_20261201.md; CI CycloneDX generation configured, artifact pending. No forced dependency upgrade. Docker USER kol, image digest NOT VERIFIED.
+- 1.10 OPEN: fixed the identified orphaned phrase; full locale browser matrix pending. KG native review not performed.
