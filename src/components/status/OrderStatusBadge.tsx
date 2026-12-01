@@ -1,6 +1,7 @@
 import type { OrderStatus } from "@/types";
 import type { BadgeVariant } from "@/components/ui/Badge";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { displayOrderStatus } from "@/lib/i18n/status-labels";
 
 export type ExtendedOrderStatus = OrderStatus | "age_check" | "age_check_failed";
 
@@ -69,12 +70,19 @@ const orderStatusConfig: Record<ExtendedOrderStatus, StatusConfig> = {
 };
 
 type OrderStatusBadgeProps = {
-  status: ExtendedOrderStatus;
+  status: string;
   className?: string;
 };
 
 export function OrderStatusBadge({ status, className }: OrderStatusBadgeProps) {
-  const config = orderStatusConfig[status];
+  const aliases:Record<string,ExtendedOrderStatus> = {
+    new_order:"new", accepted_by_partner:"accepted", ready_for_pickup:"ready",
+    courier_to_client:"delivering", picked_up:"delivering", delivered:"completed"
+  };
+  const normalized=Object.hasOwn(aliases,status)?aliases[status]:status;
+  const config=Object.hasOwn(orderStatusConfig,normalized)
+    ?orderStatusConfig[normalized as ExtendedOrderStatus]
+    :{label:Object.hasOwn(Object.prototype,status)?"Неизвестный статус":displayOrderStatus(status),variant:"muted" as const};
 
   return (
     <StatusBadge

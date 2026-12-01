@@ -88,11 +88,11 @@ export default async function AdminBookingsPage({searchParams}:{searchParams:Pro
       ) : null}
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <StatCard label="Новые" value={newBookings} tone="warning" />
-        <StatCard label="Подтверждённые" value={confirmed} tone="success" />
-        <StatCard label="Старт сегодня" value={today} tone="info" />
-        <StatCard label="Отменённые" value={cancelled} tone="danger" />
-        <StatCard label="Требуют внимания" value={attention} tone={attention > 0 ? "warning" : "success"} />
+        <StatCard label="Новые" value={unavailable ? "—" : newBookings} tone="warning" />
+        <StatCard label="Подтверждённые" value={unavailable ? "—" : confirmed} tone="success" />
+        <StatCard label="Старт сегодня" value={unavailable ? "—" : today} tone="info" />
+        <StatCard label="Отменённые" value={unavailable ? "—" : cancelled} tone="danger" />
+        <StatCard label="Требуют внимания" value={unavailable ? "—" : attention} tone={unavailable ? "muted" : attention > 0 ? "warning" : "success"} />
       </section>
 
       <section className="grid gap-4">

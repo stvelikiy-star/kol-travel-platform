@@ -2,7 +2,7 @@ import { displayOrderStatus, displayOrderType, displayPaymentStatus } from "@/li
 import Link from "next/link";
 import { EmptyState } from "@/components/catalog/EmptyState";
 import { ClientLayout } from "@/components/layout/ClientLayout";
-import { OrderStatusBadge, type ExtendedOrderStatus } from "@/components/status/OrderStatusBadge";
+import { OrderStatusBadge } from "@/components/status/OrderStatusBadge";
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/Card";
 import { getClientOrdersReadResult } from "@/lib/data/client-orders-read";
@@ -31,7 +31,7 @@ export default async function ClientOrdersPage() {
       </Card>
 
       {orders.length === 0 ? (
-        <EmptyState actionLabel="Открыть еду" description={unavailable ? "Заказы временно недоступны." : "Заказов пока нет — начните с каталога еды или магазина."} href="/food" title="Заказов пока нет" />
+        <EmptyState actionLabel="Открыть еду" description={unavailable ? "Заказы временно недоступны." : "Заказов пока нет — начните с каталога еды или магазина."} href="/food" title={unavailable ? "Заказы временно недоступны" : "Заказов пока нет"} />
       ) : (
         <div className="grid gap-4">
           {orders.map((order) => (
@@ -39,7 +39,7 @@ export default async function ClientOrdersPage() {
               <CardHeader>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div><CardTitle>{order.type === "food" ? "Заказ еды" : "Заказ магазина"}</CardTitle><CardDescription>{order.id} · {new Date(order.createdAt).toLocaleString("ru-RU")}</CardDescription></div>
-                  <OrderStatusBadge status={normalizeOrderStatus(order.status)} />
+                  <OrderStatusBadge status={order.status} />
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -73,14 +73,3 @@ function Info({ label, value }: { label: string; value: string }) {
   return <div className="rounded-md border border-border bg-background p-3"><p className="text-xs text-muted">{label}</p><p className="break-all font-semibold">{value}</p></div>;
 }
 
-function normalizeOrderStatus(status: string): ExtendedOrderStatus {
-  switch (status) {
-    case "new": case "accepted": case "preparing": case "assembling": case "ready": case "delivering": case "completed": case "rejected": case "cancelled": case "age_check": case "age_check_failed": return status;
-    case "new_order": return "new";
-    case "accepted_by_partner": return "accepted";
-    case "ready_for_pickup": return "ready";
-    case "courier_to_client": case "picked_up": return "delivering";
-    case "delivered": return "completed";
-    default: return "new";
-  }
-}

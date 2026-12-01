@@ -1,7 +1,7 @@
 import { displayPaymentStatus } from "@/lib/i18n/status-labels";
 import Link from "next/link";
 import { ClientLayout } from "@/components/layout/ClientLayout";
-import { OrderStatusBadge, type ExtendedOrderStatus } from "@/components/status/OrderStatusBadge";
+import { OrderStatusBadge } from "@/components/status/OrderStatusBadge";
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/Card";
 import { getClientOrdersReadResult } from "@/lib/data/client-orders-read";
@@ -12,9 +12,6 @@ type OrderDetailPageProps = {
     id: string;
   }>;
 };
-
-const foodStatusHistory: ExtendedOrderStatus[] = ["new", "accepted", "preparing", "ready", "delivering", "completed"];
-const shopStatusHistory: ExtendedOrderStatus[] = ["new", "accepted", "assembling", "ready", "delivering", "completed"];
 
 export default async function ClientOrderDetailPage({ params }: OrderDetailPageProps) {
   const { id } = await params;
@@ -28,9 +25,6 @@ export default async function ClientOrderDetailPage({ params }: OrderDetailPageP
       </ClientLayout>
     );
   }
-
-  const currentStatus = normalizeOrderStatus(order.status);
-  const history = order.type === "food" ? foodStatusHistory : shopStatusHistory;
 
   return (
     <ClientLayout>
@@ -54,7 +48,7 @@ export default async function ClientOrderDetailPage({ params }: OrderDetailPageP
                   <CardTitle className="mt-3 text-2xl">Детали заказа</CardTitle>
                   <CardDescription>{order.id}</CardDescription>
                 </div>
-                <OrderStatusBadge status={currentStatus} />
+                <OrderStatusBadge status={order.status} />
               </div>
             </CardHeader>
             <CardContent className="grid gap-3 md:grid-cols-2">
@@ -67,7 +61,13 @@ export default async function ClientOrderDetailPage({ params }: OrderDetailPageP
             </CardContent>
           </Card>
 
-          <StatusHistory currentStatus={currentStatus} statuses={history} />
+          <Card>
+            <CardHeader>
+              <CardTitle>Текущий статус заказа</CardTitle>
+              <CardDescription>Отображается сохранённый статус, а не история его изменений.</CardDescription>
+            </CardHeader>
+            <CardContent><OrderStatusBadge status={order.status} /></CardContent>
+          </Card>
 
           <Card>
             <CardHeader>
@@ -111,25 +111,6 @@ function Info({ label, value }: { label: string; value: string }) {
   );
 }
 
-function StatusHistory({ currentStatus, statuses }: { currentStatus: ExtendedOrderStatus; statuses: ExtendedOrderStatus[] }) {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>История статусов</CardTitle>
-        <CardDescription>Последовательность этапов заказа.</CardDescription>
-      </CardHeader>
-      <CardContent className="grid gap-3 md:grid-cols-3">
-        {statuses.map((status) => (
-          <div className="rounded-lg border border-border bg-background p-3" key={status}>
-            <OrderStatusBadge status={status} />
-            <p className="mt-2 text-xs text-muted">{status === currentStatus ? "Текущий статус" : "Этап заказа"}</p>
-          </div>
-        ))}
-      </CardContent>
-    </Card>
-  );
-}
-
 function SummaryCard({ order }: { order: ClientOrderReadItem }) {
   return (
     <Card className="h-fit xl:sticky xl:top-6">
@@ -170,9 +151,9 @@ function NotFoundState({ readResult }: { readResult: ClientOrdersReadResult }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{readResult.ok ? "Заказ не найден" : "Заказ недоступен"}</CardTitle>
+        <CardTitle>{readResult.ok || readResult.code === "empty_result" ? "Заказ не найден" : "Заказ недоступен"}</CardTitle>
         <CardDescription>
-          {readResult.ok
+          {readResult.ok || readResult.code === "empty_result"
             ? "В доступных заказах клиента нет заказа с таким ID."
             : readResult.message ?? "Не удалось безопасно загрузить заказ."}
         </CardDescription>
@@ -186,32 +167,3 @@ function NotFoundState({ readResult }: { readResult: ClientOrdersReadResult }) {
   );
 }
 
-function normalizeOrderStatus(status: string): ExtendedOrderStatus {
-  switch (status) {
-    case "new":
-    case "accepted":
-    case "preparing":
-    case "assembling":
-    case "ready":
-    case "delivering":
-    case "completed":
-    case "rejected":
-    case "cancelled":
-    case "age_check":
-    case "age_check_failed":
-      return status;
-    case "new_order":
-      return "new";
-    case "accepted_by_partner":
-      return "accepted";
-    case "ready_for_pickup":
-      return "ready";
-    case "courier_to_client":
-    case "picked_up":
-      return "delivering";
-    case "delivered":
-      return "completed";
-    default:
-      return "new";
-  }
-}
