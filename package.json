@@ -27,7 +27,7 @@
     "predev": "node scripts/prepare-home-card-media.mjs",
     "check:rpc-timeouts": "node --test scripts/qa-rpc-timeouts.cjs",
     "check:action-auth": "node scripts/check-server-action-authorization.mjs && node scripts/qa-managed-access-policy.mjs",
-    "check:release-behavior": "node --test scripts/qa-release-behavior.test.mjs scripts/qa-trusted-trigger.test.mjs scripts/qa-photo-credits-network.test.mjs scripts/qa-response-csp.test.mjs scripts/qa-finance-report-validation.test.mjs scripts/qa-assistant-model-privacy.test.mjs",
+    "check:release-behavior": "node --test scripts/qa-release-behavior.test.mjs scripts/qa-trusted-trigger.test.mjs scripts/qa-photo-credits-network.test.mjs scripts/qa-response-csp.test.mjs scripts/qa-finance-report-validation.test.mjs scripts/qa-assistant-model-privacy.test.mjs scripts/qa-public-auth-response.test.mjs",
     "check:production-route-guard": "node scripts/qa-production-route-isolation.mjs",
     "check:production-baseline": "node scripts/check-production-baseline.mjs"
   },

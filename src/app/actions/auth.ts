@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import {requestPrivateEmailLink,validPublicAuthEmail} from "@/lib/auth/public-auth-response";
 import { sanitizeLoginNextPath } from "@/lib/auth/login-redirect";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -11,6 +12,10 @@ export async function signInAction(formData: FormData) {
 
   if (!email || !password) {
     redirect(`/login?error=missing_credentials&next=${encodeURIComponent(next)}`);
+  }
+
+  if (!validPublicAuthEmail(email) || new TextEncoder().encode(password).length > 1024) {
+    redirect(`/login?error=invalid_credentials&next=${encodeURIComponent(next)}`);
   }
 
   const supabase = await createSupabaseServerClient();
@@ -33,7 +38,7 @@ export async function signInClientWithEmailAction(formData: FormData) {
   const next = sanitizeLoginNextPath(String(formData.get("next") ?? ""));
   const safeNext = next === "/client" || next.startsWith("/client/") ? next : "/client";
 
-  if (!email.includes("@") || email.length > 254 || !/^[^@ ]+@[^@ ]+[.][^@ ]+$/.test(email)) {
+  if (!validPublicAuthEmail(email)) {
     redirect(`/login?error=missing_email&next=${encodeURIComponent(safeNext)}`);
   }
 
@@ -58,14 +63,13 @@ export async function signInClientWithEmailAction(formData: FormData) {
   const supabase = await createSupabaseServerClient();
   if (!supabase) redirect(`/login?error=auth_unavailable&next=${encodeURIComponent(safeNext)}`);
 
-  const { error } = await supabase.auth.signInWithOtp({
+  await requestPrivateEmailLink(()=>supabase.auth.signInWithOtp({
     email,
     options: {
       shouldCreateUser: false,
       emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(safeNext)}`
     }
-  });
-  if (error) redirect(`/login?error=${error.status === 429 ? "rate_limited" : "link_failed"}&next=${encodeURIComponent(safeNext)}`);
+  }));
   redirect(`/login?sent=1&next=${encodeURIComponent(safeNext)}`);
 }
 

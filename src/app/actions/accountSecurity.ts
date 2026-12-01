@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import {requestPrivateEmailLink} from "@/lib/auth/public-auth-response";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getAccountEmailCallback } from "@/lib/auth/account-email-origin";
 
@@ -29,16 +30,7 @@ export async function requestAccountPasswordReset(form: FormData): Promise<never
   const supabase = await createSupabaseServerClient();
   if (!supabase) toRecoveryResult("configuration_unavailable");
 
-  let errorStatus: number | undefined;
-  try {
-    const {error} = await supabase.auth.resetPasswordForEmail(email, {redirectTo:callback});
-    errorStatus = error?.status;
-    if (error && !errorStatus) errorStatus = 500;
-  } catch {
-    toRecoveryResult("delivery_unavailable");
-  }
-  if (errorStatus === 429) toRecoveryResult("rate_limited");
-  if (errorStatus) toRecoveryResult("delivery_unavailable");
+  await requestPrivateEmailLink(()=>supabase.auth.resetPasswordForEmail(email, {redirectTo:callback}));
   toRecoveryResult("sent");
 }
 
