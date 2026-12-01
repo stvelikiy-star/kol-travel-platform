@@ -34,7 +34,7 @@ export async function GET() {
   const requestHeaders = await headers();
   const requestId = requestHeaders.get("x-request-id") ?? undefined;
   const databaseConnectivity =
-    safety.dataSourceMode === "supabase"
+    safety.safe && safety.dataSourceMode === "supabase"
       ? await probePublicSupabase()
       : "not_checked";
   const ready = safety.safe &&

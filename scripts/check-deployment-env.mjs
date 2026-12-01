@@ -1,3 +1,5 @@
+import {supabaseProjectMismatch} from "../src/lib/deployment-project.ts";
+
 function present(value) {
   return typeof value === "string" && value.trim().length > 0;
 }
@@ -5,7 +7,7 @@ function present(value) {
 function detectEnvironment() {
   // VERCEL_ENV is platform-provided and must win for real production. A manual
   // KOL_DEPLOYMENT_ENV override cannot downgrade production safety checks.
-  if (process.env.VERCEL_ENV === "production") return "production";
+  if (process.env.VERCEL_ENV === "production" || process.env.VERCEL_ENV === "preview") return process.env.VERCEL_ENV;
   if (process.env.KOL_DEPLOYMENT_ENV) return process.env.KOL_DEPLOYMENT_ENV;
   if (process.env.VERCEL_ENV) return process.env.VERCEL_ENV;
   return "development";
@@ -57,6 +59,10 @@ if (isSupabase && (!present(supabaseUrl) || !present(publicKey))) {
   errors.push("Supabase mode requires NEXT_PUBLIC_SUPABASE_URL and a publishable/anon public key.");
 }
 
+if (isSupabase && supabaseProjectMismatch(environment,process.env)) {
+  errors.push("Supabase project does not match the approved environment.");
+}
+
 if (isProduction && !isSupabase) {
   errors.push("Production must use DATA_SOURCE_MODE=supabase; mock production is forbidden.");
 }
@@ -82,8 +88,8 @@ if (!isProduction && dataSourceMode === "mock") {
   warnings.push("Preview/development is running intentionally in mock mode.");
 }
 
-if (!isProduction && isSupabase) {
-  warnings.push("Preview/development is connected to Supabase; confirm it is a dedicated staging project, not production.");
+if (isSupabase) {
+  warnings.push("Offline preflight cannot prove project ownership of an opaque API key; verify key ownership separately.");
 }
 
 if (!isProduction && productionRuntimeRequested) {
