@@ -18,7 +18,10 @@ export function isTrustedKolQaTrigger(env = process.env) {
     ((env.GITHUB_HEAD_REF === "release/kol-unified-qa-candidate-20261125" &&
       env.GITHUB_REF === "refs/pull/182/merge") ||
      (env.GITHUB_HEAD_REF === "fix/kol-owner-access-usability-20261127" &&
-      env.GITHUB_REF === "refs/pull/185/merge"));
+      env.GITHUB_REF === "refs/pull/185/merge") ||
+     (env.GITHUB_HEAD_REF === "fix/kol-completion-20261201" &&
+      env.GITHUB_BASE_REF === "main" &&
+      env.GITHUB_REF === "refs/pull/194/merge"));
 }
 
 // Release-only tests retain their previous PR restriction and accept the

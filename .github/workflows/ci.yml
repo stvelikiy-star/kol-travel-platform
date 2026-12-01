@@ -10,9 +10,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ (github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && ((github.head_ref == 'release/kol-unified-qa-candidate-20261125' && github.event.pull_request.number == 182) || (github.head_ref == 'fix/kol-owner-access-usability-20261127' && github.event.pull_request.number == 185)))) && 'kol-shared-cloud-qa-backup' || format('kol-ci-{0}-{1}', github.workflow, github.ref) }}
+  group: ${{ (github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && ((github.head_ref == 'release/kol-unified-qa-candidate-20261125' && github.event.pull_request.number == 182) || (github.head_ref == 'fix/kol-owner-access-usability-20261127' && github.event.pull_request.number == 185) || (github.head_ref == 'fix/kol-completion-20261201' && github.event.pull_request.number == 194 && github.base_ref == 'main')))) && 'kol-shared-cloud-qa-backup' || format('kol-ci-{0}-{1}', github.workflow, github.ref) }}
   # Never interrupt the trusted candidate Auth/Delivery QA before cleanup.
-  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' && !(github.event_name == 'pull_request' && ((github.head_ref == 'release/kol-unified-qa-candidate-20261125' && github.event.pull_request.number == 182) || (github.head_ref == 'fix/kol-owner-access-usability-20261127' && github.event.pull_request.number == 185))) }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' && !(github.event_name == 'pull_request' && ((github.head_ref == 'release/kol-unified-qa-candidate-20261125' && github.event.pull_request.number == 182) || (github.head_ref == 'fix/kol-owner-access-usability-20261127' && github.event.pull_request.number == 185) || (github.head_ref == 'fix/kol-completion-20261201' && github.event.pull_request.number == 194 && github.base_ref == 'main'))) }}
 
 jobs:
   verify:
@@ -161,7 +161,7 @@ jobs:
       (github.event_name == 'pull_request' &&
        github.repository == 'stvelikiy-star/kol-travel-platform' &&
        github.event.pull_request.head.repo.full_name == github.repository &&
-       ((github.head_ref == 'release/kol-unified-qa-candidate-20261125' && github.event.pull_request.number == 182) || (github.head_ref == 'fix/kol-owner-access-usability-20261127' && github.event.pull_request.number == 185)) &&
+       ((github.head_ref == 'release/kol-unified-qa-candidate-20261125' && github.event.pull_request.number == 182) || (github.head_ref == 'fix/kol-owner-access-usability-20261127' && github.event.pull_request.number == 185) || (github.head_ref == 'fix/kol-completion-20261201' && github.event.pull_request.number == 194 && github.base_ref == 'main')) &&
        github.actor == 'stvelikiy-star')
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -220,7 +220,7 @@ jobs:
       (github.event_name == 'pull_request' &&
        github.repository == 'stvelikiy-star/kol-travel-platform' &&
        github.event.pull_request.head.repo.full_name == github.repository &&
-       ((github.head_ref == 'release/kol-unified-qa-candidate-20261125' && github.event.pull_request.number == 182) || (github.head_ref == 'fix/kol-owner-access-usability-20261127' && github.event.pull_request.number == 185)) &&
+       ((github.head_ref == 'release/kol-unified-qa-candidate-20261125' && github.event.pull_request.number == 182) || (github.head_ref == 'fix/kol-owner-access-usability-20261127' && github.event.pull_request.number == 185) || (github.head_ref == 'fix/kol-completion-20261201' && github.event.pull_request.number == 194 && github.base_ref == 'main')) &&
        github.actor == 'stvelikiy-star')
     needs: cloud-auth-qa
     runs-on: ubuntu-latest
@@ -360,7 +360,7 @@ jobs:
       github.actor == 'stvelikiy-star' &&
       ((github.event_name == 'pull_request' &&
         github.event.pull_request.head.repo.full_name == github.repository &&
-        ((github.head_ref == 'release/kol-unified-qa-candidate-20261125' && github.event.pull_request.number == 182) || (github.head_ref == 'fix/kol-owner-access-usability-20261127' && github.event.pull_request.number == 185))) ||
+        ((github.head_ref == 'release/kol-unified-qa-candidate-20261125' && github.event.pull_request.number == 182) || (github.head_ref == 'fix/kol-owner-access-usability-20261127' && github.event.pull_request.number == 185) || (github.head_ref == 'fix/kol-completion-20261201' && github.event.pull_request.number == 194 && github.base_ref == 'main'))) ||
        (github.event_name == 'workflow_dispatch' &&
         github.ref == 'refs/heads/fix/kol-owner-access-usability-20261127'))
     runs-on: ubuntu-24.04
