@@ -26,6 +26,7 @@ async function runScenario(name, environment) {
       KOL_DEMO_ACCESS: "false",
       ALCOHOL_MODULE_ENABLED: "false",
       NEXT_TELEMETRY_DISABLED: "1",
+      VERCEL_GIT_COMMIT_SHA: "0123456789abcdef0123456789abcdef01234567",
       KOL_CSP_ENFORCE: environment.KOL_CSP_ENFORCE ?? "false"
     },
     stdio: ["ignore", "pipe", "pipe"]
@@ -50,6 +51,15 @@ async function runScenario(name, environment) {
     for (const route of ["/api/health","/client", "/admin", "/owner", "/partner", "/courier"]) {
       const response = await fetch(base + route, { redirect: "manual", signal: AbortSignal.timeout(4000) });
       const body = await response.text();
+      if (route === "/api/health") {
+        const result = JSON.parse(body);
+        if (result.releaseSha !== "0123456789abcdef0123456789abcdef01234567" ||
+            result.commit !== "0123456789ab" ||
+            result.operationalReadiness !== "not_verified" ||
+            result.databaseConnectivity !== "not_checked") {
+          throw new Error(name + ": incorrect health release identity or readiness claim");
+        }
+      }
       const reportCsp = response.headers.get("content-security-policy-report-only");
       const hsts = response.headers.get("strict-transport-security");
       const enforcedCsp=response.headers.get("content-security-policy");
