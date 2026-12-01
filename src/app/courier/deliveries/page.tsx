@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { displayDeliveryStatus, displayOrderType, displayPaymentStatus } from "@/lib/i18n/status-labels";
 import { CourierLayout } from "@/components/layout/CourierLayout";
 import { Badge, type BadgeVariant } from "@/components/ui/Badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card";
@@ -13,7 +14,11 @@ type CourierDeliveryStatus =
   | "picked_up"
   | "courier_to_client"
   | "delivered"
-  | "delivery_failed";
+  | "delivery_failed"
+  | "arrived_at_partner"
+  | "arrived_at_client"
+  | "cancelled"
+  | "unknown";
 
 const statusVariant: Record<CourierDeliveryStatus, BadgeVariant> = {
   delivery_pending: "muted",
@@ -23,7 +28,11 @@ const statusVariant: Record<CourierDeliveryStatus, BadgeVariant> = {
   picked_up: "info",
   courier_to_client: "warning",
   delivered: "success",
-  delivery_failed: "danger"
+  delivery_failed: "danger",
+  arrived_at_partner: "info",
+  arrived_at_client: "info",
+  cancelled: "danger",
+  unknown: "warning"
 };
 
 const statusLabel: Record<CourierDeliveryStatus, string> = {
@@ -34,7 +43,11 @@ const statusLabel: Record<CourierDeliveryStatus, string> = {
   picked_up: "Заказ получен",
   courier_to_client: "К клиенту",
   delivered: "Доставлено",
-  delivery_failed: "Проблема доставки"
+  delivery_failed: "Проблема доставки",
+  arrived_at_partner: "Курьер прибыл к партнёру",
+  arrived_at_client: "Курьер прибыл к клиенту",
+  cancelled: "Доставка отменена",
+  unknown: "Неизвестный статус"
 };
 
 export default async function CourierDeliveriesPage() {
@@ -42,7 +55,7 @@ export default async function CourierDeliveriesPage() {
   const deliveries = readResult.deliveries;
   const unavailable = !readResult.ok && readResult.code !== "empty_result";
   const assigned = deliveries.filter((delivery) => ["assigned", "courier_assigned"].includes(delivery.status)).length;
-  const inTransit = deliveries.filter((delivery) => ["courier_accepted", "courier_to_partner", "picked_up", "delivering", "courier_to_client"].includes(delivery.status)).length;
+  const inTransit = deliveries.filter((delivery) => ["courier_accepted", "courier_to_partner", "arrived_at_partner", "picked_up", "delivering", "courier_to_client", "arrived_at_client"].includes(delivery.status)).length;
   const problems = deliveries.filter((delivery) => ["cancelled", "delivery_failed"].includes(delivery.status)).length;
   const sourceLabel = readResult.source === "supabase" ? "Мои назначения" : "Безопасное демо";
 
@@ -111,9 +124,9 @@ export default async function CourierDeliveriesPage() {
               <CardContent className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                 <Info label="ID доставки" value={delivery.id} />
                 <Info label="Партнёр" value={delivery.partnerTitle ?? delivery.businessId} />
-                <Info label="Тип" value={delivery.type} />
-                <Info label="Статус заказа" value={delivery.status} />
-                <Info label="Статус оплаты" value={delivery.paymentStatus} />
+                <Info label="Тип" value={displayOrderType(delivery.type)} />
+                <Info label="Статус доставки" value={displayDeliveryStatus(delivery.status)} />
+                <Info label="Статус оплаты" value={displayPaymentStatus(delivery.paymentStatus)} />
                 <Info label="Сумма заказа" value={`${delivery.total} KGS`} />
                 <Info label="Стоимость доставки" value={`${delivery.deliveryFee} KGS`} />
                 <Info label="Обновлено" value={delivery.updatedAt} />
@@ -146,8 +159,10 @@ function mapDeliveryStatus(status: CourierDeliveryReadItem["status"] | undefined
   if (status === "picked_up") return "picked_up";
   if (status === "delivering" || status === "courier_to_client") return "courier_to_client";
   if (status === "delivered" || status === "completed") return "delivered";
-  if (status === "cancelled" || status === "delivery_failed") return "delivery_failed";
-  return "delivery_pending";
+  if (status === "cancelled" || status === "delivery_failed") return status;
+  if (status === "arrived_at_partner" || status === "arrived_at_client") return status;
+  if (status === "pending" || status === "delivery_pending") return "delivery_pending";
+  return "unknown";
 }
 
 function StatCard({ label, value, tone }: { label: string; value: string | number; tone: BadgeVariant }) {

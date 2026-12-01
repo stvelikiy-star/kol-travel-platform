@@ -5,7 +5,7 @@ import { OrderStatusBadge, orderStatusConfig } from "@/components/status/OrderSt
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card";
 import { getPartnerOrdersReadResult } from "@/lib/data/partner-orders-read";
-import type { Order } from "@/types";
+import { displayDeliveryStatus, displayOrderStatus, displayOrderType, displayPaymentStatus } from "@/lib/i18n/status-labels";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +13,18 @@ type PartnerOrdersSearchParams = {
   partnerAction?: string | string[];
   action?: string | string[];
   code?: string | string[];
+  status?: string | string[];
 };
+
+const orderFilters = [
+  { key: "all", label: "Все", statuses: [] },
+  { key: "new", label: "Новые", statuses: ["new", "pending"] },
+  { key: "processing", label: "В работе", statuses: ["accepted", "accepted_by_partner", "preparing", "assembling"] },
+  { key: "ready", label: "Готовы к выдаче", statuses: ["ready", "ready_for_pickup"] },
+  { key: "delivering", label: "В доставке", statuses: ["delivering"] },
+  { key: "completed", label: "Завершённые", statuses: ["completed"] },
+  { key: "cancelled", label: "Отменённые", statuses: ["cancelled", "rejected"] }
+];
 
 function first(value?: string | string[]) {
   return Array.isArray(value) ? value[0] : value;
@@ -26,8 +37,10 @@ export default async function PartnerOrdersPage({ searchParams }: { searchParams
   const actionCode = first(resolvedSearchParams?.code);
   const readResult = await getPartnerOrdersReadResult();
   const orders = readResult.orders;
+  const selectedFilter = orderFilters.find(filter => filter.key === first(resolvedSearchParams?.status)) ?? orderFilters[0];
+  const visibleOrders = selectedFilter.key === "all" ? orders : orders.filter(order => selectedFilter.statuses.includes(order.status));
   const unavailable = !readResult.ok && readResult.code !== "empty_result";
-  const newOrders = orders.filter((order) => order.status === "new").length;
+  const newOrders = orders.filter((order) => ["new", "pending"].includes(order.status)).length;
   const inProgressOrders = orders.filter((order) => ["accepted", "accepted_by_partner", "preparing", "assembling"].includes(order.status)).length;
   const readyOrders = orders.filter((order) => ["ready", "ready_for_pickup"].includes(order.status)).length;
   const sourceLabel = readResult.source === "supabase" ? "Подтверждённые данные" : "Безопасное демо";
@@ -77,13 +90,25 @@ export default async function PartnerOrdersPage({ searchParams }: { searchParams
         <CardHeader>
           <CardTitle>Граница ответственности</CardTitle>
           <CardDescription>
-            Операции партнёра не создают доставку и не меняют статус оплаты. Назначение курьера допускается только для подтверждённой доставки; сейчас доступен только самовывоз.
+            Операции партнёра не создают доставку и не меняют статус оплаты. Назначение курьера допускается только для подтверждённой доставки. При самовывозе курьер не назначается.
           </CardDescription>
         </CardHeader>
       </Card>
 
+      <Card>
+        <CardHeader><CardTitle>Фильтры</CardTitle><CardDescription>Выберите статус заказа.</CardDescription></CardHeader>
+        <CardContent className="flex flex-wrap gap-2">
+          {orderFilters.map(filter => (
+            <Link key={filter.key} href={filter.key === "all" ? "/partner/orders" : `/partner/orders?status=${filter.key}`}
+              aria-current={selectedFilter.key === filter.key ? "page" : undefined}
+              className={`inline-flex min-h-11 items-center rounded-md border px-4 py-2 text-sm font-semibold ${selectedFilter.key === filter.key ? "border-primary bg-primary text-white" : "border-border bg-surface text-foreground"}`}>
+              {filter.label}
+            </Link>
+          ))}
+        </CardContent>
+      </Card>
       <section className="grid gap-4">
-        {orders.map((order) => (
+        {visibleOrders.map((order) => (
           <Card key={order.id}>
             <CardHeader>
               <div className="flex flex-wrap items-start justify-between gap-3">
@@ -97,11 +122,11 @@ export default async function PartnerOrdersPage({ searchParams }: { searchParams
             <CardContent className="space-y-4">
               <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
                 <Info label="ID бизнеса" value={order.businessId} />
-                <Info label="Тип заказа" value={order.type} />
-                <Info label="Статус оплаты" value={order.paymentStatus} />
+                <Info label="Тип заказа" value={displayOrderType(order.type)} />
+                <Info label="Статус оплаты" value={displayPaymentStatus(order.paymentStatus)} />
                 <Info label="Итого" value={`${order.total} ${order.currency}`} />
-                <Info label="Создан" value={new Date(order.createdAt).toLocaleString("ru-RU")} />
-                <Info label="Статус доставки" value={order.deliveryStatus ?? "Не создана"} />
+                <Info label="Создан" value={new Date(order.createdAt).toLocaleString("ru-RU", { timeZone: "Asia/Bishkek" })} />
+                <Info label="Статус доставки" value={order.deliveryStatus ? displayDeliveryStatus(order.deliveryStatus) : "Не создана"} />
               </div>
 
               <div className="rounded-lg border border-border bg-background p-4">
@@ -130,8 +155,8 @@ export default async function PartnerOrdersPage({ searchParams }: { searchParams
             </CardContent>
           </Card>
         ))}
-        {!orders.length ? (
-          <Card><CardContent className="p-5 text-sm text-muted">{unavailable ? "Данные заказов временно недоступны." : "Заказов у текущего бизнеса пока нет."}</CardContent></Card>
+        {!visibleOrders.length ? (
+          <Card><CardContent className="p-5 text-sm text-muted">{unavailable ? "Данные заказов временно недоступны." : orders.length ? "По выбранному статусу заказов нет." : "Заказов у текущего бизнеса пока нет."}</CardContent></Card>
         ) : null}
       </section>
     </PartnerLayout>
@@ -156,7 +181,7 @@ function StatCard({ label, value }: { label: string; value: string | number }) {
 
 function SafeOrderStatusBadge({ status }: { status: string }) {
   if (status in orderStatusConfig) return <OrderStatusBadge status={status as keyof typeof orderStatusConfig} />;
-  return <Badge variant="warning">{status}</Badge>;
+  return <Badge variant="warning">{displayOrderStatus(status)}</Badge>;
 }
 
 function Info({ label, value }: { label: string; value: string }) {
