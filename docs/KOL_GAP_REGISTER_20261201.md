@@ -321,3 +321,15 @@ VERCEL_ENV=production имеет приоритет; запрет demo в produc
 | `SUPABASE_SERVICE_ROLE_KEY` | secret/server |
 | `SUPABASE_URL` | server config |
 | `VERCEL_ENV` | server config |
+
+## Дополнение — этап 1, первая серия исправлений
+
+| Пункт | Статус | Коммит | Фактический результат |
+|---|---|---|---|
+| 1.1 | OPEN / частичный PASS | c5a1e91da5da | node --test scripts/qa-photo-credits-network.test.mjs: RED missing helper; GREEN 1 pass, 0 fail. Внешние изображения изолированы только в QA. Browser suite/locale timeout NOT VERIFIED. |
+| 1.2 | OPEN | нет | Проверка нового контракта манифеста и синтаксиса в временной папке PASS после локальной правки, но сохранение блока GitHub отклонено инструментом. Ветку не изменило. Disposable SQL/JWT NOT VERIFIED; Docker daemon и локальные server binaries недоступны. |
+| 1.3 | OPEN / частичный PASS | 8cb12613ca65 | node --test scripts/qa-response-csp.test.mjs: RED missing helper; GREEN 3 pass, 0 fail. Browser/error HTTP QA расширен, полный прогон не подтверждён. HSTS includeSubDomains не включён: DNS не проверен. |
+| 1.4 | OPEN / локальный PASS | 4655cf0ecb91 | node scripts/check-deployment-env-selftest.mjs: RED old preflight accepted Production URL in Preview; GREEN 21/21 PASS. URL/role/legacy ref guard, health не обращается к неправильному проекту. Opaque keys, живое окружение NOT VERIFIED. |
+| 1.5 | OPEN / частичный PASS | 6c52b4a530eb | GitHub tree comparison: 21/21 protected blobs identical. node scripts/check-production-baseline.mjs rejected altered fixture: KOL_IMMUTABLE_BASELINE_TAMPER_REJECTED. CI hash guard добавлен; positive full checkout hash и полный cleanroom replay NOT VERIFIED. |
+
+Не включать #193: staff-only scope текущего задания, исходный PR сохранён. Без merge, внешних интеграций, изменения gate и живых систем.
