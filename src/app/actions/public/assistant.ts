@@ -1,18 +1,24 @@
 "use server";
 import {requireRole} from "@/lib/auth/roles";
-import {isAssistantStaffSearchEnabled} from "@/lib/assistant/preview-gate";
+import {isAssistantStaffSearchEnabled,isAssistantClientSearchEnabled} from "@/lib/assistant/preview-gate";
 import {findPublicAssistantReply,type AssistantLocale,type AssistantReply,findAssistantAvailability,type AssistantCriteria} from "@/lib/assistant/public-knowledge";
 
+async function scope():Promise<"staff"|"client"|null>{
+ const staff=isAssistantStaffSearchEnabled(),client=isAssistantClientSearchEnabled();
+ if(!staff&&!client)return null;
+ const actor=await requireRole(["super_admin","content_manager","client"]);
+ if(!actor.ok)return null;
+ return actor.data.role==="client"?(client?"client":null):(staff?"staff":null);
+}
+
 export async function askPublicAssistant(locale:AssistantLocale,question:string,allowModel=false):Promise<AssistantReply>{
-  if(!isAssistantStaffSearchEnabled()) return {kind:"unavailable"};
-  const actor=await requireRole(["super_admin","content_manager"]);
-  if(!actor.ok) return {kind:"unavailable"};
-  return findPublicAssistantReply(locale,question,allowModel===true);
+ const mode=await scope();
+ if(!mode)return {kind:"unavailable"};
+ return findPublicAssistantReply(locale,question,mode==="staff"&&allowModel===true,mode);
 }
 
 export async function searchAssistantAvailability(criteria:AssistantCriteria):Promise<AssistantReply>{
- if(!isAssistantStaffSearchEnabled())return {kind:"unavailable"};
- const actor=await requireRole(["super_admin","content_manager"]);
- if(!actor.ok)return {kind:"unavailable"};
- return findAssistantAvailability(criteria);
+ const mode=await scope();
+ if(!mode)return {kind:"unavailable"};
+ return findAssistantAvailability(criteria,mode);
 }
