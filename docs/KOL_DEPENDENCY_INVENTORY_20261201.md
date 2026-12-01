@@ -81,3 +81,7 @@ Run 46629311446 verify succeeded. Generated and uploaded artifact kol-dependency
 ## Updated lockfile — c4d564fb03d5
 
 Replaces earlier audit results for dependency candidate only. Lock blob cb57e86375bcf2d846d458465c220dbaf2c71119. Isolated npm audit --package-lock-only --audit-level=moderate --json returned total 0; all severity counts 0. typescript-eslint 8.67.0 -> 8.74.0; minimatch nested 10.2.6 -> 11.0.10; new dev-only @isaacs/nonrecursive-glob-match 1.1.0 (BlueOak-1.0.0). 15 changed/added non-root lock records, all dev; 386 total records, 64 non-dev. Full installed dependency audit, compatibility and regenerated SBOM remain pending CI. Existing artifact 15478951745 belongs to old lock only. Legal notices and Docker base image digest still NOT VERIFIED.
+
+## CI confirmation of updated dependency candidate — bf715f31e12b
+
+KOL CI run 46635315213 / job 142600216143: installed dependency audits both production/full return 0 vulnerabilities; full release-source PASS. SBOM artifact 15480198461: full 381, production 56 components. Docker build success (46635315259). This confirms the dev-only upgrade, not future audit results. Base image digest and actual redistributed license notices remain NOT VERIFIED.
