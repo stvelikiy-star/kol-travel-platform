@@ -1,4 +1,5 @@
 import "server-only";
+import {selectPublishedArticle} from "@/lib/assistant/model-retrieval";
 import {isSupabaseMode} from "@/lib/data/data-source";
 import {createSupabaseServerClient} from "@/lib/supabase/server";
 import {isAssistantStaffSearchEnabled} from "@/lib/assistant/preview-gate";
@@ -32,7 +33,7 @@ const guideQuestion=/(^(?:как|что такое|кантип|эмне|how|wha
 const safePrice=(v:number)=>Number.isFinite(v)&&v>0?v:null;
 const live=(r:{source:string;ok:boolean;code?:string})=>r.source==="supabase"&&(r.ok||r.code==="empty_result");
 const today=()=>new Date(Date.now()+6*60*60*1000).toISOString().slice(0,10);
-export async function findPublicAssistantReply(locale:AssistantLocale,question:string):Promise<AssistantReply>{
+export async function findPublicAssistantReply(locale:AssistantLocale,question:string,allowModel=false):Promise<AssistantReply>{
  if(!["ru","ky","en"].includes(locale)||typeof question!=="string"||question.length>240||question.trim().length<3)return {kind:"not_found"};
  if(!isAssistantStaffSearchEnabled()||!isSupabaseMode())return {kind:"unavailable"};
  if(sensitive.test(question)||privateData.test(question))return {kind:"handoff"};
@@ -86,7 +87,12 @@ export async function findPublicAssistantReply(locale:AssistantLocale,question:s
    }
    return {kind:"not_found"};
   }
-  return ranked.length?articles():{kind:"not_found"};
+  if(ranked.length)return articles();
+  if(allowModel===true){
+   const index=await selectPublishedArticle(query,locale,publicRows);
+   if(index!==null){const r=publicRows[index];return {kind:"knowledge",articles:[{title:r.title,body:r.body,source:safeSource(r.source_url)}]};}
+  }
+  return {kind:"not_found"};
  }catch{return {kind:"unavailable"};}
 }
 
