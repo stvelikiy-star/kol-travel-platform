@@ -2,7 +2,7 @@
 # QA ONLY. All mutations rollback. Independent psql clients, not MCP calls.
 set -euo pipefail
 [[ "$GITHUB_ACTIONS" == true && "$GITHUB_REPOSITORY" == stvelikiy-star/kol-travel-platform ]]
-[[ "$GITHUB_HEAD_REF" == release/kol-unified-qa-candidate-20261125 ]]
+node --input-type=module -e 'import {isTrustedKolQaReleaseTrigger} from "./scripts/qa-trusted-trigger.mjs"; if(!isTrustedKolQaReleaseTrigger(process.env)) process.exit(1);'
 [[ "$KOL_DATABASE_URL" == *mphruawzozrpwcjgejhs* ]] || { echo 'Refusing non-QA database'; exit 1; }
 dir=$(mktemp -d)
 holder_pid=''

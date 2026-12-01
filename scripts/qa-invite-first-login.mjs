@@ -5,7 +5,7 @@
  */
 import { randomBytes } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
-import { isTrustedKolQaTrigger } from './qa-trusted-trigger.mjs';
+import { isTrustedKolQaReleaseTrigger } from './qa-trusted-trigger.mjs';
 const { chromium } = await import(process.env.KOL_PLAYWRIGHT_MODULE || 'playwright');
 
 const QA_REF = 'mphruawzozrpwcjgejhs';
@@ -22,10 +22,7 @@ const publicKey = process.env.KOL_QA_PUBLISHABLE_KEY;
 function check(ok, reason) { if (!ok) throw Error(reason); }
 check(process.env.GITHUB_ACTIONS === 'true' &&
       process.env.GITHUB_REPOSITORY === 'stvelikiy-star/kol-travel-platform' &&
-      process.env.GITHUB_EVENT_NAME === 'pull_request' &&
-      process.env.GITHUB_HEAD_REF === 'release/kol-unified-qa-candidate-20261125' &&
-      process.env.GITHUB_ACTOR === 'stvelikiy-star' &&
-      isTrustedKolQaTrigger(process.env), 'QA invite first-login trusted GitHub PR required');
+      isTrustedKolQaReleaseTrigger(process.env), 'QA invite first-login trusted release trigger required');
 check(/^\d+$/.test(runId||'') && /^\d+$/.test(attempt||''), 'QA run identity required');
 check(process.env.KOL_QA_SUPABASE_URL === QA_URL &&
       process.env.NEXT_PUBLIC_SUPABASE_URL === QA_URL &&

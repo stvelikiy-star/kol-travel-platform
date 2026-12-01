@@ -6,7 +6,7 @@
 import {createHmac, randomBytes} from "node:crypto";
 import {setTimeout as pause} from "node:timers/promises";
 import {createClient} from "@supabase/supabase-js";
-import {isTrustedKolQaTrigger} from "./qa-trusted-trigger.mjs";
+import {isTrustedKolQaReleaseTrigger} from "./qa-trusted-trigger.mjs";
 const {chromium}=await import(process.env.KOL_PLAYWRIGHT_MODULE || "playwright");
 
 const ref="mphruawzozrpwcjgejhs";
@@ -21,9 +21,7 @@ const prefix="kol-mfa-"+run+"-"+attempt+"-";
 const email=prefix+randomBytes(6).toString("hex")+"@kol.test";
 let password=randomBytes(26).toString("base64url")+"Aa1!";
 function check(value, reason){ if(!value)throw Error(reason); }
-check(isTrustedKolQaTrigger(process.env) &&
-  process.env.GITHUB_EVENT_NAME==="pull_request" &&
-  process.env.GITHUB_HEAD_REF==="release/kol-unified-qa-candidate-20261125" &&
+check(isTrustedKolQaReleaseTrigger(process.env) &&
   /^\d+$/.test(run||"") && /^\d+$/.test(attempt||"") &&
   process.env.KOL_QA_SUPABASE_URL===url &&
   process.env.NEXT_PUBLIC_SUPABASE_URL===url &&

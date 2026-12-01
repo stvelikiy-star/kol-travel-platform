@@ -185,7 +185,8 @@ jobs:
         run: node scripts/qa-cloud-auth-roles.mjs --cleanup
       - name: Confirm legacy Auth users listing works without SQL scan errors
         run: node scripts/qa-cloud-auth-admin-list.mjs
-      - name: Send one real QA staff invitation, only if not already issued
+      - name: Historical one-time external staff invite (PR182 only; no resend on current release)
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.number == 182 && github.head_ref == 'release/kol-unified-qa-candidate-20261125' }}
         run: node scripts/qa-real-staff-invite-once.mjs
 
   cloud-delivery-e2e:

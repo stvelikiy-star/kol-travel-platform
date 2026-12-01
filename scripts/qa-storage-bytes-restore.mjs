@@ -7,7 +7,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createClient } from '@supabase/supabase-js';
-import { isTrustedKolQaTrigger } from './qa-trusted-trigger.mjs';
+import { isTrustedKolQaReleaseTrigger } from './qa-trusted-trigger.mjs';
 
 const QA_PROJECT='mphruawzozrpwcjgejhs';
 const QA_URL='https://'+QA_PROJECT+'.supabase.co';
@@ -18,9 +18,7 @@ const publicKey=process.env.KOL_QA_PUBLISHABLE_KEY;
 function assert(ok,reason){if(!ok)throw new Error(reason)}
 assert(process.env.GITHUB_ACTIONS==='true' && process.env.GITHUB_REPOSITORY==='stvelikiy-star/kol-travel-platform',
   'QA GitHub-only guard');
-assert(process.env.GITHUB_EVENT_NAME==='pull_request' &&
-  process.env.GITHUB_HEAD_REF==='release/kol-unified-qa-candidate-20261125' &&
-  isTrustedKolQaTrigger(process.env), 'QA trusted PR #182 only');
+assert(isTrustedKolQaReleaseTrigger(process.env), 'QA trusted release trigger required');
 assert(/^\d+$/.test(runId||'') && /^\d+$/.test(attempt||''),'QA run IDs required');
 assert(process.env.KOL_QA_SUPABASE_URL===QA_URL,'Refusing non-QA Supabase URL');
 assert(key && (key.startsWith('eyJ')||key.startsWith('sb_secret_')) && key!==publicKey,
