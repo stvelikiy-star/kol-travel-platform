@@ -4,7 +4,7 @@ import { LanguageRuntime } from "@/components/i18n/LanguageRuntime";
 import { KolAmbientBackground } from "@/components/visual/KolAmbientBackground";
 import { MediaResilienceRuntime } from "@/components/visual/MediaResilienceRuntime";
 import { KolVisitorAssistant } from "@/components/visitor/KolVisitorAssistant";
-import { isAssistantPreviewEnabled } from "@/lib/assistant/preview-gate";
+import { isAssistantStaffSearchEnabled } from "@/lib/assistant/preview-gate";
 import { requireRole } from "@/lib/auth/roles";
 import { getDataSourceMode } from "@/lib/data/data-source";
 import "./globals.css";
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 export default async function RootLayout({
   children
 }: Readonly<{ children: React.ReactNode }>) {
-  const showAssistant = isAssistantPreviewEnabled() && (await requireRole(["super_admin","content_manager"])).ok;
+  const showAssistant = isAssistantStaffSearchEnabled() && (await requireRole(["super_admin","content_manager"])).ok;
   return (
     <html lang="ru" data-kol-data-source-mode={getDataSourceMode()}>
       <body id="top" className="pb-[calc(4.5rem+env(safe-area-inset-bottom))] sm:pb-24">
