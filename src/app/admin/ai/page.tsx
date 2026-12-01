@@ -1,4 +1,7 @@
 import Link from "next/link";
+import {KolVisitorAssistant} from "@/components/visitor/KolVisitorAssistant";
+import {isAssistantStaffSearchEnabled} from "@/lib/assistant/preview-gate";
+import {isAssistantModelConfigured} from "@/lib/assistant/model-retrieval";
 import { redirect } from "next/navigation";
 import { AdminLayout } from "@/components/layout/AdminLayout";
 import { Badge } from "@/components/ui/Badge";
@@ -20,6 +23,8 @@ export default async function KolAiControlCenter() {
       ])
     : [{data:null,error:{message:"offline"}},{data:null,error:{message:"offline"}}];
   const available = Boolean(supabase && !materials.error && !channels.error);
+  const staffSearch = available && isAssistantStaffSearchEnabled();
+  const modelConfigured = staffSearch && isAssistantModelConfigured();
   const entries = available ? materials.data ?? [] : [];
   const integration = available ? channels.data ?? [] : [];
   return <AdminLayout status={available ? "stable" : "attention"}>
@@ -32,11 +37,22 @@ export default async function KolAiControlCenter() {
         не отправляет сообщения и не запускает автоматических действий.
       </p>
     </section>
+    <Card>
+      <CardHeader><CardTitle>Помощник для сотрудников</CardTitle></CardHeader>
+      <CardContent className="space-y-3 text-sm">
+        <div className="flex flex-wrap gap-2">
+          <Badge variant={staffSearch?"success":"warning"}>{staffSearch?"Поиск включён":"Поиск выключен"}</Badge>
+          <Badge variant={modelConfigured?"info":"muted"}>{modelConfigured?"Настройки модели заданы":"Модель не подключена"}</Badge>
+        </div>
+        <p>Поиск по опубликованным инструкциям и актуальному каталогу. Подтверждение бронирования и оплаты остаётся за оператором.</p>
+        {staffSearch&&<KolVisitorAssistant workspace modelConfigured={modelConfigured}/>}
+      </CardContent>
+    </Card>
     <div className="grid gap-3 sm:grid-cols-3">
       {[
         ["Материалов", available ? entries.length : "—"],
         ["Опубликованных", available ? entries.filter(x => x.status === "published").length : "—"],
-        ["Активных ИИ-каналов", available ? integration.filter(x => x.enabled && x.auto_reply).length : "0"]
+        ["Активных ИИ-каналов", available ? integration.filter(x => x.enabled && x.auto_reply).length : "—"]
       ].map(([label,value])=><div className="kol-adm-kpi kol-adm-kpi--info" key={label}>
         <p className="kol-adm-kpi-label">{label}</p>
         <strong className="kol-adm-kpi-value">{value}</strong>
