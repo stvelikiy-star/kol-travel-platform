@@ -20,6 +20,7 @@ export function KolVisitorAssistant() {
   const [teaser,setTeaser]=useState(false);
   const button=useRef<HTMLButtonElement>(null);
   const [question,setQuestion]=useState("");
+  const [allowModel,setAllowModel]=useState(false);
   const [reply,setReply]=useState<{locale:Locale;value:AssistantReply}|null>(null);
   const [busy,setBusy]=useState(false);
   const requestActive=useRef(false);
@@ -40,7 +41,7 @@ export function KolVisitorAssistant() {
     event.preventDefault();
     if(requestActive.current||question.trim().length<3)return;
     requestActive.current=true;setBusy(true);setReply(null);
-    try{const value=await askPublicAssistant(locale,question.trim());setReply({locale,value});}
+    try{const value=await askPublicAssistant(locale,question.trim(),allowModel);setReply({locale,value});}
     catch{setReply({locale,value:{kind:"unavailable"}});}
     finally{requestActive.current=false;setBusy(false);}
   }
@@ -79,6 +80,7 @@ export function KolVisitorAssistant() {
             <input value={question} onChange={e=>setQuestion(e.target.value)} minLength={3} maxLength={240} required className="min-w-0 rounded-xl border border-border bg-white px-3 py-3 text-base text-slate-900"/>
           </label>
           <p className="text-xs leading-5 text-muted">{t.privacy}</p>
+          <label className="flex items-start gap-2 text-xs text-muted"><input type="checkbox" checked={allowModel} onChange={e=>setAllowModel(e.target.checked)} />{locale==="ru"?"Разрешить отправить вопрос внешней модели OpenAI для поиска опубликованной инструкции, если обычный поиск не найдёт ответ (при подключённой модели).":locale==="ky"?"Кадимки издөө жооп таппаса, жарыяланган нускаманы табуу үчүн суроону OpenAI тышкы моделине жөнөтүүгө уруксат берем (модель туташкан болсо).":"Allow sending this question to the external OpenAI model to find a published instruction if regular search fails (when the model is connected)."}</label>
           <button disabled={busy} type="submit" className="w-full rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">{busy?t.busy:t.submit}</button>
         </form>
         <details className="rounded-xl border border-primary/15 bg-white p-3">
