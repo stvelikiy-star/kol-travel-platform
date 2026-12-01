@@ -77,3 +77,7 @@ Dockerfile использует USER kol (uid 10001), базовый образ 
 ## CI confirmation — 09060f995e06
 
 Run 46629311446 verify succeeded. Generated and uploaded artifact kol-dependency-sbom (ID 15478951745, 57879 bytes): CycloneDX full 380 components; production 56. npm audit thresholds PASS; production 0, full graph 7 moderate. Docker build 46629311703 success. All 12 workflows success; skipped hosted checks are not included as live proof. The lockfile remains unchanged. Legal notices and base image digest still not verified.
+
+## Updated lockfile — c4d564fb03d5
+
+Replaces earlier audit results for dependency candidate only. Lock blob cb57e86375bcf2d846d458465c220dbaf2c71119. Isolated npm audit --package-lock-only --audit-level=moderate --json returned total 0; all severity counts 0. typescript-eslint 8.67.0 -> 8.74.0; minimatch nested 10.2.6 -> 11.0.10; new dev-only @isaacs/nonrecursive-glob-match 1.1.0 (BlueOak-1.0.0). 15 changed/added non-root lock records, all dev; 386 total records, 64 non-dev. Full installed dependency audit, compatibility and regenerated SBOM remain pending CI. Existing artifact 15478951745 belongs to old lock only. Legal notices and Docker base image digest still NOT VERIFIED.
