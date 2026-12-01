@@ -84,10 +84,10 @@ export default async function PartnerBookingsPage({ searchParams }: { searchPara
       />
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Новые брони" value={newBookings} />
-        <StatCard label="Подтверждённые" value={confirmedBookings} />
-        <StatCard label="Сегодня" value={todayBookings} />
-        <StatCard label="Требуют внимания" value={attentionBookings} />
+        <StatCard label="Новые брони" value={result.ok ? newBookings : "—"} />
+        <StatCard label="Подтверждённые" value={result.ok ? confirmedBookings : "—"} />
+        <StatCard label="Сегодня" value={result.ok ? todayBookings : "—"} />
+        <StatCard label="Требуют внимания" value={result.ok ? attentionBookings : "—"} />
       </section>
 
       <Card>

@@ -44,3 +44,28 @@ export function parseSettlementRows(raw:unknown):SettlementBalance[]|null{
  }
  return rows;
 }
+
+const previewCounts=["subjects","completed","paid_rows","verified_paid_rows","preview_eligible","unverified_paid_subjects","duplicate_paid_subjects","refund_blocked","missing_terms","ambiguous_terms","overpriced_fee"] as const;
+const previewAmounts=["provider_verified_gross","provisional_platform_fee","provisional_partner_allocation_if_platform_collects","provisional_platform_receivable_if_partner_collects"] as const;
+export function validSettlementPreviewRows(report:Record<string,unknown>):boolean{
+ if(report.timezone!=="Asia/Bishkek"||report.posted_financial_transactions!==0||
+    typeof report.warning!=="string"||!object(report.counts)||!Array.isArray(report.by_currency))return false;
+ const counts=report.counts;
+ const subjects=counts.subjects;
+ if(!count(subjects)||!previewCounts.every(k=>count(counts[k])&&(counts[k] as number)<=subjects))return false;
+ if((counts.verified_paid_rows as number)>(counts.paid_rows as number)||
+    (counts.preview_eligible as number)>(counts.verified_paid_rows as number)||
+    (counts.preview_eligible as number)>(counts.completed as number))return false;
+ let total=0;
+ const seen=new Set<string>();
+ for(const row of report.by_currency){
+  if(!object(row)||!currency(row.currency)||seen.has(row.currency)||
+     !count(row.eligible_count)||row.eligible_count===0||!previewAmounts.every(k=>amount(row[k])))return false;
+  const [gross,fee,allocation,receivable]=previewAmounts.map(k=>Math.round((row[k] as number)*100));
+  if(fee>gross||receivable>fee||allocation>gross-fee)return false;
+  total+=row.eligible_count;
+  if(!Number.isSafeInteger(total))return false;
+  seen.add(row.currency);
+ }
+ return total===counts.preview_eligible;
+}
