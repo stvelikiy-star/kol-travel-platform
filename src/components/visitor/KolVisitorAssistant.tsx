@@ -14,7 +14,7 @@ const wording = {
 const excluded = ["/admin","/editor","/partner","/client","/courier","/owner","/team","/login","/register","/cart","/checkout","/presentation","/design-system","/account-blocked","/not-authorized"];
 export function KolVisitorAssistant({workspace=false,modelConfigured=false,clientMode=false}:{workspace?:boolean;modelConfigured?:boolean;clientMode?:boolean}={}) {
   const path=usePathname() || "/";
-  const hidden=workspace ? !["/admin/ai","/editor/ai"].includes(path) : excluded.some(prefix => path===prefix || path.startsWith(prefix+"/"));
+  const hidden=workspace ? !(clientMode?path==="/client":["/admin/ai","/editor/ai"].includes(path)) : excluded.some(prefix => path===prefix || path.startsWith(prefix+"/"));
   const [locale,setLocale]=useState<Locale>("ru");
   const [open,setOpen]=useState(false);
   const [teaser,setTeaser]=useState(false);
