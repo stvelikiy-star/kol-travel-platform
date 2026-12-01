@@ -19,14 +19,19 @@ export default async function AdminPartnersPage() {
   const active = partners.filter((partner) => partner.businessStatus === "online").length;
   const review = partners.filter((partner) => partner.status === "pending").length;
   const stopped = partners.filter((partner) => partner.businessStatus !== "online" || ["suspended", "rejected", "archived"].includes(partner.status)).length;
-  const readFailures = [partnersRead, ordersRead, bookingsRead].filter((result) => !result.ok && result.code !== "empty_result").length;
+  const unavailable = [
+    { result: partnersRead, label: "Партнёры недоступны." },
+    { result: ordersRead, label: "Заказы недоступны." },
+    { result: bookingsRead, label: "Брони недоступны." }
+  ].filter(({ result }) => !result.ok && result.code !== "empty_result");
+  const readFailures = unavailable.length;
 
   return (
     <AdminLayout status={review > 0 || stopped > 0 || readFailures > 0 ? "attention" : "stable"}>
-      <PageHero title="Партнёры" description="Единая картина подключённых бизнесов: статус, активность, заказы и бронирования в доступном административном контуре." />
+      <PageHero title="Партнёры" description="Статус, заказы и бронирования партнёров." />
 
       {readFailures > 0 ? (
-        <Card className="border-danger/40 bg-danger/10"><CardContent className="p-4 text-sm font-medium">Часть данных сейчас недоступна: {readFailures}. KÖL не подставляет демонстрационные показатели вместо источника.</CardContent></Card>
+        <Card className="border-warning/40 bg-warning/10"><CardContent className="space-y-1 p-4 text-sm font-medium" role="status">{unavailable.map(({ label }) => <p key={label}>{label}</p>)}</CardContent></Card>
       ) : null}
 
       <div className="flex flex-wrap gap-3">
