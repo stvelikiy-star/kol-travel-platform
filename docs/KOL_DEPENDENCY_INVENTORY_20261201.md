@@ -73,3 +73,7 @@ npm sbom --package-lock-only --omit=dev --sbom-format cyclonedx > kol-sbom-produ
 В CI добавляется сохранение обоих JSON в артефакте kol-dependency-sbom. Не включает секреты или живые данные. Статус генерации артефакта на новом HEAD: NOT VERIFIED до успешного шага CI.
 
 Dockerfile использует USER kol (uid 10001), базовый образ node:24-bookworm-slim не закреплён digest. Предыдущий Docker build на 7b509f448b84 успешен; образ текущего HEAD и его digest NOT VERIFIED. Docker base image не меняли.
+
+## CI confirmation — 09060f995e06
+
+Run 46629311446 verify succeeded. Generated and uploaded artifact kol-dependency-sbom (ID 15478951745, 57879 bytes): CycloneDX full 380 components; production 56. npm audit thresholds PASS; production 0, full graph 7 moderate. Docker build 46629311703 success. All 12 workflows success; skipped hosted checks are not included as live proof. The lockfile remains unchanged. Legal notices and base image digest still not verified.

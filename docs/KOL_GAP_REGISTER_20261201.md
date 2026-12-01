@@ -350,3 +350,14 @@ VERCEL_ENV=production имеет приоритет; запрет demo в produc
 - 798e83928fc2: 2/12 workflows PASS; 10 FAIL. KOL CI run 46626957982: typecheck TS1501 in model-request.ts; public/docker builds orphaned reviewed translation key. Исправления f26d7eec9be87: Unicode RegExp constructor без изменения ES5 target; 1446 совпадающих EN/KY ключей, заменена точная строка, удалены дубли. Model privacy 3/3 local PASS; full TypeScript/build NOT VERIFIED.
 - 1.9 OPEN / partial PASS: run 46626957982 audit prod 0; full 7 moderate, no high/critical. Lock inventory 385 records, 64 non-dev, all declare licenses. Inventory docs/KOL_DEPENDENCY_INVENTORY_20261201.md; CI CycloneDX generation configured, artifact pending. No forced dependency upgrade. Docker USER kol, image digest NOT VERIFIED.
 - 1.10 OPEN: fixed the identified orphaned phrase; full locale browser matrix pending. KG native review not performed.
+
+## Дополнение — этап 1, четвёртая серия
+
+- HEAD 09060f995e06e5e339211921a2fab286590c14b1: 12/12 workflows success. KOL CI run 46629311446 verify PASS; cloud-auth-qa, cloud-delivery-e2e, authorized-visual-qa skipped. TypeScript and complete release-source PASS. Public image credit DOM tests PASS with external availability NOT VERIFIED.
+- 1.2 partial PASS: run 46629311762: "Partner room signed JWT scope, replay and direct DML denial: PASS"; "Partner room browser create / update / submit: PASS". Existing local runner already applies immutable versioned migration after historical staging order. Manifest declaration still OPEN (earlier tool write rejection, not retried).
+- 1.5 partial PASS: baseline SHA-256 d5740eef4fa6bc8f76602900d22e6f856827ec308459c82a0175fc1ce87a6d7d verified in release-source. Run 46629311606 private restore/import, exact identity, refusal nonempty target, unchanged keys and closed API PASS; separate runtime JWT/RLS, signed Storage URLs, restart persistence PASS. This is isolated private baseline, not current full Production backup restore.
+- 1.9 partial PASS: CycloneDX SBOM full 380 components / production 56 components; artifact 15478951745 in run 46629311446. 0 production vulnerabilities, 7 moderate dev graph; Docker build success. Licenses notices and base digest still OPEN.
+- 1.10 local PASS: run 46629311468 matrix 121 routes, checked 242, desktop/mobile, locales ru/en/ky, flagged/fatal/reviewedFailures 0; exact phrases 1446. Authorized hosted and native Kyrgyz review remain NOT VERIFIED.
+- 1.7: commit a8d50690a911 includes staff-only workspace and model configuration badge from #192 in single #194, preserving privacy helper and consent. No external model activation; no client mode from #193. Unknown channel count now "—" rather than 0. 101 matching AI EN/KY source keys checked. New exact HEAD CI pending.
+
+No merge, changes to protected migration or baseline, secrets, hosted settings or other projects. Stage 1 remains OPEN; preserve successful evidence and do not label skipped checks as passed.
