@@ -10,9 +10,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ (github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.head_ref == 'release/kol-unified-qa-candidate-20261125')) && 'kol-shared-cloud-qa-backup' || format('kol-ci-{0}-{1}', github.workflow, github.ref) }}
+  group: ${{ (github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && ((github.head_ref == 'release/kol-unified-qa-candidate-20261125' && github.event.pull_request.number == 182) || (github.head_ref == 'fix/kol-owner-access-usability-20261127' && github.event.pull_request.number == 185)))) && 'kol-shared-cloud-qa-backup' || format('kol-ci-{0}-{1}', github.workflow, github.ref) }}
   # Never interrupt the trusted candidate Auth/Delivery QA before cleanup.
-  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' && !(github.event_name == 'pull_request' && github.head_ref == 'release/kol-unified-qa-candidate-20261125') }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' && !(github.event_name == 'pull_request' && ((github.head_ref == 'release/kol-unified-qa-candidate-20261125' && github.event.pull_request.number == 182) || (github.head_ref == 'fix/kol-owner-access-usability-20261127' && github.event.pull_request.number == 185))) }}
 
 jobs:
   verify:
@@ -135,15 +135,17 @@ jobs:
     # isolated in-repository release candidate PR. Forks never receive secrets.
     if: >-
       (github.event_name == 'workflow_dispatch' &&
+       github.repository == 'stvelikiy-star/kol-travel-platform' &&
        (github.ref == 'refs/heads/release/kol-unified-p0-20261120' ||
         github.ref == 'refs/heads/feat/kol-content-visual-editor-20261123' ||
         github.ref == 'refs/heads/feat/kol-superadmin-user-access-20261124' ||
-        github.ref == 'refs/heads/release/kol-unified-qa-candidate-20261125') &&
+        github.ref == 'refs/heads/release/kol-unified-qa-candidate-20261125' ||
+        github.ref == 'refs/heads/fix/kol-owner-access-usability-20261127') &&
        github.actor == 'stvelikiy-star') ||
       (github.event_name == 'pull_request' &&
        github.repository == 'stvelikiy-star/kol-travel-platform' &&
        github.event.pull_request.head.repo.full_name == github.repository &&
-       github.head_ref == 'release/kol-unified-qa-candidate-20261125' &&
+       ((github.head_ref == 'release/kol-unified-qa-candidate-20261125' && github.event.pull_request.number == 182) || (github.head_ref == 'fix/kol-owner-access-usability-20261127' && github.event.pull_request.number == 185)) &&
        github.actor == 'stvelikiy-star')
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -191,15 +193,17 @@ jobs:
     # candidate, or the previous owner-only manual dispatch branches.
     if: >-
       (github.event_name == 'workflow_dispatch' &&
+       github.repository == 'stvelikiy-star/kol-travel-platform' &&
        (github.ref == 'refs/heads/release/kol-unified-p0-20261120' ||
         github.ref == 'refs/heads/feat/kol-content-visual-editor-20261123' ||
         github.ref == 'refs/heads/feat/kol-superadmin-user-access-20261124' ||
-        github.ref == 'refs/heads/release/kol-unified-qa-candidate-20261125') &&
+        github.ref == 'refs/heads/release/kol-unified-qa-candidate-20261125' ||
+        github.ref == 'refs/heads/fix/kol-owner-access-usability-20261127') &&
        github.actor == 'stvelikiy-star') ||
       (github.event_name == 'pull_request' &&
        github.repository == 'stvelikiy-star/kol-travel-platform' &&
        github.event.pull_request.head.repo.full_name == github.repository &&
-       github.head_ref == 'release/kol-unified-qa-candidate-20261125' &&
+       ((github.head_ref == 'release/kol-unified-qa-candidate-20261125' && github.event.pull_request.number == 182) || (github.head_ref == 'fix/kol-owner-access-usability-20261127' && github.event.pull_request.number == 185)) &&
        github.actor == 'stvelikiy-star')
     needs: cloud-auth-qa
     runs-on: ubuntu-latest
@@ -335,12 +339,13 @@ jobs:
     # from racing against snapshots or cleanup.
     needs: cloud-delivery-e2e
     if: >-
-      github.event_name == 'pull_request' &&
       github.repository == 'stvelikiy-star/kol-travel-platform' &&
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      github.head_ref == 'release/kol-unified-qa-candidate-20261125' &&
-      github.event.pull_request.number == 182 &&
-      github.actor == 'stvelikiy-star'
+      github.actor == 'stvelikiy-star' &&
+      ((github.event_name == 'pull_request' &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        ((github.head_ref == 'release/kol-unified-qa-candidate-20261125' && github.event.pull_request.number == 182) || (github.head_ref == 'fix/kol-owner-access-usability-20261127' && github.event.pull_request.number == 185))) ||
+       (github.event_name == 'workflow_dispatch' &&
+        github.ref == 'refs/heads/fix/kol-owner-access-usability-20261127'))
     runs-on: ubuntu-24.04
     timeout-minutes: 28
     env:
