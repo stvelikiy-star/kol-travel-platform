@@ -1,4 +1,4 @@
-import { displayOrderType } from "@/lib/i18n/status-labels";
+import { displayBusinessStatus, displayOrderType } from "@/lib/i18n/status-labels";
 import { PartnerLayout } from "@/components/layout/PartnerLayout";
 import { PartnerWarningCard } from "@/components/partner/PartnerWarningCard";
 import { BookingStatusBadge } from "@/components/status/BookingStatusBadge";
@@ -32,13 +32,13 @@ export default async function PartnerDashboardPage() {
           <Badge className="border-white/30 bg-white text-primary">KÖL · Партнёр</Badge>
           <h2 className="mt-4 text-2xl font-semibold leading-tight sm:text-3xl">Кабинет партнёра</h2>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-white/85">
-            Заказы, бронирования, каталог, доступность и операционные действия бизнеса — в одном защищённом контуре.
+            Заказы, бронирования, партнёры и доставка.
           </p>
         </div>
       </Card>
 
       {!orderResult.ok && orderResult.code !== "empty_result" ? (
-        <PartnerWarningCard description="Заказы сейчас недоступны. Данные не подменяются общим или демонстрационным каталогом." title="Заказы временно недоступны" tone="danger" />
+        <PartnerWarningCard description="Заказы недоступны." title="Заказы временно недоступны" tone="danger" />
       ) : null}
       {!bookingResult.ok ? (
         <PartnerWarningCard description="Данные бронирований сейчас недоступны. Остальные разделы кабинета продолжают работать независимо." title="Бронирования временно недоступны" tone="danger" />
@@ -48,7 +48,7 @@ export default async function PartnerDashboardPage() {
         <CardHeader>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div><CardTitle>Профиль бизнеса</CardTitle><CardDescription>Основная информация и текущий статус партнёра.</CardDescription></div>
-            <Badge variant={partner?.businessStatus === "online" ? "success" : "warning"}>{partner?.businessStatus === "online" ? "Работает" : partner?.businessStatus ?? "Недоступно"}</Badge>
+            <Badge variant={partner?.businessStatus === "online" ? "success" : "warning"}>{partner ? displayBusinessStatus(partner.businessStatus) : "Недоступно"}</Badge>
           </div>
         </CardHeader>
         <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -82,7 +82,7 @@ export default async function PartnerDashboardPage() {
         <Card className="border-primary/30">
           <CardHeader><CardTitle>Операционный статус</CardTitle><CardDescription>Быстрый контроль основных каналов продаж.</CardDescription></CardHeader>
           <CardContent className="grid gap-3 sm:grid-cols-3">
-            <Info label="Бизнес" value={partner ? (partner.businessStatus === "online" ? "Активен" : "Приостановлен") : "Недоступно"} />
+            <Info label="Бизнес" value={partner ? displayBusinessStatus(partner.businessStatus) : "Недоступно"} />
             <Info label="Заказы" value={orderResult.ok || orderResult.code === "empty_result" ? (newOrders > 0 ? "Есть в работе" : "Без очереди") : "Недоступно"} />
             <Info label="Бронирования" value={bookingResult.ok ? (activeBookings > 0 ? "Есть активные" : "Без очереди") : "Недоступно"} />
           </CardContent>
