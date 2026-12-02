@@ -54,8 +54,11 @@ export default async function OwnerPage() {
   const activeBookings = bookings.filter((booking) => !["completed", "cancelled", "rejected", "no_show"].includes(booking.status)).length;
   const orderAttention = orders.filter((order) => ["cancelled", "rejected"].includes(order.status) || order.paymentStatus === "failed").length;
   const bookingAttention = bookings.filter((booking) => ["pending", "cancelled", "rejected", "no_show"].includes(booking.status)).length;
-  const readFailures = [ordersRead, bookingsRead, partnersRead].filter((result) => !result.ok && result.code !== "empty_result").length;
-  const attention = orderAttention + bookingAttention + readFailures;
+  const unavailable = [
+    { result: ordersRead, label: "Заказы недоступны." },
+    { result: bookingsRead, label: "Брони недоступны." },
+    { result: partnersRead, label: "Партнёры недоступны." }
+  ].filter(({ result }) => !result.ok && result.code !== "empty_result");
 
   return (
     <main className="kol-workspace min-h-screen bg-linear-to-br from-slate-950 via-sky-950 to-cyan-950 text-white">
@@ -67,25 +70,18 @@ export default async function OwnerPage() {
             <div className="flex flex-wrap gap-2">
               <form action={signOutAction}><input name="next" type="hidden" value="/owner" /><button className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-surface px-4 py-2 text-sm font-semibold text-foreground shadow-xs transition hover:border-primary hover:bg-lake-light hover:text-primary" type="submit">Выйти</button></form>
               <Badge className="border-white/20 bg-white text-slate-950">KÖL · Собственник</Badge>
-              <Badge className="border-cyan-300/30 bg-cyan-300/15 text-cyan-100">Собственник</Badge>
               {previewMode ? <Badge className="border-amber-300/30 bg-amber-300/15 text-amber-100">Безопасное демо</Badge> : null}
             </div>
             <h1 className="mt-5 text-4xl font-semibold leading-tight sm:text-6xl">Бизнес KÖL — в одном экране</h1>
             <p className="mt-5 max-w-3xl text-base leading-7 text-cyan-50/80 sm:text-lg">
-              Продажи, бронирования, партнёры и сигналы внимания собраны в единой сводке. Отсюда собственник может перейти в любой ключевой операционный контур платформы.
+              Заказы, бронирования, партнёры и доставка.
             </p>
           </div>
         </section>
 
-        {!previewMode ? (
-          <section className="rounded-2xl border border-cyan-200/20 bg-cyan-100/10 p-5 text-sm leading-6 text-cyan-50/85 backdrop-blur-sm">
-            Рабочие роли не переключаются через кабинет собственника. Партнёры, курьеры и клиенты входят только под своей учётной записью — без подмены личности и обхода прав доступа.
-          </section>
-        ) : null}
-
-        {readFailures > 0 ? (
-          <section className="rounded-2xl border border-red-300/30 bg-red-300/10 p-5 text-sm leading-6 text-red-50 backdrop-blur-sm">
-            Часть операционных данных недоступна: {readFailures}. KÖL не подменяет их демонстрационными значениями и не показывает ложные нули.
+        {unavailable.length > 0 ? (
+          <section className="rounded-2xl border border-red-300/30 bg-red-300/10 p-5 text-sm leading-6 text-red-50 backdrop-blur-sm" role="status">
+            {unavailable.map(({ label }) => <p key={label}>{label}</p>)}
           </section>
         ) : null}
 
@@ -127,7 +123,7 @@ export default async function OwnerPage() {
           <OwnerList title="Партнёры" unavailable={!partnersRead.ok && partnersRead.code !== "empty_result"} items={partners.slice(0, 5).map((partner) => `${partner.title} · ${partner.location} · ${displayBusinessStatus(partner.businessStatus)}`)} />
         </section>
 
-        <section className="rounded-4xl border border-white/15 bg-white/10 p-6 backdrop-blur-sm sm:p-8">
+        {previewMode ? <section className="rounded-4xl border border-white/15 bg-white/10 p-6 backdrop-blur-sm sm:p-8">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <p className="text-sm font-semibold uppercase tracking-[0.18em] text-cyan-200">Одна экосистема</p>
@@ -136,7 +132,7 @@ export default async function OwnerPage() {
             </div>
             <Link className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-xl bg-amber-300 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg transition hover:bg-amber-200" href="/admin">Перейти в админку</Link>
           </div>
-        </section>
+        </section> : null}
       </Container>
     </main>
   );
