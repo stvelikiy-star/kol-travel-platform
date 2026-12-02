@@ -45,10 +45,6 @@ export function ClientLayout({ children, className }: ClientLayoutProps) {
               <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white/20 text-lg font-semibold">KC</div>
               <div className="mt-4"><p className="text-lg font-semibold">KÖL · Клиент</p><p className="text-sm text-white/80">Единый аккаунт путешественника</p></div>
             </div>
-            <CardContent className="space-y-3 p-4">
-              <div className="grid grid-cols-2 gap-2"><Metric label="Баллы" value="1 240" /><Metric label="Предложения" value="4" /></div>
-              <div className="rounded-md border border-warning/40 bg-warning/10 p-3 text-sm font-medium text-foreground">Режим просмотра: личные данные и операции аккаунта не записываются без реальной авторизации пользователя.</div>
-            </CardContent>
           </Card>
 
           <Card className="hidden lg:block shadow-card">
@@ -66,6 +62,5 @@ export function ClientLayout({ children, className }: ClientLayoutProps) {
   );
 }
 
-function Metric({ label, value }: { label: string; value: string }) { return <div className="rounded-md border border-border/80 bg-background/80 p-3"><p className="text-xs text-muted">{label}</p><p className="text-lg font-semibold text-primary">{value}</p></div>; }
 function isActive(pathname: string, href: string) { if (href === "/client") return pathname === href; return pathname === href || pathname.startsWith(href + "/"); }
 function DashboardLink({ active, href, label }: { active: boolean; href: string; label: string }) { return <a className={cn("inline-flex min-h-11 max-w-full shrink-0 whitespace-nowrap items-center rounded-md px-3 py-2 text-sm font-semibold transition", active ? "bg-primary text-white shadow-[0_8px_20px_rgba(15,143,140,0.22)]" : "text-muted hover:bg-lake-light hover:text-primary")} href={href}>{label}</a>; }
