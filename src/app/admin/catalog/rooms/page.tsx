@@ -17,6 +17,9 @@ type Room = {
   price_per_night: number;
   stay_id: string;
   business_id: string;
+  price_unit: string | null;
+  price_period: string | null;
+  room_availability: { date: string }[] | null;
   stays: { title: string; status: string } | { title: string; status: string }[] | null;
 };
 const demoStay = "41000000-0000-0000-0000-000000000001";
@@ -38,9 +41,14 @@ export default async function AdminRoomsPage({
   if (!db) {
     return <AdminLayout status="attention"><p role="alert">База данных временно недоступна.</p></AdminLayout>;
   }
+  const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Bishkek" }).format(new Date());
   const { data, error } = await db.from("rooms")
-    .select("id,title,status,capacity,price_per_night,stay_id,business_id,stays(title,status)")
+    .select("id,title,status,capacity,price_per_night,stay_id,business_id,price_unit:metadata->>price_unit,price_period:metadata->>price_period,stays(title,status),room_availability(date)")
     .neq("stay_id", demoStay)
+    .gte("room_availability.date", today)
+    .eq("room_availability.status", "available")
+    .gt("room_availability.available_count", 0)
+    .limit(1, { referencedTable: "room_availability" })
     .order("title")
     .limit(100);
   const rooms = (data ?? []) as Room[];
@@ -70,7 +78,9 @@ export default async function AdminRoomsPage({
             { label: "Номера", value: rooms.length },
             { label: "На проверке", value: rooms.filter(room => room.status === "under_review").length },
             { label: "Одобрено", value: rooms.filter(room => room.status === "approved").length },
-            { label: "Опубликовано", value: rooms.filter(room => room.status === "active").length }
+            { label: "Опубликовано", value: rooms.filter(room => room.status === "active").length },
+            { label: "Требуется подтверждение цены", value: rooms.filter(room => !Number.isFinite(Number(room.price_per_night)) || Number(room.price_per_night) <= 0 || Boolean(room.price_unit)).length },
+            { label: "Нет подтверждённых свободных дат", value: rooms.filter(room => Array.isArray(room.room_availability) && room.room_availability.length === 0).length }
           ].map(metric => <Card key={metric.label}><CardContent className="p-4"><p className="text-sm text-muted">{metric.label}</p><p className="text-2xl font-semibold">{metric.value}</p></CardContent></Card>)}
           <p className="text-xs text-muted sm:col-span-2 lg:col-span-4">Показаны не более 100 номеров.</p>
         </section> : null}
@@ -84,7 +94,15 @@ export default async function AdminRoomsPage({
                   <div><h3 className="font-semibold">{room.title}</h3><p className="text-sm text-muted">{stay?.title ?? "Объект не определён"}</p></div>
                   <strong className="rounded-md border px-3 py-1 text-sm">{displayBusinessStatus(room.status)}</strong>
                 </div>
-                <p className="text-sm">{room.capacity} гостей · {price} KGS/ночь {price <= 0 ? "· Требуется подтверждение цены" : "· Проверьте актуальность тарифа"}</p>
+                <div className="grid gap-2 text-sm">
+                  <p>{room.capacity} <span>гостей</span></p>
+                  {Number.isFinite(price) && price > 0 ? (
+                    <p className="font-medium">{price.toLocaleString("ru-RU")} <span>{room.price_unit === "person_per_day" ? "сом за человека в сутки" : room.price_unit ? "сом" : "сом/ночь"}</span></p>
+                  ) : <p className="font-medium text-warning">Требуется подтверждение цены</p>}
+                  {room.price_unit ? <p className="text-warning">Уточните тариф за номер перед публикацией.</p> : null}
+                  {room.price_period ? <p><span>Период тарифа</span>: {room.price_period}</p> : null}
+                  <p className={Array.isArray(room.room_availability) && room.room_availability.length === 0 ? "text-warning" : "text-muted"}>{Array.isArray(room.room_availability) ? room.room_availability.length > 0 ? "Есть подтверждённые свободные даты" : "Нет подтверждённых свободных дат" : "Данные временно недоступны."}</p>
+                </div>
                 <div className="grid gap-3 sm:grid-cols-2">
                   {(["approve", "reject", "publish", "unpublish"] as const).map(action => (
                     <form key={action} action={adminRoomLifecycleFormAction} className="space-y-2 rounded-md border p-3">
