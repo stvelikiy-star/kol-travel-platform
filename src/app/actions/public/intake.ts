@@ -1,9 +1,9 @@
 "use server";
 
-import { createHash, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomUUID } from "node:crypto";
 import { headers } from "next/headers";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { createSupabaseServiceRoleClient } from "@/lib/supabase/service-role";
+
 import { getServerSupabaseConfig } from "@/lib/supabase/types";
 import { trustedIntakeIp } from "@/lib/intake/trusted-ip";
 import { resolveIntakeHmacSecret, hashIntakeIdentifier } from "@/lib/intake/hmac-secret";
@@ -134,23 +134,28 @@ export async function submitPublicIntakeRequest(input: PublicIntakeInput): Promi
         authError.status !== 401 && authError.status !== 403) throw authError;
     const createdBy = authData.user?.id ?? null;
 
-    // The service-role credential never reaches the browser. Inserting via one
-    // transaction-scoped RPC prevents concurrent rate-limit bypasses.
+    // Sign the exact server-prepared request. The public key can call only this
+    // HMAC-verified, rate-limited RPC; no service-role key is needed in Vercel.
     stage = "atomic_rpc";
-    const service = createSupabaseServiceRoleClient();
-    const { data, error } = await service.rpc("kol_public_intake_atomic", {
-      p_id: requestId,
-      p_kind: input.kind,
-      p_title: title,
-      p_created_by: createdBy,
-      p_payload: {
+    const signedPayload = JSON.stringify({
+      signed_at_ms: Date.now(),
+      id: requestId,
+      kind: input.kind,
+      title,
+      created_by: createdBy,
+      payload: {
         ...rawPayload,
         contact: { name, phone, ...(email ? { email } : {}) },
         submitted_at: new Date().toISOString()
       },
-      p_fingerprint: fingerprint,
-      p_phone_hash: phoneHash,
-      p_ip_hash: ipHash
+      fingerprint,
+      phone_hash: phoneHash,
+      ip_hash: ipHash
+    });
+    const signature = createHmac("sha256", secret).update(signedPayload, "utf8").digest("hex");
+    const { data, error } = await userClient.rpc("kol_public_intake_signed", {
+      p_payload: signedPayload,
+      p_signature: signature
     });
     if (error) throw error;
     if (data === "rate_limited") return { ok: false, code: "rate_limited", message: m.rate };
