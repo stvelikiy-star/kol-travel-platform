@@ -12,9 +12,9 @@ const wording = {
   en: { filter:"Search by dates",stay:"Accommodation",tour:"Tours",location:"Location or name",start:"Start date",end:"Check-out date",guests:"Guests / participants",budget:"Total budget, KGS (optional)",estimate:"Estimate for selected dates, KGS",invalid:"Check dates, group size and budget. Dates must be within the next 89 days.",empty:"No matching offers in the checked catalog.",partial:"Only the checked part of the catalog is shown.", teaser:"Need a hand?", title:"KÖL assistant", welcome:"Hello! I'll help you find the right section of KÖL.", limit:"Staff only. Search published instructions and the catalogue; generative AI is not connected.", question:"Your question", submit:"Find answer", busy:"Searching…", notFound:"No answer in published materials. Contact support.", handoff:"This question needs help from a staff member.", unavailable:"Data is currently unavailable.", source:"Source", price:"Catalogue price, KGS", from:"From", date:"Next published date", noDates:"Dates are not confirmed", check:"Check dates and terms", privacy:"Do not send passwords, payment details or personal information.", caution:"Only partners can confirm prices and available dates.", close:"Close", open:"Open assistant", dismiss:"Dismiss tip", links:[["Stays","/stays"],["Tours","/tours"],["Delivery","/delivery"],["Contact","/contacts"]] }
 } as const;
 const excluded = ["/admin","/editor","/partner","/client","/courier","/owner","/team","/login","/register","/cart","/checkout","/presentation","/design-system","/account-blocked","/not-authorized"];
-export function KolVisitorAssistant({workspace=false,modelConfigured=false}:{workspace?:boolean;modelConfigured?:boolean}={}) {
+export function KolVisitorAssistant({workspace=false,modelConfigured=false,clientMode=false}:{workspace?:boolean;modelConfigured?:boolean;clientMode?:boolean}={}) {
   const path=usePathname() || "/";
-  const hidden=workspace ? !["/admin/ai","/editor/ai"].includes(path) : excluded.some(prefix => path===prefix || path.startsWith(prefix+"/"));
+  const hidden=workspace ? (clientMode ? path!=="/client" : !["/admin/ai","/editor/ai"].includes(path)) : excluded.some(prefix => path===prefix || path.startsWith(prefix+"/"));
   const [locale,setLocale]=useState<Locale>("ru");
   const [open,setOpen]=useState(false);
   const [teaser,setTeaser]=useState(false);
@@ -41,7 +41,7 @@ export function KolVisitorAssistant({workspace=false,modelConfigured=false}:{wor
     event.preventDefault();
     if(requestActive.current||question.trim().length<3)return;
     requestActive.current=true;setBusy(true);setReply(null);
-    try{const value=await askPublicAssistant(locale,question.trim(),modelConfigured&&allowModel);setReply({locale,value});}
+    try{const value=await askPublicAssistant(locale,question.trim(),!clientMode&&modelConfigured&&allowModel);setReply({locale,value});}
     catch{setReply({locale,value:{kind:"unavailable"}});}
     finally{requestActive.current=false;setBusy(false);}
   }
@@ -105,7 +105,7 @@ export function KolVisitorAssistant({workspace=false,modelConfigured=false}:{wor
         </div>}
         <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-950">{t.caution}</p>
       </div>
-      <footer className="border-t border-border px-4 py-3 text-xs leading-5 text-muted">{modelConfigured?(locale==="ru"?"Только для сотрудников. Поиск по опубликованным материалам; внешняя модель используется только с согласия.":locale==="ky"?"Кызматкерлер үчүн гана. Жарыяланган материалдар боюнча издөө; тышкы модель макулдук менен гана колдонулат.":"Staff only. Published material search; external model use requires consent."):t.limit}</footer>
+      <footer className="border-t border-border px-4 py-3 text-xs leading-5 text-muted">{clientMode?(locale==="ru"?"Поиск по опубликованным предложениям и инструкциям. Для помощи обратитесь к оператору.":locale==="ky"?"Жарыяланган сунуштар жана нускамалар боюнча издөө. Жардам үчүн операторго кайрылыңыз.":"Search published offers and guides. Contact an operator for help."): {modelConfigured?(locale==="ru"?"Только для сотрудников. Поиск по опубликованным материалам; внешняя модель используется только с согласия.":locale==="ky"?"Кызматкерлер үчүн гана. Жарыяланган материалдар боюнча издөө; тышкы модель макулдук менен гана колдонулат.":"Staff only. Published material search; external model use requires consent."):t.limit}}</footer>
     </section>}
     <div className="pointer-events-auto flex items-center justify-end gap-2">
       {teaser&&!open&&<div className="flex items-center gap-1 rounded-full border border-primary/15 bg-white px-2 py-1 shadow-lg">
