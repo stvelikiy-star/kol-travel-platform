@@ -2,7 +2,9 @@ import "server-only";
 import {selectPublishedArticle} from "@/lib/assistant/model-retrieval";
 import {isSupabaseMode} from "@/lib/data/data-source";
 import {createSupabaseServerClient} from "@/lib/supabase/server";
-import {isAssistantStaffSearchEnabled} from "@/lib/assistant/preview-gate";
+import {isAssistantStaffSearchEnabled,isAssistantClientSearchEnabled} from "@/lib/assistant/preview-gate";
+import {requireRole} from "@/lib/auth/roles";
+import {createSupabaseServiceRoleClient} from "@/lib/supabase/service-role";
 import {getPublicStaysReadResult} from "@/lib/data/public-stays-read";
 import {getPublicToursReadResult} from "@/lib/data/public-tours-read";
 import {getPublicFoodReadResult} from "@/lib/data/public-catalog-read";
@@ -33,13 +35,18 @@ const guideQuestion=/(^(?:как|что такое|кантип|эмне|how|wha
 const safePrice=(v:number)=>Number.isFinite(v)&&v>0?v:null;
 const live=(r:{source:string;ok:boolean;code?:string})=>r.source==="supabase"&&(r.ok||r.code==="empty_result");
 const today=()=>new Date(Date.now()+6*60*60*1000).toISOString().slice(0,10);
-export async function findPublicAssistantReply(locale:AssistantLocale,question:string,allowModel=false):Promise<AssistantReply>{
+type SearchScope="staff"|"client";
+async function authorizedSearch(scope:SearchScope):Promise<boolean>{
+ if(scope==="client")return isAssistantClientSearchEnabled()&&(await requireRole(["client"])).ok;
+ return scope==="staff"&&isAssistantStaffSearchEnabled()&&(await requireRole(["super_admin","content_manager"])).ok;
+}
+export async function findPublicAssistantReply(locale:AssistantLocale,question:string,allowModel=false,scope:SearchScope="staff"):Promise<AssistantReply>{
  if(!["ru","ky","en"].includes(locale)||typeof question!=="string"||question.length>240||question.trim().length<3)return {kind:"not_found"};
- if(!isAssistantStaffSearchEnabled()||!isSupabaseMode())return {kind:"unavailable"};
+ if(!isSupabaseMode()||!await authorizedSearch(scope))return {kind:"unavailable"};
  if(sensitive.test(question)||privateData.test(question))return {kind:"handoff"};
  const query=question.trim();
  try{
-  const db=await createSupabaseServerClient();if(!db)return {kind:"unavailable"};
+  const db=scope==="client"?createSupabaseServiceRoleClient():await createSupabaseServerClient();if(!db)return {kind:"unavailable"};
   const {data,error}=await db.from("kol_ai_materials_v1").select("material_key,title,body,source_url,locale,audience,status,kind,priority")
     .eq("locale",locale).eq("audience","public").eq("status","published").in("kind",["faq","script","guide","policy"])
     .order("priority",{ascending:true}).limit(100);
@@ -88,7 +95,7 @@ export async function findPublicAssistantReply(locale:AssistantLocale,question:s
    return {kind:"not_found"};
   }
   if(ranked.length)return articles();
-  if(allowModel===true){
+  if(scope==="staff"&&allowModel===true){
    const index=await selectPublishedArticle(query,locale,publicRows);
    if(index!==null){const r=publicRows[index];return {kind:"knowledge",articles:[{title:r.title,body:r.body,source:safeSource(r.source_url)}]};}
   }
@@ -104,8 +111,8 @@ function day(value:unknown):number|null{
  return Number.isFinite(ms)&&new Date(ms).toISOString().slice(0,10)===value?ms:null;
 }
 const cents=(n:number)=>Number.isFinite(n)&&n>0&&n<=1e9?Math.round(n*100):null;
-export async function findAssistantAvailability(criteria:AssistantCriteria):Promise<AssistantReply>{
- if(!isAssistantStaffSearchEnabled()||!isSupabaseMode())return {kind:"unavailable"};
+export async function findAssistantAvailability(criteria:AssistantCriteria,scope:SearchScope="staff"):Promise<AssistantReply>{
+ if(!isSupabaseMode()||!await authorizedSearch(scope))return {kind:"unavailable"};
  if(!criteria||!["stay","tour"].includes(criteria.kind)||typeof criteria.location!=="string"||criteria.location.length>80||
     !Number.isSafeInteger(criteria.guests)||criteria.guests<1||criteria.guests>100||
     (criteria.budget!==null&&(typeof criteria.budget!=="number"||cents(criteria.budget)===null)))return {kind:"invalid_criteria"};
