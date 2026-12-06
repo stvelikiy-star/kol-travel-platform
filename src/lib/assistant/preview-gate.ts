@@ -18,3 +18,12 @@ export function isAssistantStaffSearchEnabled(): boolean {
     process.env.KOL_ASSISTANT_STAFF_LIVE_ENABLED === "true" &&
     process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "") === "https://sggajelagfonzpovnsiz.supabase.co";
 }
+
+
+// Client search is enabled independently and still requires an authenticated client.
+export function isAssistantClientSearchEnabled():boolean {
+ if(isAssistantPreviewEnabled()&&process.env.KOL_ASSISTANT_CLIENT_PREVIEW_ENABLED==="true")return true;
+ return isSupabaseMode() && process.env.VERCEL_ENV==="production" &&
+  process.env.KOL_ASSISTANT_CLIENT_SEARCH_ENABLED==="true" &&
+  process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/,"")==="https://sggajelagfonzpovnsiz.supabase.co";
+}
