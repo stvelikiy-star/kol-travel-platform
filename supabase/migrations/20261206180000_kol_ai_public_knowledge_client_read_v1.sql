@@ -10,7 +10,7 @@ create policy kol_ai_materials_published_public_read_client_v1
   for select
   to authenticated
   using (
-    (select public.kol_active_actor_v1())
+    auth.uid() is not null
     and audience = 'public'
     and status = 'published'
   );
