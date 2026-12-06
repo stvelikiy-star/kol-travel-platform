@@ -8,5 +8,5 @@ export function validPublicAuthEmail(email:string):boolean{
  return email.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 export function selfRegistrationAvailable(environment:string):boolean{
- return environment!=="production";
+ return environment!=="production"||process.env.KOL_CLIENT_SELF_REGISTRATION_ENABLED==="true";
 }
