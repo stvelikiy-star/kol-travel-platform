@@ -44,7 +44,7 @@ export async function GET(request: Request) {
     return NextResponse.redirect(new URL(next, url));
   }
 
-  // A previously issued link must not bypass manual-only registration.
+  // A previously issued link must not bypass the Production registration flag.
   if(!selfRegistrationAvailable(getDeploymentEnvironment())){
     (await cookies()).delete(onboardingCookie);
     return NextResponse.redirect(new URL("/profile-required",url));
