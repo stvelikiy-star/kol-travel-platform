@@ -152,7 +152,7 @@ export async function submitPublicIntakeRequest(input: PublicIntakeInput): Promi
       phone_hash: phoneHash,
       ip_hash: ipHash
     });
-    const signature = createHmac("sha256", secret).update(signedPayload, "utf8").digest("hex");
+    const signature = createHmac("sha256", secret).update("kol_public_intake_v1:" + signedPayload, "utf8").digest("hex");
     const { data, error } = await userClient.rpc("kol_public_intake_signed", {
       p_payload: signedPayload,
       p_signature: signature
