@@ -19,7 +19,7 @@ function registerRedirect(params: Record<string, string>): never {
 }
 
 export async function requestClientAccessAction(formData: FormData) {
-  // Initial release uses manual requests; self-registration is not approved.
+  // Self-registration requires an explicit Production feature flag; manual requests remain available while it is disabled.
   if(!selfRegistrationAvailable(getDeploymentEnvironment()))registerRedirect({error:"unavailable"});
   const fullName = clean(formData.get("fullName"), 120);
   const phone = clean(formData.get("phone"), 40);
