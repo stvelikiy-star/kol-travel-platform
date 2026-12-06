@@ -4,7 +4,6 @@ import {isSupabaseMode} from "@/lib/data/data-source";
 import {createSupabaseServerClient} from "@/lib/supabase/server";
 import {isAssistantStaffSearchEnabled,isAssistantClientSearchEnabled} from "@/lib/assistant/preview-gate";
 import {requireRole} from "@/lib/auth/roles";
-import {createSupabaseServiceRoleClient} from "@/lib/supabase/service-role";
 import {getPublicStaysReadResult} from "@/lib/data/public-stays-read";
 import {getPublicToursReadResult} from "@/lib/data/public-tours-read";
 import {getPublicFoodReadResult} from "@/lib/data/public-catalog-read";
@@ -46,7 +45,7 @@ export async function findPublicAssistantReply(locale:AssistantLocale,question:s
  if(sensitive.test(question)||privateData.test(question))return {kind:"handoff"};
  const query=question.trim();
  try{
-  const db=scope==="client"?createSupabaseServiceRoleClient():await createSupabaseServerClient();if(!db)return {kind:"unavailable"};
+  const db=await createSupabaseServerClient();if(!db)return {kind:"unavailable"};
   const {data,error}=await db.from("kol_ai_materials_v1").select("material_key,title,body,source_url,locale,audience,status,kind,priority")
     .eq("locale",locale).eq("audience","public").eq("status","published").in("kind",["faq","script","guide","policy"])
     .order("priority",{ascending:true}).limit(100);
