@@ -28,7 +28,7 @@ begin
     raise exception 'intake signing secret unavailable' using errcode = '55000';
   end if;
 
-  v_expected := pg_catalog.encode(extensions.hmac(p_payload, v_secret, 'sha256'), 'hex');
+  v_expected := pg_catalog.encode(extensions.hmac('kol_public_intake_v1:' || p_payload, v_secret, 'sha256'), 'hex');
   if v_expected <> p_signature then
     raise exception 'invalid intake signature' using errcode = '42501';
   end if;
