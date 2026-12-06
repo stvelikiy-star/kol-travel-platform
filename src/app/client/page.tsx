@@ -40,7 +40,7 @@ export default async function ClientCabinetPage() {
       </Card>
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Активные заказы" value={activeOrders.length} hint="Еда и магазин" />
+        <StatCard label="Активные заказы" value={ordersRead.ok || ordersRead.code === "empty_result" ? activeOrders.length : "—"} hint="Еда и магазин" />
         <StatCard label="Активные брони" value={bookingsRead.ok || bookingsRead.code === "empty_result" ? activeBookings.length : "—"} hint="Туры и жильё" />
         <StatCard label="Баллы" value={loyaltyValue} hint="Программа лояльности" />
         <StatCard label="Избранное" value={favoritesValue} hint="Сохранённые предложения" />
@@ -106,7 +106,7 @@ export default async function ClientCabinetPage() {
             ))}
             {orders.length === 0 ? (
               <div className="rounded-lg border border-dashed border-border bg-background p-5 text-sm text-muted">
-                {ordersRead.ok ? "Заказов пока нет." : "Заказы сейчас временно недоступны."}
+                {ordersRead.ok || ordersRead.code === "empty_result" ? "Заказов пока нет." : "Заказы сейчас временно недоступны."}
               </div>
             ) : null}
           </CardContent>
