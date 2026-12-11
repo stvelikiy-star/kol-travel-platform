@@ -16,7 +16,7 @@ declare
   v_signed_at_ms bigint;
 begin
   if p_payload is null or pg_catalog.octet_length(p_payload) > 12000
-     or p_signature !~ '^[0-9a-f]{64}$' then
+     or p_signature is null or p_signature !~ '^[0-9a-f]{64}$' then
     raise exception 'invalid signed intake request' using errcode = '22023';
   end if;
 
@@ -29,7 +29,7 @@ begin
   end if;
 
   v_expected := pg_catalog.encode(extensions.hmac('kol_public_intake_v1:' || p_payload, v_secret, 'sha256'), 'hex');
-  if v_expected <> p_signature then
+  if v_expected is distinct from p_signature then
     raise exception 'invalid intake signature' using errcode = '42501';
   end if;
 
