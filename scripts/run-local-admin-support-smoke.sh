@@ -104,14 +104,14 @@ psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206150500_kol_p
 psql "$DB_URL" -X -v ON_ERROR_STOP=1 -v intake_key="$KOL_INTAKE_IP_HMAC_KEY" >/dev/null <<'SQL'
 select vault.create_secret(:'intake_key', 'kol_public_intake_hmac_v1', 'Disposable Admin Support runtime only')
 where not exists (select 1 from vault.secrets where name = 'kol_public_intake_hmac_v1');
-do $
+do $null_signature$
 begin
   perform public.kol_public_intake_signed('{}', null);
   raise exception 'NULL signature unexpectedly accepted';
 exception when sqlstate '22023' then
   null;
-end
-$;
+end;
+$null_signature$;
 SQL
 
 psql "$DB_URL" -X -v ON_ERROR_STOP=1 -c "NOTIFY pgrst, 'reload schema'" >/dev/null
