@@ -97,6 +97,23 @@ psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/schema/032_admin_confirm_intake
 # 033 must be present before the same-ticket anonymous browser intake test.
 psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/schema/033_public_intake_atomic_rate_limit_DRAFT_NOT_APPLIED.sql >/dev/null
 psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/schema/033_public_intake_atomic_rate_limit_VERIFY.sql >/dev/null
+
+# Signed intake must be installed in this disposable database too (PR #202).
+psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206150500_kol_public_intake_signed_rpc_v1.sql >/dev/null
+# Pass the local-only key as a quoted psql variable, never interpolate SQL.
+psql "$DB_URL" -X -v ON_ERROR_STOP=1 -v intake_key="$KOL_INTAKE_IP_HMAC_KEY" >/dev/null <<'SQL'
+select vault.create_secret(:'intake_key', 'kol_public_intake_hmac_v1', 'Disposable Admin Support runtime only')
+where not exists (select 1 from vault.secrets where name = 'kol_public_intake_hmac_v1');
+do $null_signature$
+begin
+  perform public.kol_public_intake_signed('{}', null);
+  raise exception 'NULL signature unexpectedly accepted';
+exception when sqlstate '22023' then
+  null;
+end;
+$null_signature$;
+SQL
+
 psql "$DB_URL" -X -v ON_ERROR_STOP=1 -c "NOTIFY pgrst, 'reload schema'" >/dev/null
 psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/staging/032_same_order_delivery_isolated_TEST.sql >/dev/null
 psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/schema/022_admin_support_lifecycle_VERIFY.sql >/dev/null
