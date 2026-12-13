@@ -23,6 +23,10 @@ export NEXT_PUBLIC_SUPABASE_ANON_KEY="$PUBLIC_KEY"
 # Isolated loopback-only QA: Next receives x-forwarded-for from its own local listener.
 # Never enable this trust setting on an untrusted production ingress.
 export KOL_INTAKE_TRUSTED_IP_HEADER="x-forwarded-for"
+# The disposable runtime uses the same HMAC value in the app and Vault.
+# This fixed value is local-only and is never used for Preview or Production.
+export KOL_INTAKE_IP_HMAC_KEY="kol-public-intake-local-only-2026-5f9e2d781c43"
+psql "$LOCAL_DB_URL" -X -v ON_ERROR_STOP=1 -c "select vault.create_secret('$KOL_INTAKE_IP_HMAC_KEY', 'kol_public_intake_hmac_v1', 'Disposable local intake runtime only') where not exists (select 1 from vault.secrets where name = 'kol_public_intake_hmac_v1');"
 
 APP_PID=""
 AUTH_APP_PID=""

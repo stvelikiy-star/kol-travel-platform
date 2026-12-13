@@ -16,7 +16,7 @@ const exemptions = new Map([
   ["accountSecurity.ts:requestAccountPasswordReset", /supabase\.auth\.resetPasswordForEmail\s*\(email,\s*\{redirectTo:\s*callback\}\)/],
   ["auth.ts:signOutAction", /signOut\s*\(/],
   ["client/onboarding.ts:requestClientAccessAction", /signInWithOtp\s*\(/],
-  ["public/intake.ts:submitPublicIntakeRequest", /\.rpc\s*\(\s*["']kol_public_intake_atomic["']/]
+  ["public/intake.ts:submitPublicIntakeRequest", /\.rpc\s*\(\s*["']kol_public_intake_signed["']/]
 ]);
 
 function walk(dir) {
@@ -68,7 +68,7 @@ function audit(file) {
       const exemption = exemptions.get(id);
       if (exemption) {
         if (!exemption.test(code)) failures.push(id + " missing audited public/auth entrypoint contract");
-        if (relative === "public/intake.ts" && (!source.includes("trustedIntakeIp(await headers(), process.env.KOL_INTAKE_TRUSTED_IP_HEADER)") || !source.includes("formStartedAt"))) {
+        if (relative === "public/intake.ts" && (!source.includes("trustedIntakeIp(await headers(), process.env.KOL_INTAKE_TRUSTED_IP_HEADER)") || !source.includes("formStartedAt") || !source.includes('createHmac("sha256", secret).update("kol_public_intake_v1:" + signedPayload') || !/p_signature:\s*signature/.test(source))) {
           failures.push(id + " missing bot/IP guard");
         }
         continue;
