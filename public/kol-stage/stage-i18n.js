@@ -33,6 +33,17 @@
     ky:["Эмнени көрсөтүү керек","КӨЛ — турак жай, турлар, жеткирүү жана трансфер.","Мейманканалар","Турлар","Жеткирүү","Трансфер"],
     en:["What to enter","KÖL — stays, tours, delivery and transfers.","Hotels","Tours","Delivery","Transfers"]
   };
+  var staticAria = [
+    ["#top","Направления КӨЛ"],
+    ["#stage-panel","Что нужно указать"],
+    [".sn-thumbs","Выбор сцены"],
+    ["#sn-prev","Предыдущая сцена"],
+    ["#sn-next","Следующая сцена"]
+  ];
+  var staticAriaTexts = {
+    ky:["КӨЛдүн багыттары","Эмнени көрсөтүү керек","Көрүнүштү тандоо","Мурунку көрүнүш","Кийинки көрүнүш"],
+    en:["KÖL destinations","What to enter","Choose a scene","Previous scene","Next scene"]
+  };
   function safeText(text) { return String(text).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]}); }
   function render() {
     var idx=stage.state.index;
@@ -58,6 +69,10 @@
       })}
     });
     staticOriginals.forEach(function(pair,i){var node=document.querySelector(pair[0]);if(node)node.textContent=locale==="ru"?pair[1]:staticTexts[locale][i]});
+    staticAria.forEach(function(pair,i){var node=document.querySelector(pair[0]);if(node)node.setAttribute("aria-label",locale==="ru"?pair[1]:staticAriaTexts[locale][i])});
+    document.querySelectorAll(".thumb[data-i]").forEach(function(node,i){
+      node.setAttribute("aria-label",(locale==="ru"?"Показать сцену ":"Show scene ").replace("Show scene ",locale==="ky"?"Көрүнүштү көрсөтүү ":"Show scene ")+(i+1)+(locale==="ru"?" из 4: ":" / 4: ")+(locale==="ru"?originals[i].label:translated[locale][i].label));
+    });
     if(!stage.state.running)render();
   }
   window.addEventListener("message",function(event){
