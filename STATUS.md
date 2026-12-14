@@ -11,7 +11,7 @@ Release decision: **NO-GO for public/commercial launch**. No Production change m
 - PR #203 remains in progress and was not modified.
 - Main combined status at inspection returned Vercel success only. Complete CI workflow/run inventory for main: **НЕ ПРОВЕРЕНО**.
 - Main combined status at current check: Vercel success only. Complete main workflow inventory: **НЕ ПРОВЕРЕНО**.
-- On SHA `71ce46224bddd3f4a7355e038db24733cb405f34`, 14 PR workflows were observed: 2 completed success and 12 in progress. This is not final SHA proof. Latest branch SHA `54930d5a7ff5ad73f21c45f9e1039b202b157ec3` full workflow status: **НЕ ПРОВЕРЕНО**.
+- Candidate SHA `cfc2e1b758819fd71ccf37eea0b03027eb42ab1e`: KOL CI run **49236861151** / workflow #1752 completed success; `check:release-source` step #30 success. 13 of 14 observed PR workflows completed success. Visual QA run **49236861160** remained pending at the last check. Other successful runs: Infrastructure 49236861333; Migration Proof 49236861192; Local Supabase 49236861142; Client Support 49236861168; Partner Catalog 49236861250; Admin Catalog Governance 49236861158; Admin Support 49236861123; Client Profile 49236861291; Ubuntu Docker 49236861120; Public Flows 49236861144; Live Backup Restore Rehearsal 49236861128; Production Encrypted Backup and Independent Restore 49236861167. For both backup workflows, production-specific jobs were skipped; no Production backup/recovery occurred.
 - On this branch, all 58 external action references across 16 workflows are pinned to verified full commit SHAs with version comments. All 16 workflows have explicit permissions. Three `packages: read` scopes are used by workflows that authenticate to GHCR; no workflow permission changes were made. Workflow logic is unchanged. Exact candidate CI for these changes: **НЕ ПРОВЕРЕНО**.
 
 ## Production state
@@ -49,4 +49,4 @@ Source project documents: `docs/KOL_COMPLETION_REPORT_20261201.md`, `docs/KOL_GA
 - Any deletion/closure of branches or PRs, including the owner review of the proposed branch cleanup.
 
 ## Next step
-Wait for candidate workflows on the exact head; use the full `check:release-source` CI result as release-source evidence. Resolve any genuine CI failure on this same branch with a focused contract test (RED/GREEN), while keeping migrations, browser/live acceptance, and owner decisions marked **НЕ ПРОВЕРЕНО** where evidence is absent.
+Wait for Visual QA run 49236861160 to complete. Then rerun the status check on the final PR head. If Visual QA is successful, preserve this evidence and keep the PR Draft pending owner review; no merge, cleanup, live acceptance, or Production action is authorized.
