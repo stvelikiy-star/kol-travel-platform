@@ -6,9 +6,11 @@ Base at branch creation: `main` — `e083dd60b6a5084373b91cfd9bf0e0851b64b92f`
 Release decision: **NO-GO for public/commercial launch**. No Production change made.
 
 ## Development line
-- Required candidate branch created from the recorded `main` head.
-- PR: not yet created; it must be Draft. PR #203 is in progress and is not modified.
-- Main combined status at inspection: Vercel success only was returned by the available commit-status endpoint. Complete CI workflow/run inventory for this head: **НЕ ПРОВЕРЕНО**.
+- Candidate branch created from the recorded `main` head.
+- Draft PR #204: https://github.com/stvelikiy-star/kol-travel-platform/pull/204
+- PR #203 remains in progress and was not modified.
+- Main combined status at inspection returned Vercel success only. Complete CI workflow/run inventory for main: **НЕ ПРОВЕРЕНО**.
+- Candidate SHA `4cff426a6e58f844dee74edca11ddc8d478fa3b6`: no pull-request workflow runs were returned at inspection. Candidate CI: **НЕ ПРОВЕРЕНО**.
 
 ## Production state
 Source project documents: `docs/KOL_COMPLETION_REPORT_20261201.md`, `docs/KOL_GAP_REGISTER_20261201.md`, and `docs/KOL_OWNER_CUTOVER_RUNBOOK_20261201.md`. These are dated 2026-12-01, so their operational statements are historical unless rechecked.
@@ -36,4 +38,4 @@ Source project documents: `docs/KOL_COMPLETION_REPORT_20261201.md`, `docs/KOL_GA
 - Any deletion/closure of branches or PRs, including the owner review of the proposed branch cleanup.
 
 ## Next step
-Read and classify the remaining OPEN gap-register items against the explicit owner restrictions. First obtain a safe source checkout or exact file access needed for targeted code/test work. Then make only isolated code-and-test fixes on this candidate branch, pin external Actions without changing workflow logic, and run required audits/checks on the exact final SHA. Keep all results marked **НЕ ПРОВЕРЕНО** until evidenced by CI run IDs.
+A repository checkout is not present in the current execution environment, and GitHub CLI is unauthenticated. Resume only when source checkout/file access is available: classify remaining OPEN gaps, pin external Actions without changing workflow logic, run npm audits, and make isolated code/test fixes. Then run required checks on exact final SHA and record results with CI run IDs. Keep all results marked **НЕ ПРОВЕРЕНО** until evidenced.
