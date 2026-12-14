@@ -11,7 +11,7 @@ Release decision: **NO-GO for public/commercial launch**. No Production change m
 - PR #203 remains in progress and was not modified.
 - Main combined status at inspection returned Vercel success only. Complete CI workflow/run inventory for main: **НЕ ПРОВЕРЕНО**.
 - Main combined status at current check: Vercel success only. Complete main workflow inventory: **НЕ ПРОВЕРЕНО**.
-- Latest branch inventory commit (before its follow-up status record): `71ce46224bddd3f4a7355e038db24733cb405f34`; 14 PR workflows observed, 2 completed success and 12 still in progress at observation. Final CI: **НЕ ПРОВЕРЕНО**.
+- On SHA `71ce46224bddd3f4a7355e038db24733cb405f34`, 14 PR workflows were observed: 2 completed success and 12 in progress. This is not final SHA proof. Latest branch SHA `54930d5a7ff5ad73f21c45f9e1039b202b157ec3` full workflow status: **НЕ ПРОВЕРЕНО**.
 - On this branch, all 58 external action references across 16 workflows are pinned to verified full commit SHAs with version comments. All 16 workflows have explicit permissions. Three `packages: read` scopes are used by workflows that authenticate to GHCR; no workflow permission changes were made. Workflow logic is unchanged. Exact candidate CI for these changes: **НЕ ПРОВЕРЕНО**.
 
 ## Production state
