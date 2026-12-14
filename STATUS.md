@@ -45,7 +45,7 @@ Source project documents: `docs/KOL_COMPLETION_REPORT_20261201.md`, `docs/KOL_GA
 - Read-only Supabase journals: Production has 23 migration records; Test has 51. The `main` tree has 16 versioned SQL migration files.
 - Exact version+name matches against `main`: Production 1/16; Test 10/16. This confirms drift in recorded identities; it does not by itself prove missing schema changes because semantic SQL equivalence has not been checked.
 - Existing persistent replay proof requires the historical 54-table / 17-record baseline. The live backup/restore rehearsal supports older 56/21 and 69–72 table baselines. Neither gate matches the currently observed journals.
-- Current migration replay against a restored disposable copy: **НЕ ПРОВЕРЕНО**. No hosted migration was applied. This execution workspace has no local repository checkout, so code changes and local replay were not made.
+- Current migration replay against a restored disposable copy: **НЕ ПРОВЕРЕНО**. The local checkout is restored; `main` is at `3256cab510407ce7fb0bf9d3e5943548dabb650d`. The existing `scripts/qa-disposable-restored-migration-plan.mjs` requires the exact historical 17-record ledger and records a 42-step expected plan, while the checked-in staging manifest contains 44 steps. The latest recorded read-only journals have 23 Production and 51 Test records, but their exact version+name rows and a current restored-copy proof are not present in this workspace. `scripts/qa-kol-persistent-migrations.py` also requires a matching imported-baseline proof. No current baseline was available; no SQL was executed and no hosted migration was applied.
 
 ## Open points from the gap register
 - Migration manifest static packaging: PASS (`check:staging-package`). Disposable SQL/RPC/ACL execution and replay of all later migrations: **НЕ ПРОВЕРЕНО**.
@@ -81,4 +81,4 @@ Source project documents: `docs/KOL_COMPLETION_REPORT_20261201.md`, `docs/KOL_GA
 - Merge of any future status-only PR requires separate written approval.
 
 ## Next step
-Restore a local checkout of the repository, reconcile migration SQL identities against both journals, update the isolated replay gate for the current baseline, and prove replay on a disposable copy. Keep the next status-only PR Draft pending separate written merge approval. Keep payments disabled and Production data/settings unchanged. The NO-GO decision remains until required Production evidence and owner decisions are resolved.
+Obtain the exact version+name rows for the current Production and Test journals and a verified current backup restored into an isolated disposable database. Reconcile every identity against repository SQL and hashes; only then update the replay gate and run the replay. Keep PR #209 Draft pending separate written merge approval. Keep payments disabled and Production data/settings unchanged. The NO-GO decision remains until required Production evidence and owner decisions are resolved.
