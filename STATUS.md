@@ -9,10 +9,9 @@ Release decision: **NO-GO for public/commercial launch**. No Production change m
 - Candidate branch created from the recorded `main` head.
 - Draft PR #204: https://github.com/stvelikiy-star/kol-travel-platform/pull/204
 - PR #203 remains in progress and was not modified.
-- Main combined status at inspection returned Vercel success only. Complete CI workflow/run inventory for main: **НЕ ПРОВЕРЕНО**.
 - Main combined status at current check: Vercel success only. Complete main workflow inventory: **НЕ ПРОВЕРЕНО**.
-- Candidate SHA `cfc2e1b758819fd71ccf37eea0b03027eb42ab1e`: KOL CI run **49236861151** / workflow #1752 completed success; `check:release-source` step #30 success. 13 of 14 observed PR workflows completed success. Visual QA run **49236861160** remained pending at the last check. Other successful runs: Infrastructure 49236861333; Migration Proof 49236861192; Local Supabase 49236861142; Client Support 49236861168; Partner Catalog 49236861250; Admin Catalog Governance 49236861158; Admin Support 49236861123; Client Profile 49236861291; Ubuntu Docker 49236861120; Public Flows 49236861144; Live Backup Restore Rehearsal 49236861128; Production Encrypted Backup and Independent Restore 49236861167. For both backup workflows, production-specific jobs were skipped; no Production backup/recovery occurred.
-- On this branch, all 58 external action references across 16 workflows are pinned to verified full commit SHAs with version comments. All 16 workflows have explicit permissions. Three `packages: read` scopes are used by workflows that authenticate to GHCR; no workflow permission changes were made. Workflow logic is unchanged. Exact candidate CI for these changes: **НЕ ПРОВЕРЕНО**.
+- Candidate SHA `764a339a6327918ec70a9fe3ad12f2a605290882`: KOL CI run **49237706433** / workflow #1753 completed success; step `Run complete release-source aggregate gate` #30 PASS. All 14 PR workflows completed success. Visual QA run **49237706512** / workflow #1522 passed desktop/mobile booking QA and static RU/KG/EN route matrix; authorized-design screenshots and public launch page captures were skipped. Production-specific backup/recovery jobs were skipped; no Production backup/recovery occurred. Other workflows passed: Migration Proof 49237706685; Admin Support 49237706501; Partner Catalog 49237706418; Client Profile 49237706421; Client Support 49237706497; Admin Catalog Governance 49237706494; Local Supabase 49237706440; Ubuntu Docker 49237706426; Persistent Infrastructure 49237706513; Public Flows 49237706402; Live Backup Restore Rehearsal 49237706499; Production Encrypted Backup contract 49237706493.
+- On this branch, all 58 external action references across 16 workflows are pinned to verified full commit SHAs with version comments. All 16 workflows have explicit permissions. Three `packages: read` scopes are used by workflows that authenticate to GHCR; no workflow permission changes were made. Workflow logic is unchanged. The exact-head CI result is recorded above.
 
 ## Production state
 Source project documents: `docs/KOL_COMPLETION_REPORT_20261201.md`, `docs/KOL_GAP_REGISTER_20261201.md`, and `docs/KOL_OWNER_CUTOVER_RUNBOOK_20261201.md`. These are dated 2026-12-01, so their operational statements are historical unless rechecked.
@@ -26,7 +25,7 @@ Source project documents: `docs/KOL_COMPLETION_REPORT_20261201.md`, `docs/KOL_GA
 - `npm run check:deployment-env:selftest`: PASS; all reported scenarios passed, including production gate, project URL/key, and HMAC checks.
 - `npm run check:action-auth`: PASS; 56 source files, 123 exported actions, 0 failures; managed role policy PASS.
 - `npm run check:release-behavior`: PASS, 102 tests / 0 failures. Covers release guards, trusted trigger, CSP behavior, unavailable finance data, model privacy, public auth responses, and health-check contract.
-- `node scripts/qa-i18n-route-matrix.mjs`: NOT VERIFIED; local run stopped because `playwright` is not installed or declared in the package. Current visual/browser CI remains pending.
+- The direct local `node scripts/qa-i18n-route-matrix.mjs` attempt could not load Playwright (not installed/declared); the exact-head Visual QA workflow installed its isolated browser dependency and passed the route matrix (run 49237706512). Native/legal Kyrgyz review remains **НЕ ПРОВЕРЕНО**.
 - No new code defect was identified from these focused checks; existing contracts were exercised, not rewritten. Historical RED/GREEN notes are not re-claimed as new runs.
 
 ## Open points from the gap register
@@ -34,8 +33,8 @@ Source project documents: `docs/KOL_COMPLETION_REPORT_20261201.md`, `docs/KOL_GA
 - Latest independent Production recovery, including data and Storage objects: **НЕ ПРОВЕРЕНО**.
 - Production multi-role JWT acceptance and cross-role order/delivery flow: **НЕ ПРОВЕРЕНО**.
 - Intake live write, operator visibility, replay/conflict handling and cleanup of the exact test record: **НЕ ПРОВЕРЕНО**.
-- Full dependency vulnerability audit: 0 advisories on SHA `54930d5a7ff5ad73f21c45f9e1039b202b157ec3`; complete license/base-image evidence and final exact-head release CI: **НЕ ПРОВЕРЕНО**.
-- RU/KG/EN browser matrix, mobile/native acceptance and legal/native Kyrgyz review: **НЕ ПРОВЕРЕНО** (local matrix could not load Playwright).
+- Production and full dependency audits: 0 advisories on SHA `54930d5a7ff5ad73f21c45f9e1039b202b157ec3`. The exact-head release-source check passed in run 49237706433. Full license/base-image evidence: **НЕ ПРОВЕРЕНО**.
+- RU/KG/EN static route matrix and desktop/mobile booking QA: PASS in Visual QA run 49237706512. Native device testing and legal/native Kyrgyz review: **НЕ ПРОВЕРЕНО**.
 - Historical register includes many SQL ledger/source mismatches. Do not apply or edit hosted migrations as part of this work.
 - Branch cleanup preparation completed for 134 pre-existing branches: 59 merged-PR branches, 2 ancestors of main, 54 closed-unmerged PR branches, 10 without PR, and 9 open-PR branches. Details and owner recommendations: `docs/branch-cleanup-20261214.md`. Nothing was deleted or closed.
 
@@ -49,4 +48,4 @@ Source project documents: `docs/KOL_COMPLETION_REPORT_20261201.md`, `docs/KOL_GA
 - Any deletion/closure of branches or PRs, including the owner review of the proposed branch cleanup.
 
 ## Next step
-Wait for Visual QA run 49236861160 to complete. Then rerun the status check on the final PR head. If Visual QA is successful, preserve this evidence and keep the PR Draft pending owner review; no merge, cleanup, live acceptance, or Production action is authorized.
+Candidate checks are complete. Keep PR #204 Draft for owner review. Any merge, branch cleanup, live acceptance, or Production action remains gated by the owner decisions above; do not treat CI success as a GO decision.
