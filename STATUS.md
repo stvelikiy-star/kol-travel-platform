@@ -2,8 +2,8 @@
 
 Updated: 2026-12-14 (Asia/Bishkek)
 Development line: `main`
-Latest merge: PR #207 — `deb698723adae1fcf20b918023a2147a29e1f6a2`
-Previous merge: PR #206 — `247c491fdb4f8031dda71f2c5325415f1d34b80a`
+Latest merge: PR #208 — `3256cab510407ce7fb0bf9d3e5943548dabb650d`
+Previous merge: PR #207 — `deb698723adae1fcf20b918023a2147a29e1f6a2`
 Release decision: **NO-GO for public/commercial launch**. No Production change was made by this work.
 
 ## Development and CI
@@ -19,7 +19,8 @@ Release decision: **NO-GO for public/commercial launch**. No Production change w
 - PR #207 changed only this file and merged after separate written approval. Head SHA `2d48a5a84d846c8514bdfe4be52195289d71f475`; all 12 triggered PR workflows succeeded, including KOL CI **49280978447**, Visual QA **49280978471**, and Vercel staging.
 - Visual QA run **49280978471** initially failed before tests because the hosted runner received HTTP 403 fetching the Microsoft Ubuntu package index. Rerun passed. Workflow definitions and checks were unchanged.
 - On PR #207 merge commit `deb698723adae1fcf20b918023a2147a29e1f6a2`, KOL CI **49286252360** and Persistent Infrastructure **49286252417** passed; Vercel staging status succeeded.
-- This is a status-only follow-up commit. Exact-head CI is required before the update is considered ready; merge requires separate written approval.
+- PR #208 was a status-only follow-up; this update also records its post-merge checks. Future status-only updates require exact-head CI and separate written approval before merge.
+- On PR #208 merge commit `3256cab510407ce7fb0bf9d3e5943548dabb650d`, KOL CI #1773 / run **49330551633** and Persistent Infrastructure #663 / run **49330551752** passed. Vercel status succeeded. `authorized-visual-qa`, `cloud-auth-qa`, and `cloud-delivery-e2e` were skipped; Production acceptance is not established.
 - PR #203 remains in progress and was not modified.
 - In PR #204, all 58 external GitHub Action references across 16 workflows were pinned to verified full commit SHAs with version comments. All 16 workflows have explicit permissions; workflow logic was not changed.
 
@@ -43,7 +44,7 @@ Source project documents: `docs/KOL_COMPLETION_REPORT_20261201.md`, `docs/KOL_GA
 - Read-only Supabase journals: Production has 23 migration records; Test has 51. The `main` tree has 16 versioned SQL migration files.
 - Exact version+name matches against `main`: Production 1/16; Test 10/16. This confirms drift in recorded identities; it does not by itself prove missing schema changes because semantic SQL equivalence has not been checked.
 - Existing persistent replay proof requires the historical 54-table / 17-record baseline. The live backup/restore rehearsal supports older 56/21 and 69–72 table baselines. Neither gate matches the currently observed journals.
-- Current migration replay against a restored disposable copy: **НЕ ПРОВЕРЕНО**. No hosted migration was applied. The current checkout is unavailable in this execution workspace, so code changes and local replay were not made.
+- Current migration replay against a restored disposable copy: **НЕ ПРОВЕРЕНО**. No hosted migration was applied. This execution workspace has no local repository checkout, so code changes and local replay were not made.
 
 ## Open points from the gap register
 - Migration manifest static packaging: PASS (`check:staging-package`). Disposable SQL/RPC/ACL execution and replay of all later migrations: **НЕ ПРОВЕРЕНО**.
@@ -58,7 +59,7 @@ Source project documents: `docs/KOL_COMPLETION_REPORT_20261201.md`, `docs/KOL_GA
 ## Owner decisions (2026-12-14)
 - Partner self-service catalog entry uses existing admin moderation/publication. Do not invent or prefill prices or availability.
 - Automated payments, refunds and payouts remain disabled; initial booking/order handling stays manual.
-- Owner approved merge of PRs #204, #205, #206, and #207; all four merges completed. PR #203 remains untouched.
+- Owner approved merge of PRs #204–#208; all five merges completed. PR #203 remains untouched.
 - Owner asked to skip further live checks. No Production test write, cloud SQL, configuration change, or explicit Production deployment was performed by this work.
 - Production acceptance without supporting evidence remains **НЕ ПРОВЕРЕНО**.
 
@@ -76,7 +77,7 @@ Source project documents: `docs/KOL_COMPLETION_REPORT_20261201.md`, `docs/KOL_GA
 - Supabase key ownership must be confirmed by the owner in the provider UI.
 - Any Production feature activation or other Production change.
 - Any deletion/closure of branches or PRs, including owner review of the proposed branch cleanup.
-- Merge of this status-only PR requires separate written approval.
+- Merge of any future status-only PR requires separate written approval.
 
 ## Next step
-Restore the repository checkout, reconcile migration SQL identities against both journals, update the isolated replay gate for the current baseline, and prove replay on a disposable copy. Keep this PR Draft pending separate written merge approval. Keep payments disabled and Production data/settings unchanged. The NO-GO decision remains until required Production evidence and owner decisions are resolved.
+Restore a local checkout of the repository, reconcile migration SQL identities against both journals, update the isolated replay gate for the current baseline, and prove replay on a disposable copy. Keep the next status-only PR Draft pending separate written merge approval. Keep payments disabled and Production data/settings unchanged. The NO-GO decision remains until required Production evidence and owner decisions are resolved.
