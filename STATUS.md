@@ -10,7 +10,7 @@ Release decision: **NO-GO for public/commercial launch**. No Production change m
 - Draft PR #204: https://github.com/stvelikiy-star/kol-travel-platform/pull/204
 - PR #203 remains in progress and was not modified.
 - Main combined status at current check: Vercel success only. Complete main workflow inventory: **НЕ ПРОВЕРЕНО**.
-- Candidate SHA `764a339a6327918ec70a9fe3ad12f2a605290882`: KOL CI run **49237706433** / workflow #1753 completed success; step `Run complete release-source aggregate gate` #30 PASS. All 14 PR workflows completed success. Visual QA run **49237706512** / workflow #1522 passed desktop/mobile booking QA and static RU/KG/EN route matrix; authorized-design screenshots and public launch page captures were skipped. Production-specific backup/recovery jobs were skipped; no Production backup/recovery occurred. Other workflows passed: Migration Proof 49237706685; Admin Support 49237706501; Partner Catalog 49237706418; Client Profile 49237706421; Client Support 49237706497; Admin Catalog Governance 49237706494; Local Supabase 49237706440; Ubuntu Docker 49237706426; Persistent Infrastructure 49237706513; Public Flows 49237706402; Live Backup Restore Rehearsal 49237706499; Production Encrypted Backup contract 49237706493.
+- Latest candidate SHA `a3adfa021bea8e037a96e6e1f6d0dc7c67fbbb07`: KOL CI run **49239098328** / workflow #1757 PASS, including `check:release-source`; all 14 PR workflows passed. Visual QA run **49239098511** / workflow #1523 passed desktop/mobile booking QA and the static RU/KG/EN route matrix. Authorized-design screenshots and public launch page captures were skipped. Production-specific backup/recovery jobs were skipped; no Production backup/recovery occurred. The preceding content-equivalent SHA `764a339a6327918ec70a9fe3ad12f2a605290882` also passed all 14 workflows.
 - On this branch, all 58 external action references across 16 workflows are pinned to verified full commit SHAs with version comments. All 16 workflows have explicit permissions. Three `packages: read` scopes are used by workflows that authenticate to GHCR; no workflow permission changes were made. Workflow logic is unchanged. The exact-head CI result is recorded above.
 
 ## Production state
@@ -33,8 +33,8 @@ Source project documents: `docs/KOL_COMPLETION_REPORT_20261201.md`, `docs/KOL_GA
 - Latest independent Production recovery, including data and Storage objects: **НЕ ПРОВЕРЕНО**.
 - Production multi-role JWT acceptance and cross-role order/delivery flow: **НЕ ПРОВЕРЕНО**.
 - Intake live write, operator visibility, replay/conflict handling and cleanup of the exact test record: **НЕ ПРОВЕРЕНО**.
-- Production and full dependency audits: 0 advisories on SHA `54930d5a7ff5ad73f21c45f9e1039b202b157ec3`. The exact-head release-source check passed in run 49237706433. Full license/base-image evidence: **НЕ ПРОВЕРЕНО**.
-- RU/KG/EN static route matrix and desktop/mobile booking QA: PASS in Visual QA run 49237706512. Native device testing and legal/native Kyrgyz review: **НЕ ПРОВЕРЕНО**.
+- Production and full dependency audits: 0 advisories on SHA `54930d5a7ff5ad73f21c45f9e1039b202b157ec3`. The latest exact-head release-source check passed in run 49239098328. Full license/base-image evidence: **НЕ ПРОВЕРЕНО**.
+- RU/KG/EN static route matrix and desktop/mobile booking QA: PASS in the latest Visual QA run 49239098511. Native device testing and legal/native Kyrgyz review: **НЕ ПРОВЕРЕНО**.
 - Historical register includes many SQL ledger/source mismatches. Do not apply or edit hosted migrations as part of this work.
 - Branch cleanup preparation completed for 134 pre-existing branches: 59 merged-PR branches, 2 ancestors of main, 54 closed-unmerged PR branches, 10 without PR, and 9 open-PR branches. Details and owner recommendations: `docs/branch-cleanup-20261214.md`. Nothing was deleted or closed.
 
