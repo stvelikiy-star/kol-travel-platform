@@ -39,6 +39,12 @@ Source project documents: `docs/KOL_COMPLETION_REPORT_20261201.md`, `docs/KOL_GA
 - Direct local `node scripts/qa-i18n-route-matrix.mjs` could not load Playwright (not installed/declared); the Visual QA workflow installed its isolated browser dependency and passed the route matrix (run 49237706512). Native/legal Kyrgyz review remains **НЕ ПРОВЕРЕНО**.
 - No new code defect was identified by these focused checks. Historical RED/GREEN notes are not re-claimed as new runs.
 
+## Current migration reconciliation (2026-12-14)
+- Read-only Supabase journals: Production has 23 migration records; Test has 51. The `main` tree has 16 versioned SQL migration files.
+- Exact version+name matches against `main`: Production 1/16; Test 10/16. This confirms drift in recorded identities; it does not by itself prove missing schema changes because semantic SQL equivalence has not been checked.
+- Existing persistent replay proof requires the historical 54-table / 17-record baseline. The live backup/restore rehearsal supports older 56/21 and 69–72 table baselines. Neither gate matches the currently observed journals.
+- Current migration replay against a restored disposable copy: **НЕ ПРОВЕРЕНО**. No hosted migration was applied. The current checkout is unavailable in this execution workspace, so code changes and local replay were not made.
+
 ## Open points from the gap register
 - Migration manifest static packaging: PASS (`check:staging-package`). Disposable SQL/RPC/ACL execution and replay of all later migrations: **НЕ ПРОВЕРЕНО**.
 - Latest independent Production recovery, including data and Storage objects: **НЕ ПРОВЕРЕНО**.
@@ -73,4 +79,4 @@ Source project documents: `docs/KOL_COMPLETION_REPORT_20261201.md`, `docs/KOL_GA
 - Merge of this status-only PR requires separate written approval.
 
 ## Next step
-Complete exact-head checks for this status-only PR, then keep it Draft pending separate written merge approval. Keep payments disabled and Production data/settings unchanged. The NO-GO decision remains until required Production evidence and owner decisions are resolved.
+Restore the repository checkout, reconcile migration SQL identities against both journals, update the isolated replay gate for the current baseline, and prove replay on a disposable copy. Keep this PR Draft pending separate written merge approval. Keep payments disabled and Production data/settings unchanged. The NO-GO decision remains until required Production evidence and owner decisions are resolved.
