@@ -10,7 +10,8 @@ Release decision: **NO-GO for public/commercial launch**. No Production change m
 - Draft PR #204: https://github.com/stvelikiy-star/kol-travel-platform/pull/204
 - PR #203 remains in progress and was not modified.
 - Main combined status at inspection returned Vercel success only. Complete CI workflow/run inventory for main: **НЕ ПРОВЕРЕНО**.
-- Candidate SHA `4cff426a6e58f844dee74edca11ddc8d478fa3b6`: no pull-request workflow runs were returned at inspection. Candidate CI: **НЕ ПРОВЕРЕНО**.
+- Main combined status at current check: Vercel success only. Complete main workflow inventory: **НЕ ПРОВЕРЕНО**.
+- Latest branch inventory commit (before its follow-up status record): `71ce46224bddd3f4a7355e038db24733cb405f34`; 14 PR workflows observed, 2 completed success and 12 still in progress at observation. Final CI: **НЕ ПРОВЕРЕНО**.
 - On this branch, all 58 external action references across 16 workflows are pinned to verified full commit SHAs with version comments. All 16 workflows have explicit permissions. Three `packages: read` scopes are used by workflows that authenticate to GHCR; no workflow permission changes were made. Workflow logic is unchanged. Exact candidate CI for these changes: **НЕ ПРОВЕРЕНО**.
 
 ## Production state
@@ -28,6 +29,7 @@ Source project documents: `docs/KOL_COMPLETION_REPORT_20261201.md`, `docs/KOL_GA
 - Full dependency/license/base-image evidence and current exact-head CI: **НЕ ПРОВЕРЕНО**.
 - Complete RU/KG/EN runtime, browser/native acceptance and legal/native Kyrgyz review: **НЕ ПРОВЕРЕНО**.
 - Historical register includes many SQL ledger/source mismatches. Do not apply or edit hosted migrations as part of this work.
+- Branch cleanup preparation completed for 134 pre-existing branches: 59 merged-PR branches, 2 ancestors of main, 54 closed-unmerged PR branches, 10 without PR, and 9 open-PR branches. Details and owner recommendations: `docs/branch-cleanup-20261214.md`. Nothing was deleted or closed.
 
 ## Waiting for owner
 - Room tariffs and dates: 34 room categories under moderation, 15 with zero price, and `room_availability` empty (as recorded in the supplied owner instructions; current state **НЕ ПРОВЕРЕНО**).
