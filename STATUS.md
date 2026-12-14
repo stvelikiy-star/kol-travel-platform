@@ -28,7 +28,7 @@ Release decision: **NO-GO for public/commercial launch**. No Production change w
 ## Production state
 Source project documents: `docs/KOL_COMPLETION_REPORT_20261201.md`, `docs/KOL_GAP_REGISTER_20261201.md`, and `docs/KOL_OWNER_CUTOVER_RUNBOOK_20261201.md`. They are dated 2026-12-01; operational statements are historical unless rechecked.
 - The cutover runbook records the gate as canary and public launch as NO-GO.
-- A historical backup/restore workflow succeeded for a 2026-12-01 snapshot; Storage then contained 0 objects. Current backup freshness and restoration of nonempty Storage: **НЕ ПРОВЕРЕНО**.
+- The scheduled Production encrypted backup and independent disposable restore succeeded on 2026-12-14 in workflow run #102 (`49249365471`), source SHA `e083dd60b6a5084373b91cfd9bf0e0851b64b92f`. Both the read-only Production connection check and the restore job passed. Encrypted artifact `16732413748` is present (200,144 bytes; expires 2027-01-13; SHA-256 `845b339dc3f2f04b6f720beec13577ebaec9faad41ad5747f4fa76437a4b49cc`). The workflow completed its Storage capture/count validation and disposable restore. This is a successful recovery as of that run, but it does not prove migration replay against current `main` SHA `3256cab510407ce7fb0bf9d3e5943548dabb650d`; no source changes were made.
 - Prior reports record role, intake, DNS/mail, gate, full migration replay, and live environment evidence as incomplete or not verified. Current state: **НЕ ПРОВЕРЕНО**.
 - Owner stated on 2026-12-14 that the service works and asked to skip further live checks. This is owner-reported information, not independent Production acceptance.
 - Do not infer operational readiness from a green build or health endpoint.
@@ -49,7 +49,7 @@ Source project documents: `docs/KOL_COMPLETION_REPORT_20261201.md`, `docs/KOL_GA
 
 ## Open points from the gap register
 - Migration manifest static packaging: PASS (`check:staging-package`). Disposable SQL/RPC/ACL execution and replay of all later migrations: **НЕ ПРОВЕРЕНО**.
-- Latest independent Production recovery, including data and Storage objects: **НЕ ПРОВЕРЕНО**.
+- Latest independent Production recovery: PASS for the 2026-12-14 scheduled snapshot (run #102), including Storage capture validation. Exact replay of the current repository migration sequence on that restored baseline: **НЕ ПРОВЕРЕНО**.
 - Production multi-role JWT acceptance and cross-role order/delivery flow: **НЕ ПРОВЕРЕНО**.
 - Intake live write, operator visibility, replay/conflict handling, and cleanup of the exact test record: **НЕ ПРОВЕРЕНО**.
 - Production and full dependency audits: 0 advisories on SHA `54930d5a7ff5ad73f21c45f9e1039b202b157ec3`. Exact-head release-source gate passed in run 49260666000. Full license/base-image evidence: **НЕ ПРОВЕРЕНО**.
@@ -61,7 +61,7 @@ Source project documents: `docs/KOL_COMPLETION_REPORT_20261201.md`, `docs/KOL_GA
 - Partner self-service catalog entry uses existing admin moderation/publication. Do not invent or prefill prices or availability.
 - Automated payments, refunds and payouts remain disabled; initial booking/order handling stays manual.
 - Owner approved merge of PRs #204–#208; all five merges completed. PR #203 remains untouched.
-- Owner asked to skip further live checks. No Production test write, cloud SQL, configuration change, or explicit Production deployment was performed by this work.
+- Owner previously asked to skip further live checks. The scheduled workflow run #102 was already completed on 2026-12-14 and is read-only against Production, with restore isolated to disposable local Supabase; this work did not trigger or modify it. No Production test write, cloud SQL, configuration change, or explicit Production deployment was performed.
 - Production acceptance without supporting evidence remains **НЕ ПРОВЕРЕНО**.
 
 ## Synthetic QA evidence
