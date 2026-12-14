@@ -38,6 +38,18 @@ Source project documents: `docs/KOL_COMPLETION_REPORT_20261201.md`, `docs/KOL_GA
 - Historical register includes many SQL ledger/source mismatches. Do not apply or edit hosted migrations as part of this work.
 - Branch cleanup preparation completed for 134 pre-existing branches: 59 merged-PR branches, 2 ancestors of main, 54 closed-unmerged PR branches, 10 without PR, and 9 open-PR branches. Details and owner recommendations: `docs/branch-cleanup-20261214.md`. Nothing was deleted or closed.
 
+## Decisions confirmed by owner (2026-12-14)
+- Partner self-service catalog entry; use the existing admin moderation/publication flow. Do not manually invent or prefill prices/availability.
+- Automated payments, refunds and payouts remain disabled; initial booking/order handling stays manual.
+- PR #204 remains Draft until a separate written merge approval. PR #203 stays untouched.
+- Start with isolated synthetic QA. No Production test-write, merge or deployment permission was given in this response.
+
+## Synthetic QA evidence
+- Run 49244535937: local disposable Supabase staging and Auth/role smoke passed; admin catalog moderation, partner order and partner availability jobs passed.
+- Run 49244535948: partner catalog write browser/RPC/DB smoke passed, including wrong-role/cross-owner denial, draft→review, idempotent replay and request-id conflict.
+- Run 49244536037: public flows and role/scope fail-closed audits passed.
+- These are isolated local/disposable scenarios. Hosted cloud-auth and cloud-delivery E2E were skipped; no Production acceptance is claimed.
+
 ## Waiting for owner
 - Room tariffs and dates: 34 room categories under moderation, 15 with zero price, and `room_availability` empty (as recorded in the supplied owner instructions; current state **НЕ ПРОВЕРЕНО**).
 - Payment policy, commissions, refunds, and payouts.
@@ -48,4 +60,4 @@ Source project documents: `docs/KOL_COMPLETION_REPORT_20261201.md`, `docs/KOL_GA
 - Any deletion/closure of branches or PRs, including the owner review of the proposed branch cleanup.
 
 ## Next step
-Exact-head CI and Visual QA are complete. Keep PR #204 Draft for owner review. Remaining work requires owner decisions or live-environment evidence listed above; no merge, branch cleanup, live acceptance, or Production action has been authorized.
+Isolated synthetic QA and exact-head CI are complete. Next would be a narrowly scoped Production intake/role acceptance, but it requires separate written authorization under the project rules. Until then, keep PR #204 Draft, payments disabled, and all Production settings/data unchanged.
