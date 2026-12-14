@@ -11,7 +11,8 @@ Release decision: **NO-GO for public/commercial launch**. No Production change w
 - All 14 PR workflows on that exact head succeeded. KOL CI #1762 / run **49260666000** and Visual QA #1528 / run **49260665620** passed; Vercel status was success for the staging project.
 - Admin Support Runtime run **49260665664** initially failed before tests because the hosted runner received HTTP 403 fetching the Microsoft Ubuntu package index. The failed job was rerun and passed. Workflow definitions and checks were unchanged.
 - On the merge commit, KOL CI run **49262129422** and Persistent Infrastructure run **49262129407** passed. The combined Vercel status was success for the staging project. Complete main workflow inventory: **НЕ ПРОВЕРЕНО**.
-- Follow-up status update is prepared as a single-file Draft PR; its checks have not been reviewed and it is not approved for merge.
+- Follow-up PR #205 updates only this file. On its first status-update SHA `69f23551853aa9edde0586bad5830b90d13266c2`, all 12 triggered PR workflow runs succeeded; KOL CI run **49267498555**, Visual QA run **49267498578**, and Vercel staging status passed. This PR remains Draft; a separate written approval is required before merge.
+- This status-only commit creates a new PR head. Exact-head CI must pass before the status update can be considered ready.
 - PR #203 remains in progress and was not modified.
 - In PR #204, all 58 external GitHub Action references across 16 workflows were pinned to verified full commit SHAs with version comments. All 16 workflows have explicit permissions; workflow logic was not changed.
 
@@ -62,7 +63,7 @@ Source project documents: `docs/KOL_COMPLETION_REPORT_20261201.md`, `docs/KOL_GA
 - Supabase key ownership must be confirmed by the owner in the provider UI.
 - Any Production feature activation or other Production change.
 - Any deletion/closure of branches or PRs, including owner review of the proposed branch cleanup.
-- Merge of the follow-up status-only PR requires separate written approval.
+- Merge of PR #205 requires separate written approval.
 
 ## Next step
-Complete checks for the follow-up status-only PR, then wait for separate merge approval. Keep payments disabled and Production data/settings unchanged. The NO-GO decision remains until the required Production evidence and owner decisions are resolved.
+Complete exact-head checks for PR #205, then keep it Draft pending separate written merge approval. Keep payments disabled and Production data/settings unchanged. The NO-GO decision remains until required Production evidence and owner decisions are resolved.
