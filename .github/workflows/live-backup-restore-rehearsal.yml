@@ -44,9 +44,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Setup Node
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24
           cache: npm
@@ -81,7 +81,7 @@ jobs:
       KOL_DATABASE_URL: ${{ secrets.KOL_DATABASE_URL }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Require protected live DB secret
         shell: bash
@@ -97,7 +97,7 @@ jobs:
           esac
 
       - name: Setup Node
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24
           cache: npm
@@ -144,7 +144,7 @@ jobs:
 
       - name: Upload encrypted recovery package and sanitized evidence
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: kol-live-recovery-${{ github.run_id }}
           path: .kol-ci-artifacts/
@@ -171,7 +171,7 @@ jobs:
       SUPABASE_TELEMETRY_DISABLED: "1"
       DO_NOT_TRACK: "1"
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Restrict schema-only export to dedicated KOL TEST PostgreSQL
         shell: bash
         run: |
@@ -208,7 +208,7 @@ jobs:
             > production-schema-export/MANIFEST.txt
           echo "KOL_SCHEMA_ONLY_EXPORT_COMPLETE"
       - name: Save private, short-lived schema export
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: kol-production-schema-only-${{ github.run_id }}
           path: production-schema-export/

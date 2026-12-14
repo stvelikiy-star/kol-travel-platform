@@ -11,6 +11,7 @@ Release decision: **NO-GO for public/commercial launch**. No Production change m
 - PR #203 remains in progress and was not modified.
 - Main combined status at inspection returned Vercel success only. Complete CI workflow/run inventory for main: **НЕ ПРОВЕРЕНО**.
 - Candidate SHA `4cff426a6e58f844dee74edca11ddc8d478fa3b6`: no pull-request workflow runs were returned at inspection. Candidate CI: **НЕ ПРОВЕРЕНО**.
+- On this branch, all 58 external action references across 16 workflows are pinned to verified full commit SHAs with version comments. All 16 workflows have explicit permissions. Three `packages: read` scopes are used by workflows that authenticate to GHCR; no workflow permission changes were made. Workflow logic is unchanged. Exact candidate CI for these changes: **НЕ ПРОВЕРЕНО**.
 
 ## Production state
 Source project documents: `docs/KOL_COMPLETION_REPORT_20261201.md`, `docs/KOL_GAP_REGISTER_20261201.md`, and `docs/KOL_OWNER_CUTOVER_RUNBOOK_20261201.md`. These are dated 2026-12-01, so their operational statements are historical unless rechecked.
@@ -38,4 +39,4 @@ Source project documents: `docs/KOL_COMPLETION_REPORT_20261201.md`, `docs/KOL_GA
 - Any deletion/closure of branches or PRs, including the owner review of the proposed branch cleanup.
 
 ## Next step
-A repository checkout is not present in the current execution environment, and GitHub CLI is unauthenticated. Resume only when source checkout/file access is available: classify remaining OPEN gaps, pin external Actions without changing workflow logic, run npm audits, and make isolated code/test fixes. Then run required checks on exact final SHA and record results with CI run IDs. Keep all results marked **НЕ ПРОВЕРЕНО** until evidenced.
+Prepare the requested branch inventory without deleting or closing anything, then run production and full-graph `npm audit` on this candidate head. Continue only with code-only OPEN gaps that can be proven through isolated contract tests (RED/GREEN); leave owner/live-environment items untouched. Run the release-source check on the final SHA and record only CI run IDs and observed outcomes.

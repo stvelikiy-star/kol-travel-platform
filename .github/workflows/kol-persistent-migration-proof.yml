@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - run: python3 -m unittest discover -s scripts -p test_kol_persistent_migrate.py -v
   real-source-proof:
     needs: migration-safety
@@ -37,7 +37,7 @@ jobs:
       SUPABASE_TELEMETRY_DISABLED: '1'
       DO_NOT_TRACK: '1'
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Setup Supabase CLI
         shell: bash
         run: |
@@ -91,7 +91,7 @@ jobs:
           PYDIAG
       - name: Upload only nonsecret migration proof
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: kol-persistent-migration-proof-${{ github.run_id }}
           path: ${{ env.KOL_TEST_ROOT }}/migration-proof.json
