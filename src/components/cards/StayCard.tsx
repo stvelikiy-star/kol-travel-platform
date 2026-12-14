@@ -24,7 +24,7 @@ export function StayCard({ stay, room, className }: StayCardProps) {
   const perPerson=stay.slug==="paladin-guest-house";
 
   return (
-    <a aria-label={`Открыть объект: ${stay.title}`} className={cn("group block", className)} href={`/stays/${stay.slug}`}>
+    <a aria-label={stay.title} className={cn("group block", className)} href={`/stays/${stay.slug}`} title={stay.title}>
       <Card className="kol-card h-full overflow-hidden rounded-[1.5rem] border-slate-200/80 bg-white transition duration-300 group-hover:-translate-y-1.5 group-hover:shadow-[0_22px_50px_rgba(7,28,44,0.13)]">
         <div
           className="kol-card-ph relative flex aspect-[16/11] items-end bg-cover bg-center p-4 text-white"
