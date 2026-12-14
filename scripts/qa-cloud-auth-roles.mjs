@@ -60,7 +60,7 @@ function recordedIds() {
 async function scopedProfiles() {
   const { data, error: err } = await admin.from('user_profiles')
     .select('user_id,email,metadata').like('email', prefix + '%');
-  if (err) throw new Error('QA profile lookup failed: ' + (err.code || 'unknown'));
+  if (err) throw new Error('QA profile lookup failed: ' + (err.code || 'unknown') + ' status=' + (err.status || 'unknown') + ' message=' + String(err.message || '').slice(0,160));
   return (data || []).filter(row =>
     row.email?.startsWith(prefix) &&
     row.metadata?.kol_qa_tag === qaTag &&
@@ -80,7 +80,7 @@ async function scopedUser(id) {
 }
 async function countTable(table) {
   const { count, error: err } = await admin.from(table).select('id', { count: 'exact', head: true });
-  if (err || typeof count !== 'number') throw new Error('Read baseline failed: ' + table);
+  if (err || typeof count !== 'number') throw new Error('Read baseline failed: ' + table + (err ? ' code=' + (err.code || 'unknown') + ' status=' + (err.status || 'unknown') + ' message=' + String(err.message || '').slice(0,160) : ' count_missing'));
   return count;
 }
 async function counts() {
