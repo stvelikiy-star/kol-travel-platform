@@ -2,19 +2,21 @@
 
 Updated: 2026-12-14 (Asia/Bishkek)
 Development line: `main`
-Latest merge: PR #205 — `e20c0ad9f7e89e955b945cebe84c37cdde779c9a`
-Previous merge: PR #204 — `8498a485b79a48b81b7fa9caf44c1e54db03a39d`
+Latest merge: PR #206 — `247c491fdb4f8031dda71f2c5325415f1d34b80a`
+Previous merge: PR #205 — `e20c0ad9f7e89e955b945cebe84c37cdde779c9a`
 Release decision: **NO-GO for public/commercial launch**. No Production change was made by this work.
 
 ## Development and CI
 - PR #204, `docs: add KÖL agent rules and status record`, merged after the owner's written approval.
-- PR #204 head SHA: `a496494b6275f807b9181357b820f38c816e2e37`; all 14 PR workflows on that exact head succeeded. KOL CI #1762 / run **49260666000** and Visual QA #1528 / run **49260665620** passed; Vercel status was success for the staging project.
+- PR #204 head SHA: `a496494b6275f807b9181357b820f38c816e2e37`; all 14 PR workflows on that exact head succeeded. KOL CI #1762 / run **49260666000** and Visual QA #1528 / run **49260665620** passed; Vercel status was success for staging.
 - Admin Support Runtime run **49260665664** initially failed before tests because the hosted runner received HTTP 403 fetching the Microsoft Ubuntu package index. The failed job was rerun and passed. Workflow definitions and checks were unchanged.
-- On the PR #204 merge commit, KOL CI run **49262129422** and Persistent Infrastructure run **49262129407** passed. The combined Vercel status was success for the staging project. Complete main workflow inventory: **НЕ ПРОВЕРЕНО**.
-- PR #205 updated only this file and merged after separate written approval. Head SHA `5dc7249383e2b037eda3d741b8e21204afc3fd43`; all 12 triggered PR workflows succeeded, including KOL CI run **49269077623**, Visual QA run **49269077646**, and Vercel staging status.
-- Public Flows run **49269077597** first failed before tests because the hosted runner received HTTP 403 fetching the Microsoft Ubuntu package index. The failed job was rerun and passed. Workflow definitions and checks were unchanged.
-- On PR #205 merge commit `e20c0ad9f7e89e955b945cebe84c37cdde779c9a`, KOL CI run **49273328798** and Persistent Infrastructure run **49273328828** passed; Vercel status was success for the staging project.
-- This follow-up status-only commit requires exact-head CI before PR #206 can be considered ready. Merge requires separate written approval.
+- On PR #204 merge commit, KOL CI run **49262129422** and Persistent Infrastructure run **49262129407** passed. Vercel status was success for staging. Complete main workflow inventory: **НЕ ПРОВЕРЕНО**.
+- PR #205 changed only this file and merged after written approval. Head SHA `5dc7249383e2b037eda3d741b8e21204afc3fd43`; all 12 triggered PR workflows succeeded, including KOL CI **49269077623**, Visual QA **49269077646**, and Vercel staging.
+- Public Flows run **49269077597** first failed before tests because of HTTP 403 fetching the Microsoft Ubuntu package index; rerun passed. Workflow definitions and checks were unchanged.
+- On PR #205 merge commit `e20c0ad9f7e89e955b945cebe84c37cdde779c9a`, KOL CI **49273328798** and Persistent Infrastructure **49273328828** passed; Vercel staging status succeeded.
+- PR #206 changed only this file and merged after separate written approval. Head SHA `73deb14cb8e7eda8bf12b7508ed075e845869928`; all 12 triggered PR workflows succeeded, including KOL CI **49275610136**, Visual QA **49275610177**, and Vercel staging.
+- On PR #206 merge commit `247c491fdb4f8031dda71f2c5325415f1d34b80a`, KOL CI **49280252093** and Persistent Infrastructure **49280252109** passed; Vercel staging status succeeded.
+- This is a status-only follow-up commit. Exact-head CI is required before the update is considered ready; merge requires separate written approval.
 - PR #203 remains in progress and was not modified.
 - In PR #204, all 58 external GitHub Action references across 16 workflows were pinned to verified full commit SHAs with version comments. All 16 workflows have explicit permissions; workflow logic was not changed.
 
@@ -47,7 +49,7 @@ Source project documents: `docs/KOL_COMPLETION_REPORT_20261201.md`, `docs/KOL_GA
 ## Owner decisions (2026-12-14)
 - Partner self-service catalog entry uses existing admin moderation/publication. Do not invent or prefill prices or availability.
 - Automated payments, refunds and payouts remain disabled; initial booking/order handling stays manual.
-- Owner approved merge of PRs #204 and #205; both merges completed. PR #203 remains untouched.
+- Owner approved merge of PRs #204, #205, and #206; all three merges completed. PR #203 remains untouched.
 - Owner asked to skip further live checks. No Production test write, cloud SQL, configuration change, or explicit Production deployment was performed by this work.
 - Production acceptance without supporting evidence remains **НЕ ПРОВЕРЕНО**.
 
@@ -65,7 +67,7 @@ Source project documents: `docs/KOL_COMPLETION_REPORT_20261201.md`, `docs/KOL_GA
 - Supabase key ownership must be confirmed by the owner in the provider UI.
 - Any Production feature activation or other Production change.
 - Any deletion/closure of branches or PRs, including owner review of the proposed branch cleanup.
-- Merge of the next status-only PR requires separate written approval.
+- Merge of this status-only PR requires separate written approval.
 
 ## Next step
-Complete exact-head checks for the next status-only PR and keep it Draft pending separate written merge approval. Keep payments disabled and Production data/settings unchanged. The NO-GO decision remains until required Production evidence and owner decisions are resolved.
+Complete exact-head checks for this status-only PR, then keep it Draft pending separate written merge approval. Keep payments disabled and Production data/settings unchanged. The NO-GO decision remains until required Production evidence and owner decisions are resolved.
