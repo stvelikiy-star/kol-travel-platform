@@ -2,8 +2,8 @@
 
 Updated: 2026-12-14 (Asia/Bishkek)
 Development line: `main`
-Latest merge: PR #206 — `247c491fdb4f8031dda71f2c5325415f1d34b80a`
-Previous merge: PR #205 — `e20c0ad9f7e89e955b945cebe84c37cdde779c9a`
+Latest merge: PR #207 — `deb698723adae1fcf20b918023a2147a29e1f6a2`
+Previous merge: PR #206 — `247c491fdb4f8031dda71f2c5325415f1d34b80a`
 Release decision: **NO-GO for public/commercial launch**. No Production change was made by this work.
 
 ## Development and CI
@@ -16,6 +16,9 @@ Release decision: **NO-GO for public/commercial launch**. No Production change w
 - On PR #205 merge commit `e20c0ad9f7e89e955b945cebe84c37cdde779c9a`, KOL CI **49273328798** and Persistent Infrastructure **49273328828** passed; Vercel staging status succeeded.
 - PR #206 changed only this file and merged after separate written approval. Head SHA `73deb14cb8e7eda8bf12b7508ed075e845869928`; all 12 triggered PR workflows succeeded, including KOL CI **49275610136**, Visual QA **49275610177**, and Vercel staging.
 - On PR #206 merge commit `247c491fdb4f8031dda71f2c5325415f1d34b80a`, KOL CI **49280252093** and Persistent Infrastructure **49280252109** passed; Vercel staging status succeeded.
+- PR #207 changed only this file and merged after separate written approval. Head SHA `2d48a5a84d846c8514bdfe4be52195289d71f475`; all 12 triggered PR workflows succeeded, including KOL CI **49280978447**, Visual QA **49280978471**, and Vercel staging.
+- Visual QA run **49280978471** initially failed before tests because the hosted runner received HTTP 403 fetching the Microsoft Ubuntu package index. Rerun passed. Workflow definitions and checks were unchanged.
+- On PR #207 merge commit `deb698723adae1fcf20b918023a2147a29e1f6a2`, KOL CI **49286252360** and Persistent Infrastructure **49286252417** passed; Vercel staging status succeeded.
 - This is a status-only follow-up commit. Exact-head CI is required before the update is considered ready; merge requires separate written approval.
 - PR #203 remains in progress and was not modified.
 - In PR #204, all 58 external GitHub Action references across 16 workflows were pinned to verified full commit SHAs with version comments. All 16 workflows have explicit permissions; workflow logic was not changed.
@@ -49,7 +52,7 @@ Source project documents: `docs/KOL_COMPLETION_REPORT_20261201.md`, `docs/KOL_GA
 ## Owner decisions (2026-12-14)
 - Partner self-service catalog entry uses existing admin moderation/publication. Do not invent or prefill prices or availability.
 - Automated payments, refunds and payouts remain disabled; initial booking/order handling stays manual.
-- Owner approved merge of PRs #204, #205, and #206; all three merges completed. PR #203 remains untouched.
+- Owner approved merge of PRs #204, #205, #206, and #207; all four merges completed. PR #203 remains untouched.
 - Owner asked to skip further live checks. No Production test write, cloud SQL, configuration change, or explicit Production deployment was performed by this work.
 - Production acceptance without supporting evidence remains **НЕ ПРОВЕРЕНО**.
 
