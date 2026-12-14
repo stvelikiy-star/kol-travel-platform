@@ -21,13 +21,21 @@ Source project documents: `docs/KOL_COMPLETION_REPORT_20261201.md`, `docs/KOL_GA
 - Prior report records role, intake, DNS/mail, gate, full migration replay, and live environment evidence as incomplete or not verified. Current state: **НЕ ПРОВЕРЕНО**.
 - Do not infer operational readiness from a green build or health endpoint.
 
+## Code-only gap checks (candidate SHA `7992073261115c4b725b9b93c43fdfc53a4be107`)
+- `npm run check:staging-package`: PASS; manifest/package lists 44 migration steps and verifies tracked-file hashes. It is static validation only: no SQL executed and no cloud database touched.
+- `npm run check:deployment-env:selftest`: PASS; all reported scenarios passed, including production gate, project URL/key, and HMAC checks.
+- `npm run check:action-auth`: PASS; 56 source files, 123 exported actions, 0 failures; managed role policy PASS.
+- `npm run check:release-behavior`: PASS, 102 tests / 0 failures. Covers release guards, trusted trigger, CSP behavior, unavailable finance data, model privacy, public auth responses, and health-check contract.
+- `node scripts/qa-i18n-route-matrix.mjs`: NOT VERIFIED; local run stopped because `playwright` is not installed or declared in the package. Current visual/browser CI remains pending.
+- No new code defect was identified from these focused checks; existing contracts were exercised, not rewritten. Historical RED/GREEN notes are not re-claimed as new runs.
+
 ## Open points from the gap register
-- Migration manifest and replay of all later migrations: OPEN / **НЕ ПРОВЕРЕНО**.
+- Migration manifest static packaging is PASS (`check:staging-package`); disposable SQL/RPC/ACL execution and replay of all later migrations: **НЕ ПРОВЕРЕНО**.
 - Latest independent Production recovery, including data and Storage objects: **НЕ ПРОВЕРЕНО**.
 - Production multi-role JWT acceptance and cross-role order/delivery flow: **НЕ ПРОВЕРЕНО**.
 - Intake live write, operator visibility, replay/conflict handling and cleanup of the exact test record: **НЕ ПРОВЕРЕНО**.
-- Full dependency/license/base-image evidence and current exact-head CI: **НЕ ПРОВЕРЕНО**.
-- Complete RU/KG/EN runtime, browser/native acceptance and legal/native Kyrgyz review: **НЕ ПРОВЕРЕНО**.
+- Full dependency vulnerability audit: 0 advisories on SHA `54930d5a7ff5ad73f21c45f9e1039b202b157ec3`; complete license/base-image evidence and final exact-head release CI: **НЕ ПРОВЕРЕНО**.
+- RU/KG/EN browser matrix, mobile/native acceptance and legal/native Kyrgyz review: **НЕ ПРОВЕРЕНО** (local matrix could not load Playwright).
 - Historical register includes many SQL ledger/source mismatches. Do not apply or edit hosted migrations as part of this work.
 - Branch cleanup preparation completed for 134 pre-existing branches: 59 merged-PR branches, 2 ancestors of main, 54 closed-unmerged PR branches, 10 without PR, and 9 open-PR branches. Details and owner recommendations: `docs/branch-cleanup-20261214.md`. Nothing was deleted or closed.
 
@@ -41,4 +49,4 @@ Source project documents: `docs/KOL_COMPLETION_REPORT_20261201.md`, `docs/KOL_GA
 - Any deletion/closure of branches or PRs, including the owner review of the proposed branch cleanup.
 
 ## Next step
-Prepare the requested branch inventory without deleting or closing anything, then run production and full-graph `npm audit` on this candidate head. Continue only with code-only OPEN gaps that can be proven through isolated contract tests (RED/GREEN); leave owner/live-environment items untouched. Run the release-source check on the final SHA and record only CI run IDs and observed outcomes.
+Wait for candidate workflows on the exact head; use the full `check:release-source` CI result as release-source evidence. Resolve any genuine CI failure on this same branch with a focused contract test (RED/GREEN), while keeping migrations, browser/live acceptance, and owner decisions marked **НЕ ПРОВЕРЕНО** where evidence is absent.
