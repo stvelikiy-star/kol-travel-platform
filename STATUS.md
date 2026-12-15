@@ -137,7 +137,6 @@ The historical staged package `44 APPLY / 74 VERIFY` was **not executed**. Its e
 
 Perform a read-only reconciliation of each staged APPLY/VERIFY SQL file against the exact restored schema and current migration ledger. Identify which steps are historical, already represented, absent, or unsafe to replay; prepare a baseline-specific disposable gate only after that mapping is complete. No staged SQL execution or Production change until the gate is reviewed and the disposable target is proven.
 
-
 ## Staged migration baseline guard (2026-12-15)
 
 - Read-only review confirmed the restored artifact (23 ledger rows; 74 public tables / 74 RLS-enabled / 64 functions / 245 indexes) does not match the historical staged runner baseline (17 ledger rows; 54 / 54 / 6 / 99). The 44-step APPLY / 74 VERIFY SQL package remains unexecuted.
@@ -145,6 +144,13 @@ Perform a read-only reconciliation of each staged APPLY/VERIFY SQL file against 
 - RED/GREEN evidence: the new regression contract failed before the guard was implemented; after the change, the focused suite passed 9/9, and the runner syntax check passed locally.
 - This code change only updates the PR branch. No staged SQL ran and no hosted database, Production data, domain, configuration, order, or payment was changed.
 
+## Public knowledge active-actor follow-up (2026-12-15)
+
+- Sanitized restore evidence artifact `16847650825` from workflow run `49470600150` showed that `kol_ai_materials_published_public_read_client_v1` checked only authenticated JWT presence, audience, and published status. It did not require `kol_active_actor_v1()`, contrary to the migration comment and blocked-session policy.
+- Keep migration `20261206180000_kol_ai_public_knowledge_client_read_v1.sql` unchanged because it is already represented in hosted ledgers by a different version. The candidate adds a separate guarded migration and a rollback-only SQL regression harness with synthetic active/blocked users.
+- The restore gate now records same-name/different-version migration pairs as `UNVERIFIED`; it no longer repairs the disposable migration ledger based on name alone or reports full replay as complete. It runs only the focused SQL regression and additive policy migration on the disposable restore.
+- Targeted isolated red/green execution on a disposable restore: **PENDING**. The saved migration ledger has no original SQL bodies or checksums, so SQL equivalence for name-only matches remains **НЕ ПРОВЕРЕНО**. No hosted database or Production setting has been changed. PR #209 remains Draft; commercial launch remains **NO-GO**.
+
 ## Next step
 
-Commit the guard, confirm checks on the resulting PR head, then continue the planned read-only reconciliation of all staged APPLY/VERIFY files against the exact restored schema and migration ledger. Keep the 44-step package on hold until its SQL compatibility is mapped and reviewed; keep PR #209 Draft.
+Run the existing-artifact disposable restore workflow on the candidate SHA. It must reproduce the blocked-JWT read before the additive migration and deny that read after the migration, while preserving active-client visibility and rolling back all synthetic fixtures. Full current migration replay remains blocked until SQL equivalence is evidenced independently of migration names.

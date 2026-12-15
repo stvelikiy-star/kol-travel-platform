@@ -48,6 +48,14 @@ jobs:
             "supabase stop --no-backup",
             "production_data_mutated=false",
             "github.event.pull_request.number == 209",
+            "scripts/qa-kol-ai-public-knowledge-active-actor.sql",
+            "KOL_QA_BLOCKED_KB_PUBLIC_READ_EXPOSED",
+            "KOL_QA_PUBLIC_KB_ACTIVE_ACTOR_ROLLBACK_PASS",
+            "same_name_sql_equivalence=UNVERIFIED",
+            "migration_sql_body_equivalence=UNVERIFIED_LEDGER_HAS_ONLY_VERSION_AND_NAME",
+            "KOL_QA_PUBLIC_KB_ACTIVE_ACTOR_RED_REPRODUCED",
+            "KOL_QA_PUBLIC_KB_ACTIVE_ACTOR_GREEN_PASS",
+            "20261215160000_kol_ai_public_knowledge_active_actor_guard_v1.sql",
           ]
           assert all(x in p for x in required)
           forbidden=["KOL_PRODUCTION_"+"DATABASE_URL", "KOL_"+"DATABASE_URL"]
@@ -263,55 +271,67 @@ jobs:
               "".join(f"repository_only\t{v}\t{n}\n" for v,n in sorted(repo_pairs-ledger_pairs)))
           same_name=sorted((v,n) for v,n,_ in repo if n in {ln for _,ln in ledger})
           (out/"same-name-migration-reconciliation.tsv").write_text(
-              "repository_version\tmigration_name\tledger_version\n"+
-              "".join(f"{v}\t{n}\t{lv}\n" for v,n in same_name
+              "repository_version\tmigration_name\tledger_version\tsql_equivalence\n"+
+              "".join(f"{v}\t{n}\t{lv}\tUNVERIFIED\n" for v,n in same_name
                       for lv,ln in ledger if ln==n))
-          (out/"versions-to-mark-applied-on-disposable-target.txt").write_text(
-              "".join(f"{v}\n" for v,n in same_name if (v,n) not in ledger_pairs))
-          (out/"versions-to-mark-reverted-on-disposable-target.txt").write_text(
-              "".join(f"{v}\n" for v,n in ledger if (v,n) not in repo_pairs))
+          (out/"name-only-migrations-not-mapped.txt").write_text(
+              "".join(f"{v}\t{n}\n" for v,n in same_name if (v,n) not in ledger_pairs))
           summary=(
               "artifact_run=49249365471\nartifact_id=16732413748\n"
               "restore=PASS\nproduction_data_mutated=false\n"
               f"ledger_records={len(ledger)}\nrepository_migrations={len(repo)}\n"
               f"exact_version_name_matches={len(exact)}\n"
               f"same_name_migrations={len(same_name)}\n"
+              "same_name_sql_equivalence=UNVERIFIED\n"
+              "migration_sql_body_equivalence=UNVERIFIED_LEDGER_HAS_ONLY_VERSION_AND_NAME\n"
               f"restored_schema_structure_sha256={schema_hash}\n"
               "restore_migration_sql_executed=false\n"
-              "qa_migration_replay=STARTED\n"
+              "qa_migration_replay=NOT_RUN_NAME_ONLY_SQL_EQUIVALENCE_UNVERIFIED\n"
           )
           (out/"result.txt").write_text(summary)
           print(summary, end="")
           PY
 
-          # On the disposable restored copy only, align current repository
-          # migration versions whose exact migration names already exist in
-          # the restored ledger. Then apply every remaining current migration
-          # through the pinned Supabase CLI and capture the post-replay ledger.
+          # Keep the restored migration ledger untouched. Same-name entries
+          # without an exact version/name pair remain UNVERIFIED; names alone
+          # do not establish SQL-body equivalence.
           rm "$BOOTSTRAP"
           rmdir "$ROOT/supabase/migrations"
           mv "$HOLD" "$ROOT/supabase/migrations"
-          while IFS= read -r version; do
-            [[ -n "$version" ]] || continue
-            supabase migration repair "$version" --status reverted --local
-          done < "$EVIDENCE/versions-to-mark-reverted-on-disposable-target.txt"
-          while IFS= read -r version; do
-            [[ -n "$version" ]] || continue
-            supabase migration repair "$version" --status applied --local
-          done < "$EVIDENCE/versions-to-mark-applied-on-disposable-target.txt"
-          supabase migration up --local --include-all
-          supabase migration list --local > "$EVIDENCE/migration-list-after-replay.txt"
+
+          # Prove the blocked-JWT exposure on the restored baseline first.
+          # The SQL harness uses only synthetic users/material and rolls back.
+          RED_LOG="$RUN_ROOT/public-kb-active-actor-before-fix.log"
+          if psql "$LOCAL_DB_URL" -X -v ON_ERROR_STOP=1 \
+            -f scripts/qa-kol-ai-public-knowledge-active-actor.sql > "$RED_LOG" 2>&1; then
+            echo "Expected blocked-JWT public-knowledge regression before fix" >&2
+            exit 1
+          fi
+          grep -Fq 'KOL_QA_BLOCKED_KB_PUBLIC_READ_EXPOSED' "$RED_LOG" || {
+            cat "$RED_LOG" >&2
+            echo "Pre-fix run failed for a reason other than the expected policy leak" >&2
+            exit 1
+          }
+          echo "KOL_QA_PUBLIC_KB_ACTIVE_ACTOR_RED_REPRODUCED"
+
+          # Apply only the reviewed additive fix to the disposable restored
+          # schema. Full repository replay remains unverified and is not run.
+          psql "$LOCAL_DB_URL" -X -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20261215160000_kol_ai_public_knowledge_active_actor_guard_v1.sql
+          GREEN_LOG="$RUN_ROOT/public-kb-active-actor-after-fix.log"
+          psql "$LOCAL_DB_URL" -X -v ON_ERROR_STOP=1 \
+            -f scripts/qa-kol-ai-public-knowledge-active-actor.sql > "$GREEN_LOG" 2>&1 || {
+              cat "$GREEN_LOG" >&2
+              exit 1
+            }
+          grep -Fq 'KOL_QA_PUBLIC_KB_ACTIVE_ACTOR_ROLLBACK_PASS' "$GREEN_LOG"
+          echo "KOL_QA_PUBLIC_KB_ACTIVE_ACTOR_GREEN_PASS"
+
           psql "$LOCAL_DB_URL" -X -A -t -v ON_ERROR_STOP=1 \
             -c "select version || E'\\t' || name from supabase_migrations.schema_migrations order by version, name" \
-            > "$EVIDENCE/restored-migration-ledger-after-replay.tsv"
-          repository_migrations="$(find "$ROOT/supabase/migrations" -maxdepth 1 -type f -name '*.sql' | wc -l | tr -d ' ')"
-          post_replay_ledger_records="$(wc -l < "$EVIDENCE/restored-migration-ledger-after-replay.tsv" | tr -d ' ')"
-          [[ "$post_replay_ledger_records" == "$repository_migrations" ]]
-          sed -i 's/^qa_migration_replay=STARTED$/qa_migration_replay=PASS/' "$EVIDENCE/result.txt"
-          printf '%s\n' "qa_migration_replay_sql_executed=true" >> "$EVIDENCE/result.txt"
-          printf '%s\n' "current_repo_migrations=$repository_migrations" >> "$EVIDENCE/result.txt"
-          printf '%s\n' "post_replay_ledger_records=$post_replay_ledger_records" >> "$EVIDENCE/result.txt"
-          printf '%s\n' "all_current_migrations_recorded=true" >> "$EVIDENCE/result.txt"
+            > "$EVIDENCE/restored-migration-ledger-after-targeted-fix.tsv"
+          printf '%s\n' "targeted_public_kb_policy_sql_executed=true" >> "$EVIDENCE/result.txt"
+          printf '%s\n' "full_current_migration_replay=NOT_RUN_NAME_ONLY_MAPPINGS_UNVERIFIED" >> "$EVIDENCE/result.txt"
           printf '%s\n' "production_data_mutated=false" >> "$EVIDENCE/result.txt"
           cat "$EVIDENCE/result.txt"
       - name: Upload sanitized baseline evidence
