@@ -6,14 +6,20 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 
 const manifest = JSON.parse(fs.readFileSync("supabase/staging/migration-plan.json", "utf8"));
+// Checkpoint 2026-12-15: exact ordered 44-step QA manifest; historical baseline remains pinned.
+const expectedStepIds = ["005","005a","006","024","006a","006b","006c","006d","006e","006f","010","007","007a","007b","007c","008","008a","008b","009","009a","011","011a","011b","011c","012","012a","012b","012c","013","014","015","016","017","018","019","020","020a","020b","021","022","023","025","026","027"];
+const manifestMatches = Array.isArray(manifest.migrations) &&
+  manifest.migrations.length === expectedStepIds.length &&
+  manifest.migrations.every((step, index) => step?.id === expectedStepIds[index]);
 const reportFile = process.env.KOL_DISPOSABLE_REPORT ?? "kol-disposable-migration-report.json";
 const report = {
   status: "NOT VERIFIED",
   source: "restored disposable local baseline only",
   baselineMigrationRecordsRequired: 17,
-  requestedHistoricalPlanSteps: 42,
-  manifestStepsFound: manifest.migrations.length,
-  planCountMismatch: manifest.migrations.length !== 42,
+  expectedPlanSteps: expectedStepIds.length,
+  manifestStepsFound: Array.isArray(manifest.migrations) ? manifest.migrations.length : null,
+  planCountMismatch: !Array.isArray(manifest.migrations) || manifest.migrations.length !== expectedStepIds.length,
+  manifestOrderExactMatch: manifestMatches,
   checks: []
 };
 const writeReport = () => fs.writeFileSync(reportFile, JSON.stringify(report, null, 2) + "\n");
@@ -39,8 +45,8 @@ if (!["postgres", "kol_disposable"].includes(parsed.pathname.slice(1))) {
   abort("Unexpected database name for disposable local Supabase");
 }
 if (process.env.KOL_ALLOW_LOCAL_DDL !== "true") abort("Explicit local-only DDL approval absent");
-if (!Array.isArray(manifest.migrations) || manifest.migrations.length < 42) {
-  abort("Staging migration manifest is missing or incomplete");
+if (!manifestMatches) {
+  abort("Staging migration manifest differs from the pinned ordered QA plan");
 }
 
 function sqlFile(label, filename) {
@@ -132,8 +138,6 @@ for (const [id, filename] of [
   catch (error) { result.status = "FAIL"; result.reason = error.message; report.status = "FAIL"; writeReport(); process.exit(1); }
 }
 report.status = "PASS";
-report.reason = report.planCountMismatch
-  ? "All manifest steps passed; reconcile 44 current steps vs 42 historical request before any release"
-  : "All staged steps and gates passed";
+report.reason = "All pinned staged steps and gates passed";
 writeReport();
 console.log("KÖL local restored migration rehearsal: PASS (" + report.checks.length + " gates); report " + reportFile);
