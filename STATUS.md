@@ -1,6 +1,6 @@
 # KÖL — current status
 
-Updated: 2026-12-14 (Asia/Bishkek)
+Updated: 2026-12-15 (Asia/Bishkek)
 Development line: `main`
 Latest merge: PR #208 — `3256cab510407ce7fb0bf9d3e5943548dabb650d`
 Previous merge: PR #207 — `deb698723adae1fcf20b918023a2147a29e1f6a2`
@@ -83,3 +83,23 @@ Source project documents: `docs/KOL_COMPLETION_REPORT_20261201.md`, `docs/KOL_GA
 
 ## Next step
 Use an already authorized, verified current backup to create an isolated disposable restore, then capture its baseline identity and reconcile every journal row against repository SQL and hashes. The owner asked to skip further live checks; do not retrieve or process a Production backup until the owner specifically authorizes that recovery check. After an approved restore, adapt the replay proof to the observed baseline before executing SQL in the disposable database. Keep PR #209 Draft pending separate written merge approval. Keep payments disabled and Production data/settings unchanged. The NO-GO decision remains until required Production evidence and owner decisions are resolved.
+
+
+## Read-only audit update (2026-12-15)
+
+Evidence scope: GitHub main `3256cab510407ce7fb0bf9d3e5943548dabb650d`; status-only PR #209 head `b4610b2b4cf98a195995cc673b30ce8e88f6eb8b`; read-only metadata and permission queries against the identified KÖL Production and Test Supabase projects; current KÖL Vercel project/deployment metadata. No Production write, migration, domain, runtime setting, order, payment, or customer message was made.
+
+- PR #209 exact-head checks: 12 workflow runs succeeded, Vercel staging status succeeded; 5 conditional workflows were skipped (cloud auth, cloud delivery, authorized visual QA/screenshots, and real-source proof). This is code/QA evidence, not Production acceptance.
+- Supabase marks `private.payment_provider_events` and `private.kol_privileged_mfa_controls_v1` with RLS disabled in both Production and Test. Read-only grants checks found no `private` schema usage or table CRUD rights for `anon`; `authenticated` has schema usage but no CRUD rights on these two tables. The checked-in API config exposes only `public` and `graphql_public`; the provider dashboard's live exposed-schema setting was not confirmed. Finding: critical hardening warning; direct client access was not demonstrated by current grants. Do not infer an active public exploit. Enabling RLS remains unperformed and requires checking service/function dependencies first.
+- Production security issues also include leaked-password protection disabled, security-definer execution warnings, multiple permissive policies, and one RLS policy performance warning. These are provider findings, not independently proven exploits; role/JWT and function authorization acceptance remains incomplete. Supabase performance advisor reported 101 unused-index notices (informational).
+- Current inventory metadata: Production has 34 room rows and 4 stays, but 0 room-availability rows, 0 tours, 0 tour schedules, and 0 orders/bookings/payments. Therefore saleable dated inventory and the end-to-end commercial path are not evidenced. Test inventory tables are empty. No prices or availability were changed or inferred.
+- In the inspected Vercel team, public domain `kol.on.kg` is attached to a project named `kol-launch-staging-20260925`; its main deployment at `3256cab...` is READY with target `production`. This is a verified naming/environment-separation risk requiring owner review; no project/domain configuration was changed. `kol.go.kg` remains unverified and untouched.
+- Latest visible encrypted backup/restore remains run #102 from 2026-12-14; no newer successful scheduled run was returned in the current query. Current-schema migration replay against a disposable restore remains **НЕ ПРОВЕРЕНО**.
+
+## Readiness conclusion
+
+**NO-GO for public/commercial launch.** Exact-head CI and staging deployment are green, but conditional hosted checks were skipped, production roles/intake/delivery are unaccepted, dated inventory and tour schedules are empty, current migration replay is unproven, security hardening warnings remain, and the public domain is attached to a staging-named project. Supabase's RLS warning alone does not prove client exposure; grants checked during this audit blocked direct access for `anon` and `authenticated`.
+
+## Next step after this audit
+
+Use the already authorized 2026-12-14 encrypted backup in an isolated disposable QA environment; reconcile its actual baseline and migration journal to the current repository, then adapt the replay gate and execute the current migration sequence there. Record exact commands, baseline identity, and result. Do not change hosted Production. After replay is proven, close the environment-separation and security findings through reviewed code/config changes and repeat only the affected exact-head checks. Keep PR #209 Draft until separate written merge approval.
