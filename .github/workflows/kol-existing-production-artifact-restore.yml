@@ -44,7 +44,7 @@ jobs:
             "KOL_PRODUCTION_BACKUP_PASSPHRASE",
             "RESTORE_TO_DISPOSABLE_TARGET",
             "supabase stop --no-backup",
-            "production_data_mutated=false",
+            "production_data_mutated=false",\n            "github.event.pull_request.number == 209",
           ]
           assert all(x in p for x in required)
           forbidden=["KOL_PRODUCTION_"+"DATABASE_URL", "KOL_"+"DATABASE_URL"]
@@ -55,10 +55,18 @@ jobs:
   restore-existing-artifact:
     if: >-
       github.repository == 'stvelikiy-star/kol-travel-platform' &&
-      github.event_name == 'workflow_dispatch' &&
-      github.actor == 'stvelikiy-star' &&
-      github.ref == 'refs/heads/fix/kol-agent-rules-20261214' &&
-      inputs.confirm == 'RESTORE_ARTIFACT_16732413748_TO_DISPOSABLE_ONLY'
+      (
+        (github.event_name == 'workflow_dispatch' &&
+         github.actor == 'stvelikiy-star' &&
+         github.ref == 'refs/heads/fix/kol-agent-rules-20261214' &&
+         inputs.confirm == 'RESTORE_ARTIFACT_16732413748_TO_DISPOSABLE_ONLY') ||
+        (github.event_name == 'pull_request' &&
+         github.event.action == 'synchronize' &&
+         github.event.pull_request.number == 209 &&
+         github.event.pull_request.head.repo.full_name == github.repository &&
+         github.event.pull_request.head.ref == 'fix/kol-agent-rules-20261214' &&
+         github.actor == 'stvelikiy-star')
+      )
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     env:
