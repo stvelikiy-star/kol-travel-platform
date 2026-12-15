@@ -116,3 +116,23 @@ Evidence scope: GitHub main `3256cab510407ce7fb0bf9d3e5943548dabb650d`; status-o
 The encrypted Production artifact from 2026-12-14 is still available (workflow run #102 / `49249365471`, artifact `16732413748`, expires 2027-01-13). The current execution workspace has no repository checkout, Docker/Supabase CLI, PostgreSQL client, or authenticated GitHub CLI. The existing `live-backup-restore-rehearsal.yml` workflow reads the current TEST source; it does not import artifact #102. Therefore no decrypt, restore, or migration replay was run in this turn. Do not substitute a fresh TEST-source rehearsal or another Production snapshot for the approved artifact.
 
 Next, use an isolated GitHub Actions runner/workflow that downloads only artifact `16732413748`, decrypts it with the existing protected recovery secret, restores it to disposable local Supabase, captures its exact baseline, and validates migration identities before any DDL. Adapt the replay gate only after confirming which current SQL steps are absent and safe on that restored schema. Record the run SHA, artifact ID, baseline identity, commands, and exact result. Keep hosted Production unchanged. After replay is proven, close the environment-separation and security findings through reviewed changes and repeat only affected exact-head checks. Keep PR #209 Draft until separate written merge approval.
+
+
+## Current migration checkpoint update (2026-12-15)
+
+**Evidence applies to candidate code SHA `0bf713c59ebf524747ad202acbd994f31d9d856a` on PR #209.** The status-only commit that adds this record does not change the tested code.
+
+- Manifest guard extracted into a pure validator; regression tests cover exact order, missing ID, duplicate ID, reordered IDs, malformed entry, and non-array input: **5/5 PASS** locally. The test file is part of `npm run check:release-behavior`.
+- KOL CI run `49514116366` (**SUCCESS**), verify job `152436170381`; release-behavior tests, lint, typecheck, build, and aggregate release gate passed.
+- All 13 triggered PR workflows completed **SUCCESS**: KOL CI `49514116366`; Local Supabase Staging Smoke `49514116379`; Existing Production Artifact Restore Inspection `49514116314`; Client Support Runtime `49514116504`; Ubuntu Docker Build `49514116322`; Partner Catalog Write Runtime `49514116334`; Persistent Infrastructure `49514116299`; Client Profile Runtime `49514116385`; Public Flows `49514116321`; Persistent Migration Proof `49514116346`; Visual QA `49514116331`; Admin Catalog Governance Runtime `49514116512`; Admin Support Runtime `49514116297`. Conditional cloud-auth, cloud-delivery, authorized visual, screenshot, and real-source checks were skipped and remain **НЕ ПРОВЕРЕНО**.
+- Restore/replay workflow run `49514116314`, job `152436169107`, completed **SUCCESS**. It imported existing artifact `16732413748` from run `49249365471` into disposable local Supabase and uploaded sanitized evidence artifact `16866746263` (SHA-256 `4bea946567fe27e0f3fb698daffd6ba56f1a16c2448b4b02b910d763de304a13`). Production was not mutated.
+- Restored baseline: 23 migration-ledger rows; 74 public tables, 74 with RLS enabled, 111 public policies, 64 public functions, 245 public indexes; schema-structure SHA-256 `93548494434aef51675cc38c74c8339b2aa6b5a5a121a4902e0e744ed0fc1b2a`.
+- The workflow reconciled the restored ledger with 16 repository migrations, then replayed the current repository migration sequence on the disposable copy only. Post-replay ledger has 16 unique version/name pairs and exactly matches the 16 repository migration identities; `qa_migration_replay=PASS`, `production_data_mutated=false`.
+
+## Remaining migration gate
+
+The historical staged package `44 APPLY / 74 VERIFY` was **not executed**. Its existing replay script pins a different 17-row baseline, and the observed restored baseline has 23 rows. Static manifest order validation does not prove SQL compatibility. Clean-room rebuild from a canonical baseline, staged-package replay, hosted QA acceptance, and Production acceptance remain **НЕ ПРОВЕРЕНО**. Keep PR #209 Draft; do not apply the 44-step package or change hosted systems.
+
+## Next step
+
+Perform a read-only reconciliation of each staged APPLY/VERIFY SQL file against the exact restored schema and current migration ledger. Identify which steps are historical, already represented, absent, or unsafe to replay; prepare a baseline-specific disposable gate only after that mapping is complete. No staged SQL execution or Production change until the gate is reviewed and the disposable target is proven.
