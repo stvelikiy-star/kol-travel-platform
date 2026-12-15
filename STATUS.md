@@ -136,3 +136,15 @@ The historical staged package `44 APPLY / 74 VERIFY` was **not executed**. Its e
 ## Next step
 
 Perform a read-only reconciliation of each staged APPLY/VERIFY SQL file against the exact restored schema and current migration ledger. Identify which steps are historical, already represented, absent, or unsafe to replay; prepare a baseline-specific disposable gate only after that mapping is complete. No staged SQL execution or Production change until the gate is reviewed and the disposable target is proven.
+
+
+## Staged migration baseline guard (2026-12-15)
+
+- Read-only review confirmed the restored artifact (23 ledger rows; 74 public tables / 74 RLS-enabled / 64 functions / 245 indexes) does not match the historical staged runner baseline (17 ledger rows; 54 / 54 / 6 / 99). The 44-step APPLY / 74 VERIFY SQL package remains unexecuted.
+- Added a fail-closed runner check that probes the restored schema and stops before any staged APPLY unless all four pinned historical shape counts match. The observed restored artifact is rejected; no staged SQL is executed against it.
+- RED/GREEN evidence: the new regression contract failed before the guard was implemented; after the change, the focused suite passed 9/9, and the runner syntax check passed locally.
+- This code change only updates the PR branch. No staged SQL ran and no hosted database, Production data, domain, configuration, order, or payment was changed.
+
+## Next step
+
+Commit the guard, confirm checks on the resulting PR head, then continue the planned read-only reconciliation of all staged APPLY/VERIFY files against the exact restored schema and migration ledger. Keep the 44-step package on hold until its SQL compatibility is mapped and reviewed; keep PR #209 Draft.

@@ -4,7 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import { EXPECTED_KOL_STAGING_MIGRATION_IDS, matchesPinnedMigrationPlan } from "./kol-staging-migration-manifest.mjs";
+import { EXPECTED_KOL_STAGING_MIGRATION_IDS, matchesPinnedMigrationPlan, matchesPinnedStagingBaselineShape } from "./kol-staging-migration-manifest.mjs";
 
 const manifest = JSON.parse(fs.readFileSync("supabase/staging/migration-plan.json", "utf8"));
 // Checkpoint 2026-12-15: exact ordered 44-step QA manifest; historical baseline remains pinned.
@@ -99,6 +99,24 @@ function scalar(query) {
   return child.stdout.trim();
 }
 try {
+  let observedShape;
+  try {
+    observedShape = JSON.parse(scalar(`
+      select jsonb_build_object(
+        'publicTables', (select count(*) from information_schema.tables where table_schema='public' and table_type='BASE TABLE'),
+        'rlsEnabled', (select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and c.relrowsecurity),
+        'publicFunctions', (select count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public'),
+        'publicIndexes', (select count(*) from pg_indexes where schemaname='public')
+      )::text
+    `));
+  } catch {
+    abort("Restored schema shape probe unavailable; no staged SQL executed");
+  }
+  report.restoredSchemaShape = observedShape;
+  report.restoredSchemaShapeMatch = matchesPinnedStagingBaselineShape(observedShape);
+  if (!report.restoredSchemaShapeMatch) {
+    abort("Restored schema differs from the pinned staging preflight shape (54 tables / 54 RLS / 6 functions / 99 indexes); no staged SQL executed");
+  }
   const actualLedger = scalar("select version || '|' || name from supabase_migrations.schema_migrations order by version, name").split("\n").filter(Boolean).sort();
   report.baselineMigrationRecordsObserved = actualLedger.length;
   report.baselineLedgerExactMatch = actualLedger.length === 17 &&

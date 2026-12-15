@@ -10,3 +10,17 @@ export function matchesPinnedMigrationPlan(migrations) {
 
   return ids.every((id, index) => id === EXPECTED_KOL_STAGING_MIGRATION_IDS[index]);
 }
+
+export const EXPECTED_KOL_STAGING_BASELINE_SHAPE = Object.freeze({
+  publicTables: 54,
+  rlsEnabled: 54,
+  publicFunctions: 6,
+  publicIndexes: 99
+});
+
+export function matchesPinnedStagingBaselineShape(shape) {
+  if (!shape || typeof shape !== "object" || Array.isArray(shape)) return false;
+  return Object.entries(EXPECTED_KOL_STAGING_BASELINE_SHAPE).every(([key, expected]) =>
+    Number.isInteger(shape[key]) && shape[key] === expected
+  );
+}
