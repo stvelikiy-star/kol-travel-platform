@@ -153,14 +153,13 @@ Perform a read-only reconciliation of each staged APPLY/VERIFY SQL file against 
 - Focused local migration-plan test: **9/9 PASS**; workflow YAML parse, every `run` block via `bash -n`, focused gate static contract, and `git diff --check`: **PASS**. Local disposable PostgreSQL tools were unavailable; the targeted database check ran in GitHub Actions disposable local Supabase.
 - The saved migration ledger has no original SQL bodies or checksums, so SQL equivalence for name-only matches remains **НЕ ПРОВЕРЕНО**. Full current migration replay is **NOT RUN** by the revised gate. No hosted database or Production setting has been changed. PR #209 remains Draft; commercial launch remains **NO-GO**.
 
-## Next step
+## Object-definition evidence gap
 
-Continue the planned read-only reconciliation of function bodies, trigger definitions, exact index definitions, and RPC grants against the restored disposable schema. Keep full current migration replay blocked until SQL equivalence is evidenced independently of migration names.
-
+The disposable restore artifact from run `49519372984` contains function signatures and table grants, but not function bodies, trigger definitions, exact index definitions, or RPC EXECUTE privileges. The gate now captures those details from the restored schema; function bodies are compared inside the runner and only their hashes/statuses are retained. This expanded read-only reconciliation is **PENDING** on the next candidate SHA. No raw function source is exported.
 
 ## Historical staged SQL package review (read-only, 2026-12-15)
 
-Scope is the current staged manifest and SQL files, unchanged on PR head 4b2fa2852772fd642b7fdb1f89fbf75840298aff (manifest blob 4db462882d3178df7db0aa9c7e0f5784e3677421). Evidence comes from sanitized artifact 16868617106, schema inventory hash 93548494434aef51675cc38c74c8339b2aa6b5a5a121a4902e0e744ed0fc1b2a.
+Scope is the current staged manifest and SQL files, unchanged on PR head `4b2fa2852772fd642b7fdb1f89fbf75840298aff` (manifest blob `4db462882d3178df7db0aa9c7e0f5784e3677421`). Evidence comes from sanitized artifact `16868617106`, schema inventory hash `93548494434aef51675cc38c74c8339b2aa6b5a5a121a4902e0e744ed0fc1b2a`.
 
 - Manifest: 44 APPLY steps and 40 unique VERIFY files. All 44 staged APPLY files were checked against the restored catalog; their public table references exist. All 66 declared public index names, both declared tables, all 7 added columns, and all 69 declared function names already exist by name in the inventory.
 - Of 88 staged CREATE POLICY declarations, 77 exist with the same table and name; 11 exact names are absent on categories, support_tickets, ticket_messages, media_files, user_profiles, and client_profiles. Name equality does not prove expression equivalence. Function bodies and trigger definitions are not in the sanitized artifact.
@@ -169,19 +168,19 @@ Scope is the current staged manifest and SQL files, unchanged on PR head 4b2fa28
 
 ## Fresh local Supabase regression found
 
-- Runtime smoke runs on parent head 4b2fa2852772fd642b7fdb1f89fbf75840298aff: Client Profile 49520159249 and Client Support 49520159096 failed during clean local Supabase startup with KOL_PUBLIC_KB_ACTIVE_ACTOR_GUARD_REQUIRED. The new migration only checked for the knowledge table; earlier migrations skip the central actor function when the core KÖL tables are absent.
-- Added a core-baseline skip guard for missing user_profiles/user_roles while preserving the exception when those tables exist but kol_active_actor_v1() is absent. RED was reproduced locally on the old migration; focused migration-contract test is GREEN 1/1 locally. The guard's targeted restored-baseline regression and clean local Supabase smoke passed on code SHA 7d50b164eef8cea66e55beb1870aa1d0088d4896.
+- Runtime smoke runs on parent head `4b2fa2852772fd642b7fdb1f89fbf75840298aff`: Client Profile `49520159249` and Client Support `49520159096` failed during clean local Supabase startup with `KOL_PUBLIC_KB_ACTIVE_ACTOR_GUARD_REQUIRED`. The new migration only checked for the knowledge table; earlier migrations skip the central actor function when the core KÖL tables are absent.
+- Added a core-baseline skip guard for missing `user_profiles`/`user_roles` while preserving the exception when those tables exist but `kol_active_actor_v1()` is absent. RED was reproduced locally; focused migration-contract test is GREEN 1/1 locally. The guard's targeted restored-baseline regression and clean local Supabase smoke passed on code SHA `7d50b164eef8cea66e55beb1870aa1d0088d4896`.
 - Parent head checks before this fix: 7 succeeded; the two smoke failures above; four runtime checks were still in progress. This follow-up supersedes that attempt.
-
-## Next step
-
-Continue the read-only review of exact function bodies, trigger definitions, policy expressions, RPC grants, and aggregate backfill row counts. Do not execute the historical staged package or mutate hosted systems; keep PR #209 Draft.
 
 ## Latest code-head checks
 
-**All 13 PR workflows succeeded on code SHA 7d50b164eef8cea66e55beb1870aa1d0088d4896.** KOL CI 49523588170; Persistent Migration Proof 49523588239; Persistent Infrastructure 49523588180; Local Supabase Staging Smoke 49523588500; Client Profile 49523588157; Client Support 49523588291; Admin Catalog Governance 49523588187; Admin Support 49523588206; Partner Catalog Write 49523588273; Public Flows 49523588246; Ubuntu Docker Build 49523588253; restore inspection 49523588289; Visual QA 49523588215.
+**All 13 PR workflows succeeded on code SHA `7d50b164eef8cea66e55beb1870aa1d0088d4896`.** KOL CI `49523588170`; Persistent Migration Proof `49523588239`; Persistent Infrastructure `49523588180`; Local Supabase Staging Smoke `49523588500`; Client Profile `49523588157`; Client Support `49523588291`; Admin Catalog Governance `49523588187`; Admin Support `49523588206`; Partner Catalog Write `49523588273`; Public Flows `49523588246`; Ubuntu Docker Build `49523588253`; restore inspection `49523588289`; Visual QA `49523588215`.
 
 - The clean local Supabase migration startup and targeted restored-baseline RLS regression both passed with the new guard.
-- Conditional cloud-auth, cloud-delivery E2E, and authorized screenshot/design checks were skipped; they remain НЕ ПРОВЕРЕНО.
-- Restore evidence artifact 16870771722 (run 49523588289), SHA-256 `dc7cd0dee97d943b58329a43fff2338ac780693f7a4ddda6889480bddb5b0865`, confirms full current migration replay was not run by the revised gate. Production mutation=false.
+- Conditional cloud-auth, cloud-delivery E2E, and authorized screenshot/design checks were skipped; they remain **НЕ ПРОВЕРЕНО**.
+- Restore evidence artifact `16870771722` (run `49523588289`), SHA-256 `dc7cd0dee97d943b58329a43fff2338ac780693f7a4ddda6889480bddb5b0865`, confirms full current migration replay was not run by the revised gate. Production mutation=false.
 - The 44-step staged package and its VERIFY scripts remain unexecuted.
+
+## Next step
+
+Run the expanded disposable restore workflow on the candidate SHA, inspect body reconciliation statuses, exact trigger/index definitions, and the RPC privilege matrix, and record verified matches or mismatches. Do not run the historical staged package or mutate hosted systems; keep PR #209 Draft.

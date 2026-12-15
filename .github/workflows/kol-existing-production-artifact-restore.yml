@@ -56,12 +56,18 @@ jobs:
             "KOL_QA_PUBLIC_KB_ACTIVE_ACTOR_RED_REPRODUCED",
             "KOL_QA_PUBLIC_KB_ACTIVE_ACTOR_GREEN_PASS",
             "20261215160000_kol_ai_public_knowledge_active_actor_guard_v1.sql",
+            "scripts/qa_restored_sql_object_reconciliation.py",
+            "scripts/test_qa_restored_sql_object_reconciliation.py",
+            "restored-trigger-definitions.tsv",
+            "restored-index-definitions.tsv",
+            "restored-rpc-execute-privileges.tsv",
           ]
           assert all(x in p for x in required)
           forbidden=["KOL_PRODUCTION_"+"DATABASE_URL", "KOL_"+"DATABASE_URL"]
           assert not any(token in p for token in forbidden)
           print("Existing encrypted artifact restore-only contract PASS")
           PY
+          python3 -m unittest scripts/test_qa_restored_sql_object_reconciliation.py -v
 
   restore-existing-artifact:
     if: >-
@@ -238,9 +244,25 @@ jobs:
           psql "$LOCAL_DB_URL" -X -A -t -v ON_ERROR_STOP=1 \
             -c "select table_schema || E'\\t' || table_name || E'\\t' || grantee || E'\\t' || privilege_type from information_schema.role_table_grants where table_schema in ('public','private','storage','auth') and grantee in ('anon','authenticated','service_role') order by table_schema,table_name,grantee,privilege_type" \
             > "$EVIDENCE/restored-role-grants.tsv"
+          psql "$LOCAL_DB_URL" -X -A -t -v ON_ERROR_STOP=1 \
+            -c "select coalesce(jsonb_agg(jsonb_build_object('schema',n.nspname,'name',p.proname,'identity_arguments',pg_get_function_identity_arguments(p.oid),'security_definer',p.prosecdef,'source',p.prosrc) order by n.nspname,p.proname,pg_get_function_identity_arguments(p.oid)),'[]'::jsonb)::text from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','private') and p.prokind='f'" \
+            > "$RUN_ROOT/restored-function-sources.json"
+          python3 scripts/qa_restored_sql_object_reconciliation.py \
+            --function-snapshot "$RUN_ROOT/restored-function-sources.json" \
+            --migrations-dir "$HOLD" \
+            --evidence-dir "$EVIDENCE"
+          psql "$LOCAL_DB_URL" -X -A -F $'\t' -t -v ON_ERROR_STOP=1 \
+            -c "select n.nspname,c.relname,t.tgname,t.tgenabled,pn.nspname,pp.proname,pg_get_triggerdef(t.oid,true) from pg_trigger t join pg_class c on c.oid=t.tgrelid join pg_namespace n on n.oid=c.relnamespace join pg_proc pp on pp.oid=t.tgfoid join pg_namespace pn on pn.oid=pp.pronamespace where not t.tgisinternal and n.nspname in ('public','private') order by n.nspname,c.relname,t.tgname" \
+            > "$EVIDENCE/restored-trigger-definitions.tsv"
+          psql "$LOCAL_DB_URL" -X -A -F $'\t' -t -v ON_ERROR_STOP=1 \
+            -c "select n.nspname,c.relname,ic.relname,i.indisunique,i.indisvalid,i.indisready,pg_get_indexdef(i.indexrelid) from pg_index i join pg_class c on c.oid=i.indrelid join pg_class ic on ic.oid=i.indexrelid join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private') order by n.nspname,c.relname,ic.relname" \
+            > "$EVIDENCE/restored-index-definitions.tsv"
+          psql "$LOCAL_DB_URL" -X -A -F $'\t' -t -v ON_ERROR_STOP=1 \
+            -c "select n.nspname,p.proname,pg_get_function_identity_arguments(p.oid),coalesce((select bool_or(a.grantee=0 and a.privilege_type='EXECUTE') from aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a),false),has_function_privilege('anon',p.oid,'EXECUTE'),has_function_privilege('authenticated',p.oid,'EXECUTE'),has_function_privilege('service_role',p.oid,'EXECUTE'),coalesce(p.proacl::text,'DEFAULT') from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.prokind='f' order by p.proname,pg_get_function_identity_arguments(p.oid)" \
+            > "$EVIDENCE/restored-rpc-execute-privileges.tsv"
           schema_parts="$RUN_ROOT/schema-component-hashes.tsv"
           : > "$schema_parts"
-          for file in restored-tables.tsv restored-columns.tsv restored-rls.tsv restored-policies.tsv restored-constraints.tsv restored-indexes.tsv restored-functions.tsv restored-role-grants.tsv restored-migration-ledger.tsv; do
+          for file in restored-tables.tsv restored-columns.tsv restored-rls.tsv restored-policies.tsv restored-constraints.tsv restored-indexes.tsv restored-functions.tsv restored-role-grants.tsv restored-function-body-reconciliation.tsv restored-trigger-definitions.tsv restored-index-definitions.tsv restored-rpc-execute-privileges.tsv restored-migration-ledger.tsv; do
             sha256sum "$EVIDENCE/$file" >> "$schema_parts"
           done
           schema_hash="$(sha256sum "$schema_parts" | cut -d' ' -f1)"
@@ -332,6 +354,13 @@ jobs:
             > "$EVIDENCE/restored-migration-ledger-after-targeted-fix.tsv"
           printf '%s\n' "targeted_public_kb_policy_sql_executed=true" >> "$EVIDENCE/result.txt"
           printf '%s\n' "full_current_migration_replay=NOT_RUN_NAME_ONLY_MAPPINGS_UNVERIFIED" >> "$EVIDENCE/result.txt"
+          cat "$EVIDENCE/restored-sql-object-reconciliation-summary.txt" >> "$EVIDENCE/result.txt"
+          trigger_rows="$(wc -l < "$EVIDENCE/restored-trigger-definitions.tsv" | tr -d ' ')"
+          index_rows="$(wc -l < "$EVIDENCE/restored-index-definitions.tsv" | tr -d ' ')"
+          rpc_rows="$(wc -l < "$EVIDENCE/restored-rpc-execute-privileges.tsv" | tr -d ' ')"
+          printf '%s\n' "trigger_definition_rows=$trigger_rows" >> "$EVIDENCE/result.txt"
+          printf '%s\n' "index_definition_rows=$index_rows" >> "$EVIDENCE/result.txt"
+          printf '%s\n' "rpc_execute_privilege_rows=$rpc_rows" >> "$EVIDENCE/result.txt"
           printf '%s\n' "production_data_mutated=false" >> "$EVIDENCE/result.txt"
           cat "$EVIDENCE/result.txt"
       - name: Upload sanitized baseline evidence
