@@ -5,6 +5,7 @@ on:
     paths:
       - ".github/workflows/kol-existing-production-artifact-restore.yml"
       - "supabase/migrations/**"
+      - "STATUS.md"
   workflow_dispatch:
     inputs:
       confirm:
