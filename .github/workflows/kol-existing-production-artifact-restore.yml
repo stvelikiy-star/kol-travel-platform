@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - ".github/workflows/kol-existing-production-artifact-restore.yml"
+      - "supabase/migrations/**"
   workflow_dispatch:
     inputs:
       confirm:
