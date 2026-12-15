@@ -1,0 +1,247 @@
+name: KÖL Existing Production Artifact Restore Inspection
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/kol-existing-production-artifact-restore.yml"
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Restore only the existing encrypted artifact to disposable local Supabase"
+        required: true
+        type: choice
+        options:
+          - RESTORE_ARTIFACT_16732413748_TO_DISPOSABLE_ONLY
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: kol-existing-production-artifact-restore
+  cancel-in-progress: false
+
+jobs:
+  static-contract:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Check fixed artifact and fail-closed dispatch boundary
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path(".github/workflows/kol-existing-production-artifact-restore.yml").read_text()
+          required=[
+            "49249365471",
+            "16732413748",
+            "kol-production-encrypted-recovery-49249365471",
+            "github.actor == 'stvelikiy-star'",
+            "refs/heads/fix/kol-agent-rules-20261214",
+            "KOL_PRODUCTION_BACKUP_PASSPHRASE",
+            "RESTORE_TO_DISPOSABLE_TARGET",
+            "supabase stop --no-backup",
+            "production_data_mutated=false",
+          ]
+          assert all(x in p for x in required)
+          assert "KOL_PRODUCTION_DATABASE_URL" not in p
+          assert "KOL_DATABASE_URL" not in p
+          print("Existing encrypted artifact restore-only contract PASS")
+          PY
+
+  restore-existing-artifact:
+    if: >-
+      github.repository == 'stvelikiy-star/kol-travel-platform' &&
+      github.event_name == 'workflow_dispatch' &&
+      github.actor == 'stvelikiy-star' &&
+      github.ref == 'refs/heads/fix/kol-agent-rules-20261214' &&
+      inputs.confirm == 'RESTORE_ARTIFACT_16732413748_TO_DISPOSABLE_ONLY'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    env:
+      SUPABASE_TELEMETRY_DISABLED: "1"
+      DO_NOT_TRACK: "1"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Install pinned Supabase CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION=3.2.0
+          ARCHIVE="${RUNNER_TEMP}/supabase_cli.tar.gz"
+          curl --fail --location --silent --show-error --retry 3 --connect-timeout 10 --max-time 120 \
+            --output "$ARCHIVE" \
+            "https://github.com/supabase/cli/releases/download/v${VERSION}/supabase_${VERSION}_linux_amd64.tar.gz"
+          mkdir -p "${RUNNER_TEMP}/kol-supabase-cli"
+          tar -xzf "$ARCHIVE" -C "${RUNNER_TEMP}/kol-supabase-cli"
+          echo "${RUNNER_TEMP}/kol-supabase-cli" >> "$GITHUB_PATH"
+          "${RUNNER_TEMP}/kol-supabase-cli/supabase" --version | grep -Fx "$VERSION"
+      - name: Ensure PostgreSQL and crypto clients
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v psql >/dev/null || { sudo apt-get update && sudo apt-get install -y postgresql-client; }
+          command -v pg_dump >/dev/null
+          command -v openssl >/dev/null
+          command -v tar >/dev/null
+      - name: Download the exact existing encrypted artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: kol-production-encrypted-recovery-49249365471
+          repository: stvelikiy-star/kol-travel-platform
+          run-id: 49249365471
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/kol-artifact-16732413748
+      - name: Restore artifact into disposable local Supabase and record baseline
+        shell: bash
+        env:
+          KOL_PRODUCTION_BACKUP_PASSPHRASE: ${{ secrets.KOL_PRODUCTION_BACKUP_PASSPHRASE }}
+        run: |
+          set -Eeuo pipefail
+          umask 077
+          : "${KOL_PRODUCTION_BACKUP_PASSPHRASE:?Recovery passphrase secret is unavailable}"
+          ROOT="$GITHUB_WORKSPACE"
+          RUN_ROOT="${RUNNER_TEMP}/kol-existing-artifact-${GITHUB_RUN_ID}"
+          ARTIFACT_DIR="${RUNNER_TEMP}/kol-artifact-16732413748"
+          EVIDENCE="$ROOT/.kol-artifact-inspection"
+          HOLD="$RUN_ROOT/repository-migrations"
+          BOOTSTRAP="$ROOT/supabase/migrations/20260101000000_kol_disposable_restore_bootstrap.sql"
+          mkdir -p "$RUN_ROOT/unpacked" "$EVIDENCE"
+          cleanup() {
+            supabase stop --no-backup >/dev/null 2>&1 || true
+            if [[ -d "$HOLD" ]]; then
+              [[ ! -e "$BOOTSTRAP" ]] || rm -f "$BOOTSTRAP"
+              if [[ -d "$ROOT/supabase/migrations" ]] &&
+                 [[ -z "$(find "$ROOT/supabase/migrations" -mindepth 1 -print -quit)" ]]; then
+                rmdir "$ROOT/supabase/migrations" || true
+                mv "$HOLD" "$ROOT/supabase/migrations" || true
+              else
+                echo "Refusing to discard held migrations after unexpected local changes" >&2
+                return 1
+              fi
+            fi
+            rm -rf "$RUN_ROOT" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+
+          mapfile -t encrypted < <(find "$ARTIFACT_DIR" -maxdepth 1 -type f -name '*.tar.gz.enc' -print)
+          [[ "${#encrypted[@]}" -eq 1 ]] || { echo "Expected one encrypted backup file" >&2; exit 1; }
+          encrypted_file="${encrypted[0]}"
+          encrypted_name="$(basename "$encrypted_file")"
+          [[ -s "$encrypted_file" && -s "$ARTIFACT_DIR/$encrypted_name.sha256" ]] || exit 1
+          (cd "$ARTIFACT_DIR" && sha256sum -c "$encrypted_name.sha256")
+
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 350000 -md sha256 \
+            -in "$encrypted_file" -out "$RUN_ROOT/backup.tar.gz" \
+            -pass env:KOL_PRODUCTION_BACKUP_PASSPHRASE
+
+          python3 - "$RUN_ROOT/backup.tar.gz" <<'PY'
+          import pathlib, sys, tarfile
+          archive=tarfile.open(sys.argv[1], "r:gz")
+          members=archive.getmembers()
+          roots=set()
+          for item in members:
+              p=pathlib.PurePosixPath(item.name)
+              if p.is_absolute() or ".." in p.parts or not p.parts:
+                  raise SystemExit("Unsafe archive path rejected")
+              if not (item.isfile() or item.isdir()):
+                  raise SystemExit("Non-regular archive member rejected")
+              roots.add(p.parts[0])
+          if len(roots)!=1 or not next(iter(roots)).startswith("kol-live-baseline-"):
+              raise SystemExit("Unexpected archive root rejected")
+          archive.extractall(pathlib.Path(sys.argv[1]).parent / "unpacked", members=members)
+          print("Encrypted artifact decrypted and archive paths validated")
+          PY
+
+          mapfile -t backup_dirs < <(find "$RUN_ROOT/unpacked" -mindepth 1 -maxdepth 1 -type d -name 'kol-live-baseline-*' -print)
+          [[ "${#backup_dirs[@]}" -eq 1 ]] || { echo "Expected one restored backup directory" >&2; exit 1; }
+          BACKUP_DIR="${backup_dirs[0]}"
+          (cd "$BACKUP_DIR" && sha256sum -c SHA256SUMS)
+          [[ -d "$ROOT/supabase/migrations" && ! -e "$HOLD" ]] || exit 1
+          mv "$ROOT/supabase/migrations" "$HOLD"
+          mkdir "$ROOT/supabase/migrations"
+          printf '%s\n' '-- Disposable local bootstrap only; never hosted' 'select 1;' > "$BOOTSTRAP"
+          [[ -e "$ROOT/supabase/seed.sql" ]] || touch "$ROOT/supabase/seed.sql"
+          export SUPABASE_INTERNAL_IMAGE_REGISTRY=ghcr.io
+          bash scripts/start-local-supabase-with-retry.sh
+          supabase status -o env > "$RUN_ROOT/local.env"
+          set -a
+          source "$RUN_ROOT/local.env"
+          set +a
+          LOCAL_DB_URL="${DB_URL:-postgresql://postgres:postgres@127.0.0.1:54322/postgres}"
+          [[ "$LOCAL_DB_URL" == *"127.0.0.1:54322"* || "$LOCAL_DB_URL" == *"localhost:54322"* ]] || {
+            echo "Disposable target is not loopback Supabase" >&2; exit 1;
+          }
+          target_tables="$(psql "$LOCAL_DB_URL" -X -v ON_ERROR_STOP=1 -Atqc "select count(*) from information_schema.tables where table_schema='public' and table_type='BASE TABLE'")"
+          [[ "$target_tables" == "0" ]] || { echo "Disposable target is not empty" >&2; exit 1; }
+          KOL_RESTORE_DATABASE_URL="$LOCAL_DB_URL" \
+          KOL_RESTORE_CONFIRM=RESTORE_TO_DISPOSABLE_TARGET \
+          PGSSLMODE=disable bash scripts/rehearse-live-backup-restore.sh "$BACKUP_DIR"
+          restore_evidence="$(find "$BACKUP_DIR" -mindepth 1 -maxdepth 1 -type d -name 'restore-evidence-*' -print | head -n 1)"
+          [[ -s "$restore_evidence/result.txt" ]] || exit 1
+          grep -qx 'status=RESTORE_REHEARSAL_PASS' "$restore_evidence/result.txt"
+
+          psql "$LOCAL_DB_URL" -X -A -t -v ON_ERROR_STOP=1 \
+            -c "select version || E'\\t' || name from supabase_migrations.schema_migrations order by version, name" \
+            > "$EVIDENCE/restored-migration-ledger.tsv"
+          psql "$LOCAL_DB_URL" -X -A -t -v ON_ERROR_STOP=1 \
+            -c "select table_schema || E'\\t' || table_name from information_schema.tables where table_type='BASE TABLE' and table_schema not in ('pg_catalog','information_schema') order by table_schema, table_name" \
+            > "$EVIDENCE/restored-tables.tsv"
+          psql "$LOCAL_DB_URL" -X -A -t -v ON_ERROR_STOP=1 \
+            -c "select table_schema || E'\\t' || table_name || E'\\t' || column_name || E'\\t' || data_type from information_schema.columns where table_schema in ('public','private','storage','auth') order by table_schema, table_name, ordinal_position" \
+            > "$EVIDENCE/restored-columns.tsv"
+          pg_dump "$LOCAL_DB_URL" --schema-only --no-owner --no-privileges --schema=public > "$RUN_ROOT/restored-public-schema.sql"
+          schema_hash="$(sha256sum "$RUN_ROOT/restored-public-schema.sql" | cut -d' ' -f1)"
+
+          python3 - "$EVIDENCE" "$ROOT/supabase/migrations" "$schema_hash" <<'PY'
+          import hashlib, pathlib, re, sys
+          out, migrations, schema_hash=pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), sys.argv[3]
+          ledger=[]
+          for line in (out/"restored-migration-ledger.tsv").read_text().splitlines():
+              if line.strip():
+                  version,name=line.split("\t",1); ledger.append((version,name))
+          repo=[]
+          for f in sorted(migrations.glob("*.sql")):
+              m=re.fullmatch(r"(\d+)_([^/]+)\.sql",f.name)
+              if m:
+                  repo.append((m.group(1),m.group(2),hashlib.sha256(f.read_bytes()).hexdigest()))
+          repo_pairs={(v,n) for v,n,_ in repo}; ledger_pairs=set(ledger)
+          exact=sorted(ledger_pairs & repo_pairs)
+          (out/"repository-migration-hashes.tsv").write_text(
+              "".join(f"{v}\t{n}\t{h}\n" for v,n,h in repo))
+          (out/"migration-reconciliation.tsv").write_text(
+              "ledger_only\t"+str(len(ledger_pairs-repo_pairs))+"\n"+
+              "repository_only\t"+str(len(repo_pairs-ledger_pairs))+"\n"+
+              "exact_matches\t"+str(len(exact))+"\n"+
+              "".join(f"exact\t{v}\t{n}\n" for v,n in exact)+
+              "".join(f"ledger_only\t{v}\t{n}\n" for v,n in sorted(ledger_pairs-repo_pairs))+
+              "".join(f"repository_only\t{v}\t{n}\n" for v,n in sorted(repo_pairs-ledger_pairs)))
+          summary=(
+              "artifact_run=49249365471\nartifact_id=16732413748\n"
+              "restore=PASS\nproduction_data_mutated=false\n"
+              f"ledger_records={len(ledger)}\nrepository_migrations={len(repo)}\n"
+              f"exact_version_name_matches={len(exact)}\npublic_schema_sha256={schema_hash}\n"
+              "migration_sql_executed=false\n"
+          )
+          (out/"result.txt").write_text(summary)
+          print(summary, end="")
+          PY
+      - name: Upload sanitized baseline evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: kol-artifact-baseline-evidence-${{ github.run_id }}
+          path: .kol-artifact-inspection/
+          if-no-files-found: warn
+          retention-days: 7
+          compression-level: 0
