@@ -4,21 +4,19 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { EXPECTED_KOL_STAGING_MIGRATION_IDS, matchesPinnedMigrationPlan } from "./kol-staging-migration-manifest.mjs";
 
 const manifest = JSON.parse(fs.readFileSync("supabase/staging/migration-plan.json", "utf8"));
 // Checkpoint 2026-12-15: exact ordered 44-step QA manifest; historical baseline remains pinned.
-const expectedStepIds = ["005","005a","006","024","006a","006b","006c","006d","006e","006f","010","007","007a","007b","007c","008","008a","008b","009","009a","011","011a","011b","011c","012","012a","012b","012c","013","014","015","016","017","018","019","020","020a","020b","021","022","023","025","026","027"];
-const manifestMatches = Array.isArray(manifest.migrations) &&
-  manifest.migrations.length === expectedStepIds.length &&
-  manifest.migrations.every((step, index) => step?.id === expectedStepIds[index]);
+const manifestMatches = matchesPinnedMigrationPlan(manifest.migrations);
 const reportFile = process.env.KOL_DISPOSABLE_REPORT ?? "kol-disposable-migration-report.json";
 const report = {
   status: "NOT VERIFIED",
   source: "restored disposable local baseline only",
   baselineMigrationRecordsRequired: 17,
-  expectedPlanSteps: expectedStepIds.length,
+  expectedPlanSteps: EXPECTED_KOL_STAGING_MIGRATION_IDS.length,
   manifestStepsFound: Array.isArray(manifest.migrations) ? manifest.migrations.length : null,
-  planCountMismatch: !Array.isArray(manifest.migrations) || manifest.migrations.length !== expectedStepIds.length,
+  planCountMismatch: !Array.isArray(manifest.migrations) || manifest.migrations.length !== EXPECTED_KOL_STAGING_MIGRATION_IDS.length,
   manifestOrderExactMatch: manifestMatches,
   checks: []
 };
