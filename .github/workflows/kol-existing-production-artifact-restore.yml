@@ -47,8 +47,8 @@ jobs:
             "production_data_mutated=false",
           ]
           assert all(x in p for x in required)
-          assert "KOL_PRODUCTION_DATABASE_URL" not in p
-          assert "KOL_DATABASE_URL" not in p
+          forbidden=["KOL_PRODUCTION_"+"DATABASE_URL", "KOL_"+"DATABASE_URL"]
+          assert not any(token in p for token in forbidden)
           print("Existing encrypted artifact restore-only contract PASS")
           PY
 
