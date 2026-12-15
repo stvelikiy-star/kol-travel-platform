@@ -277,7 +277,7 @@ jobs:
               f"same_name_migrations={len(same_name)}\n"
               f"restored_schema_structure_sha256={schema_hash}\n"
               "restore_migration_sql_executed=false\n"
-              "qa_migration_replay=NOT_RUN\n"
+              "qa_migration_replay=STARTED\n"
           )
           (out/"result.txt").write_text(summary)
           print(summary, end="")
@@ -303,9 +303,15 @@ jobs:
           psql "$LOCAL_DB_URL" -X -A -t -v ON_ERROR_STOP=1 \
             -c "select version || E'\\t' || name from supabase_migrations.schema_migrations order by version, name" \
             > "$EVIDENCE/restored-migration-ledger-after-replay.tsv"
-          printf 'qa_migration_replay=PASS\\n' >> "$EVIDENCE/result.txt"
-          printf 'qa_migration_replay_sql_executed=true\\n' >> "$EVIDENCE/result.txt"
-          printf 'production_data_mutated=false\\n' >> "$EVIDENCE/result.txt"
+          repository_migrations="$(find "$ROOT/supabase/migrations" -maxdepth 1 -type f -name '*.sql' | wc -l | tr -d ' ')"
+          post_replay_ledger_records="$(wc -l < "$EVIDENCE/restored-migration-ledger-after-replay.tsv" | tr -d ' ')"
+          [[ "$post_replay_ledger_records" == "$repository_migrations" ]]
+          sed -i 's/^qa_migration_replay=STARTED$/qa_migration_replay=PASS/' "$EVIDENCE/result.txt"
+          printf '%s\\n' "qa_migration_replay_sql_executed=true" >> "$EVIDENCE/result.txt"
+          printf '%s\\n' "current_repo_migrations=$repository_migrations" >> "$EVIDENCE/result.txt"
+          printf '%s\\n' "post_replay_ledger_records=$post_replay_ledger_records" >> "$EVIDENCE/result.txt"
+          printf '%s\\n' "all_current_migrations_recorded=true" >> "$EVIDENCE/result.txt"
+          printf '%s\\n' "production_data_mutated=false" >> "$EVIDENCE/result.txt"
           cat "$EVIDENCE/result.txt"
       - name: Upload sanitized baseline evidence
         if: always()
