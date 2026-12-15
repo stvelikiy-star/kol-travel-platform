@@ -203,7 +203,7 @@ jobs:
           pg_dump "$LOCAL_DB_URL" --schema-only --no-owner --no-privileges --schema=public > "$RUN_ROOT/restored-public-schema.sql"
           schema_hash="$(sha256sum "$RUN_ROOT/restored-public-schema.sql" | cut -d' ' -f1)"
 
-          python3 - "$EVIDENCE" "$ROOT/supabase/migrations" "$schema_hash" <<'PY'
+          python3 - "$EVIDENCE" "$HOLD" "$schema_hash" <<'PY'
           import hashlib, pathlib, re, sys
           out, migrations, schema_hash=pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), sys.argv[3]
           ledger=[]
@@ -243,5 +243,6 @@ jobs:
           name: kol-artifact-baseline-evidence-${{ github.run_id }}
           path: .kol-artifact-inspection/
           if-no-files-found: warn
+          include-hidden-files: true
           retention-days: 7
           compression-level: 0
