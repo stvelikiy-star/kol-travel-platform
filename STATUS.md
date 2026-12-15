@@ -181,18 +181,29 @@ Scope is the current staged manifest and SQL files, unchanged on PR head `b1d35f
 - Restore evidence artifact `16870771722` (run `49523588289`), SHA-256 `dc7cd0dee97d943b58329a43fff2338ac780693f7a4ddda6889480bddb5b0865`, confirms full current migration replay was not run by the revised gate. Production mutation=false.
 - The 44-step staged package and its VERIFY scripts remain unexecuted.
 
-## Next step
+## Disposable SQL-object reconciliation (2026-12-15)
 
-Run the expanded disposable restore workflow on the candidate SHA, inspect body reconciliation statuses, exact trigger/index definitions, and the RPC privilege matrix, and record verified matches or mismatches. Do not run the historical staged package or mutate hosted systems; keep PR #209 Draft.
+Evidence: Existing Production Artifact Restore Inspection run `49525690430`, code SHA `b1d35f686b18abc2e176a116be71a1c774f573dc`, sanitized artifact `16869504714`; restored schema structure SHA-256 `08acc131ffb3776ee516b1dc207f2b1c27056ea5c35e34f4ea180abf12069bbb`. The source was the existing encrypted artifact `16732413748`; all inspection and SQL execution were confined to disposable local Supabase.
 
+- Captured 113 function bodies in the runner; 97 were exact text matches, 11 differed from their repository candidate, and 5 had no candidate source. Bodies were not included in the artifact. Five unmatched finance functions are present under `ops/release-sql`, which the matcher did not yet scan. Those and the 11 textual differences remain **НЕ ПРОВЕРЕНО** pending a rerun with broader source coverage and whitespace-only comparison classification.
+- Captured all 58 non-internal trigger definitions; all 58 were enabled (`O`, origin mode). Captured all 254 index definitions; all were valid and ready, with 129 unique indexes. This is catalog evidence from the restored copy, not proof that every definition matches a current migration file.
+- Captured 64 public RPC privilege rows. Every row showed effective EXECUTE for `anon`, `authenticated`, and `service_role`; direct PUBLIC EXECUTE was false. Compared with the historical expected grants in `ops/production-baseline/kol-production-acl-parity-20261122.sql`, 6 of 51 public RPCs declared there matched, 45 differed by having extra role access, and 13 captured RPCs had no entry in that baseline. This is a confirmed ACL discrepancy in the restored artifact and is **NOT a Production change**; no ACL was modified.
+- The migration ledger still contains names without SQL checksums. Same-name SQL equivalence remains **НЕ ПРОВЕРЕНО** and full migration replay remains **NOT RUN**.
+- Updated the matcher to include staged schema, current migrations, and non-draft `ops/release-sql` sources; it distinguishes exact text matches from whitespace-folded matches while preserving whitespace inside SQL strings. The updated comparison has not yet run against the disposable database.
+
+PR #209 remains Draft; commercial launch remains **NO-GO**. No hosted database, Production data, domain, order, or payment was changed.
 
 ## Read-only SQL reconciliation extension (2026-12-15)
 
 - The function-body comparison includes `supabase/schema/*.sql` as well as the historical schema snapshot and current migrations. Matching rows retain only body hashes, statuses, and repository source paths; raw restored function source stays in the runner temporary directory and is deleted during cleanup.
 - Added `scripts/qa-staged-backfill-impact.sql`, which uses aggregate SELECT counts on the disposable restored database for the staged 009 media bucket fill, 011b payment projection sync, and both 012a courier assignment/availability updates. It outputs no row identifiers or customer data. The report is added to the sanitized artifact and schema-component hash.
-- Local Python regression tests: **3/3 PASS**, including staged-source inclusion; Python compilation: **PASS**. The SQL counts and expanded artifact workflow are **PENDING** on the candidate SHA. No staged APPLY/VERIFY SQL was executed. Production and hosted databases remain unchanged.
+- Local Python regression tests: **3/3 PASS**, including staged/release-source inclusion; Python compilation: **PASS**. The SQL counts and expanded artifact workflow are **PENDING** on the candidate SHA. No staged APPLY/VERIFY SQL was executed. Production and hosted databases remain unchanged.
 - After the workflow, compare the body-reconciliation statuses and backfill counts, update this record with the run evidence, and keep PR #209 Draft. The historical staged package remains HOLD until the name-only ledger and schema mismatch are resolved independently.
 
 ### Gate correction after the first candidate run
 
 - Static contract on `db8d74230a29f830068df4dbb3eade855004bf50` correctly exposed that the regression test referenced `repository_sources` before that helper was committed; the disposable restore job started, but its static contract failed. The runner now defines the helper and accepts the staged-schema directory required by the workflow. Local tests are rerun on this exact code; Actions results are pending.
+
+## Next step
+
+Run the corrected disposable restore inspection on its exact candidate SHA. Confirm source coverage and classify the function-body results, review staged backfill aggregate counts, and preserve the RPC ACL discrepancy for a separate least-privilege correction plan. Keep SQL confined to disposable QA; do not run the staged package or mutate hosted systems.
