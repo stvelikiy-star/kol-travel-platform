@@ -156,3 +156,23 @@ Perform a read-only reconciliation of each staged APPLY/VERIFY SQL file against 
 ## Next step
 
 Continue the planned read-only reconciliation of function bodies, trigger definitions, exact index definitions, and RPC grants against the restored disposable schema. Keep full current migration replay blocked until SQL equivalence is evidenced independently of migration names.
+
+
+## Historical staged SQL package review (read-only, 2026-12-15)
+
+Scope is the current staged manifest and SQL files, unchanged on PR head 4b2fa2852772fd642b7fdb1f89fbf75840298aff (manifest blob 4db462882d3178df7db0aa9c7e0f5784e3677421). Evidence comes from sanitized artifact 16868617106, schema inventory hash 93548494434aef51675cc38c74c8339b2aa6b5a5a121a4902e0e744ed0fc1b2a.
+
+- Manifest: 44 APPLY steps and 40 unique VERIFY files. All 44 staged APPLY files were checked against the restored catalog; their public table references exist. All 66 declared public index names, both declared tables, all 7 added columns, and all 69 declared function names already exist by name in the inventory.
+- Of 88 staged CREATE POLICY declarations, 77 exist with the same table and name; 11 exact names are absent on categories, support_tickets, ticket_messages, media_files, user_profiles, and client_profiles. Name equality does not prove expression equivalence. Function bodies and trigger definitions are not in the sanitized artifact.
+- Three staged APPLY files contain top-level DML/backfills whose row impact was not measured: 009 media storage metadata, 011b order-payment projection, and 012a active courier assignments/availability. None of the staged APPLY or VERIFY SQL was executed.
+- Historical gate still expects 17 ledger rows and schema counts 54/54/6/99; restored artifact has 23 ledger rows and 74/74/64/245. Keep the full staged package blocked.
+
+## Fresh local Supabase regression found
+
+- Runtime smoke runs on parent head 4b2fa2852772fd642b7fdb1f89fbf75840298aff: Client Profile 49520159249 and Client Support 49520159096 failed during clean local Supabase startup with KOL_PUBLIC_KB_ACTIVE_ACTOR_GUARD_REQUIRED. The new migration only checked for the knowledge table; earlier migrations skip the central actor function when the core KÖL tables are absent.
+- Added a core-baseline skip guard for missing user_profiles/user_roles while preserving the exception when those tables exist but kol_active_actor_v1() is absent. RED was reproduced locally on the old migration; focused migration-contract test is GREEN 1/1 locally. CI confirmation is pending on the new head.
+- Parent head checks before this fix: 7 succeeded; the two smoke failures above; four runtime checks were still in progress. This follow-up supersedes that attempt.
+
+## Next step
+
+Confirm KOL CI and clean local Supabase runtime smoke on the new head. Then continue the read-only review of exact function bodies, trigger definitions, policy expressions, RPC grants, and backfill row counts. Do not execute the historical staged package or mutate hosted systems; keep PR #209 Draft.

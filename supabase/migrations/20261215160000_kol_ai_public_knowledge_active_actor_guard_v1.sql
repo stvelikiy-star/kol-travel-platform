@@ -5,7 +5,9 @@ BEGIN;
 
 DO $migration$
 BEGIN
-  IF to_regclass('public.kol_ai_materials_v1') IS NULL THEN
+  IF to_regclass('public.kol_ai_materials_v1') IS NULL
+      OR to_regclass('public.user_profiles') IS NULL
+      OR to_regclass('public.user_roles') IS NULL THEN
     RAISE NOTICE 'KOL_BASELINE_SCHEMA_NOT_INSTALLED__PUBLIC_KB_GUARD_SKIPPED';
     RETURN;
   END IF;
