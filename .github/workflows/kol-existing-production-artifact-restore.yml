@@ -214,7 +214,7 @@ jobs:
             -c "select n.nspname || E'\\t' || c.relname || E'\\t' || c.relrowsecurity::text || E'\\t' || c.relforcerowsecurity::text from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private','storage','auth') and c.relkind in ('r','p') order by n.nspname,c.relname" \
             > "$EVIDENCE/restored-rls.tsv"
           psql "$LOCAL_DB_URL" -X -A -t -v ON_ERROR_STOP=1 \
-            -c "select schemaname || E'\\t' || tablename || E'\\t' || policyname || E'\\t' || permissive || E'\\t' || roles::text || E'\\t' || cmd from pg_policies where schemaname in ('public','private','storage','auth') order by schemaname,tablename,policyname" \
+            -c "select schemaname || E'\\t' || tablename || E'\\t' || policyname || E'\\t' || permissive || E'\\t' || roles::text || E'\\t' || cmd || E'\\t' || coalesce(qual,'') || E'\\t' || coalesce(with_check,'') from pg_policies where schemaname in ('public','private','storage','auth') order by schemaname,tablename,policyname" \
             > "$EVIDENCE/restored-policies.tsv"
           psql "$LOCAL_DB_URL" -X -A -t -v ON_ERROR_STOP=1 \
             -c "select n.nspname || E'\\t' || c.relname || E'\\t' || k.conname || E'\\t' || k.contype::text || E'\\t' || k.convalidated::text from pg_constraint k join pg_class c on c.oid=k.conrelid join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private','storage','auth') order by n.nspname,c.relname,k.conname" \
