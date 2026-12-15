@@ -307,11 +307,11 @@ jobs:
           post_replay_ledger_records="$(wc -l < "$EVIDENCE/restored-migration-ledger-after-replay.tsv" | tr -d ' ')"
           [[ "$post_replay_ledger_records" == "$repository_migrations" ]]
           sed -i 's/^qa_migration_replay=STARTED$/qa_migration_replay=PASS/' "$EVIDENCE/result.txt"
-          printf '%s\\n' "qa_migration_replay_sql_executed=true" >> "$EVIDENCE/result.txt"
-          printf '%s\\n' "current_repo_migrations=$repository_migrations" >> "$EVIDENCE/result.txt"
-          printf '%s\\n' "post_replay_ledger_records=$post_replay_ledger_records" >> "$EVIDENCE/result.txt"
-          printf '%s\\n' "all_current_migrations_recorded=true" >> "$EVIDENCE/result.txt"
-          printf '%s\\n' "production_data_mutated=false" >> "$EVIDENCE/result.txt"
+          printf '%s\n' "qa_migration_replay_sql_executed=true" >> "$EVIDENCE/result.txt"
+          printf '%s\n' "current_repo_migrations=$repository_migrations" >> "$EVIDENCE/result.txt"
+          printf '%s\n' "post_replay_ledger_records=$post_replay_ledger_records" >> "$EVIDENCE/result.txt"
+          printf '%s\n' "all_current_migrations_recorded=true" >> "$EVIDENCE/result.txt"
+          printf '%s\n' "production_data_mutated=false" >> "$EVIDENCE/result.txt"
           cat "$EVIDENCE/result.txt"
       - name: Upload sanitized baseline evidence
         if: always()
