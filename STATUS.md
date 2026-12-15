@@ -96,10 +96,20 @@ Evidence scope: GitHub main `3256cab510407ce7fb0bf9d3e5943548dabb650d`; status-o
 - In the inspected Vercel team, public domain `kol.on.kg` is attached to a project named `kol-launch-staging-20260925`; its main deployment at `3256cab...` is READY with target `production`. This is a verified naming/environment-separation risk requiring owner review; no project/domain configuration was changed. `kol.go.kg` remains unverified and untouched.
 - Latest visible encrypted backup/restore remains run #102 from 2026-12-14; no newer successful scheduled run was returned in the current query. Current-schema migration replay against a disposable restore remains **НЕ ПРОВЕРЕНО**.
 
+## QA execution environment limitation (2026-12-15)
+
+- Artifact `16732413748` from run `49249365471` remains available and unexpired, expires 2027-01-13.
+- Current workspace is empty and is not a repository checkout. Local GitHub CLI is unauthenticated; Docker/Podman, Supabase CLI, `psql`, and `pg_restore` are unavailable.
+- `production-backup-restore.yml` can create and restore a new snapshot; `live-backup-restore-rehearsal.yml` restores the current Test source. Neither workflow accepts the existing Production artifact #102 as migration-replay input.
+- No artifact decryption, restore, or migration SQL was run in this turn. Hosted databases were not changed.
+- The required next execution path is a disposable CI runner that imports the existing encrypted artifact; do not claim the migration replay PASS until that workflow succeeds on the exact candidate SHA.
+
 ## Readiness conclusion
 
 **NO-GO for public/commercial launch.** Exact-head CI and staging deployment are green, but conditional hosted checks were skipped, production roles/intake/delivery are unaccepted, dated inventory and tour schedules are empty, current migration replay is unproven, security hardening warnings remain, and the public domain is attached to a staging-named project. Supabase's RLS warning alone does not prove client exposure; grants checked during this audit blocked direct access for `anon` and `authenticated`.
 
 ## Next step after this audit
 
-Use the already authorized 2026-12-14 encrypted backup in an isolated disposable QA environment; reconcile its actual baseline and migration journal to the current repository, then adapt the replay gate and execute the current migration sequence there. Record exact commands, baseline identity, and result. Do not change hosted Production. After replay is proven, close the environment-separation and security findings through reviewed code/config changes and repeat only the affected exact-head checks. Keep PR #209 Draft until separate written merge approval.
+The encrypted Production artifact from 2026-12-14 is still available (workflow run #102 / `49249365471`, artifact `16732413748`, expires 2027-01-13). The current execution workspace has no repository checkout, Docker/Supabase CLI, PostgreSQL client, or authenticated GitHub CLI. The existing `live-backup-restore-rehearsal.yml` workflow reads the current TEST source; it does not import artifact #102. Therefore no decrypt, restore, or migration replay was run in this turn. Do not substitute a fresh TEST-source rehearsal or another Production snapshot for the approved artifact.
+
+Next, use an isolated GitHub Actions runner/workflow that downloads only artifact `16732413748`, decrypts it with the existing protected recovery secret, restores it to disposable local Supabase, captures its exact baseline, and validates migration identities before any DDL. Adapt the replay gate only after confirming which current SQL steps are absent and safe on that restored schema. Record the run SHA, artifact ID, baseline identity, commands, and exact result. Keep hosted Production unchanged. After replay is proven, close the environment-separation and security findings through reviewed changes and repeat only affected exact-head checks. Keep PR #209 Draft until separate written merge approval.
