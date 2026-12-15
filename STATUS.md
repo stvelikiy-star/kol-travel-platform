@@ -170,9 +170,18 @@ Scope is the current staged manifest and SQL files, unchanged on PR head 4b2fa28
 ## Fresh local Supabase regression found
 
 - Runtime smoke runs on parent head 4b2fa2852772fd642b7fdb1f89fbf75840298aff: Client Profile 49520159249 and Client Support 49520159096 failed during clean local Supabase startup with KOL_PUBLIC_KB_ACTIVE_ACTOR_GUARD_REQUIRED. The new migration only checked for the knowledge table; earlier migrations skip the central actor function when the core KÖL tables are absent.
-- Added a core-baseline skip guard for missing user_profiles/user_roles while preserving the exception when those tables exist but kol_active_actor_v1() is absent. RED was reproduced locally on the old migration; focused migration-contract test is GREEN 1/1 locally. CI confirmation is pending on the new head.
+- Added a core-baseline skip guard for missing user_profiles/user_roles while preserving the exception when those tables exist but kol_active_actor_v1() is absent. RED was reproduced locally on the old migration; focused migration-contract test is GREEN 1/1 locally. The guard's targeted restored-baseline regression and clean local Supabase smoke passed on code SHA 7d50b164eef8cea66e55beb1870aa1d0088d4896.
 - Parent head checks before this fix: 7 succeeded; the two smoke failures above; four runtime checks were still in progress. This follow-up supersedes that attempt.
 
 ## Next step
 
-Confirm KOL CI and clean local Supabase runtime smoke on the new head. Then continue the read-only review of exact function bodies, trigger definitions, policy expressions, RPC grants, and backfill row counts. Do not execute the historical staged package or mutate hosted systems; keep PR #209 Draft.
+Continue the read-only review of exact function bodies, trigger definitions, policy expressions, RPC grants, and aggregate backfill row counts. Do not execute the historical staged package or mutate hosted systems; keep PR #209 Draft.
+
+## Latest code-head checks
+
+**All 13 PR workflows succeeded on code SHA 7d50b164eef8cea66e55beb1870aa1d0088d4896.** KOL CI 49523588170; Persistent Migration Proof 49523588239; Persistent Infrastructure 49523588180; Local Supabase Staging Smoke 49523588500; Client Profile 49523588157; Client Support 49523588291; Admin Catalog Governance 49523588187; Admin Support 49523588206; Partner Catalog Write 49523588273; Public Flows 49523588246; Ubuntu Docker Build 49523588253; restore inspection 49523588289; Visual QA 49523588215.
+
+- The clean local Supabase migration startup and targeted restored-baseline RLS regression both passed with the new guard.
+- Conditional cloud-auth, cloud-delivery E2E, and authorized screenshot/design checks were skipped; they remain НЕ ПРОВЕРЕНО.
+- Restore evidence artifact 16870771722 (run 49523588289), SHA-256 `dc7cd0dee97d943b58329a43fff2338ac780693f7a4ddda6889480bddb5b0865`, confirms full current migration replay was not run by the revised gate. Production mutation=false.
+- The 44-step staged package and its VERIFY scripts remain unexecuted.
