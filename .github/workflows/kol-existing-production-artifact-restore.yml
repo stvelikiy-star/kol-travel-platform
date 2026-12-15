@@ -44,7 +44,8 @@ jobs:
             "KOL_PRODUCTION_BACKUP_PASSPHRASE",
             "RESTORE_TO_DISPOSABLE_TARGET",
             "supabase stop --no-backup",
-            "production_data_mutated=false",\n            "github.event.pull_request.number == 209",
+            "production_data_mutated=false",
+            "github.event.pull_request.number == 209",
           ]
           assert all(x in p for x in required)
           forbidden=["KOL_PRODUCTION_"+"DATABASE_URL", "KOL_"+"DATABASE_URL"]
