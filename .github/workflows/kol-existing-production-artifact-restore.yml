@@ -210,8 +210,31 @@ jobs:
           psql "$LOCAL_DB_URL" -X -A -t -v ON_ERROR_STOP=1 \
             -c "select table_schema || E'\\t' || table_name || E'\\t' || column_name || E'\\t' || data_type from information_schema.columns where table_schema in ('public','private','storage','auth') order by table_schema, table_name, ordinal_position" \
             > "$EVIDENCE/restored-columns.tsv"
-          pg_dump "$LOCAL_DB_URL" --schema-only --no-owner --no-privileges --schema=public > "$RUN_ROOT/restored-public-schema.sql"
-          schema_hash="$(sha256sum "$RUN_ROOT/restored-public-schema.sql" | cut -d' ' -f1)"
+          psql "$LOCAL_DB_URL" -X -A -t -v ON_ERROR_STOP=1 \
+            -c "select n.nspname || E'\\t' || c.relname || E'\\t' || c.relrowsecurity::text || E'\\t' || c.relforcerowsecurity::text from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private','storage','auth') and c.relkind in ('r','p') order by 1,2" \
+            > "$EVIDENCE/restored-rls.tsv"
+          psql "$LOCAL_DB_URL" -X -A -t -v ON_ERROR_STOP=1 \
+            -c "select schemaname || E'\\t' || tablename || E'\\t' || policyname || E'\\t' || permissive || E'\\t' || roles::text || E'\\t' || cmd from pg_policies where schemaname in ('public','private','storage','auth') order by 1,2,3" \
+            > "$EVIDENCE/restored-policies.tsv"
+          psql "$LOCAL_DB_URL" -X -A -t -v ON_ERROR_STOP=1 \
+            -c "select n.nspname || E'\\t' || c.relname || E'\\t' || k.conname || E'\\t' || k.contype::text || E'\\t' || k.convalidated::text from pg_constraint k join pg_class c on c.oid=k.conrelid join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private','storage','auth') order by 1,2,3" \
+            > "$EVIDENCE/restored-constraints.tsv"
+          psql "$LOCAL_DB_URL" -X -A -t -v ON_ERROR_STOP=1 \
+            -c "select schemaname || E'\\t' || tablename || E'\\t' || indexname from pg_indexes where schemaname in ('public','private','storage','auth') order by 1,2,3" \
+            > "$EVIDENCE/restored-indexes.tsv"
+          psql "$LOCAL_DB_URL" -X -A -t -v ON_ERROR_STOP=1 \
+            -c "select n.nspname || E'\\t' || p.proname || E'\\t' || pg_get_function_identity_arguments(p.oid) || E'\\t' || p.prosecdef::text || E'\\t' || coalesce(array_to_string(p.proconfig,','),'') from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','private','storage','auth') and p.prokind='f' order by 1,2,3" \
+            > "$EVIDENCE/restored-functions.tsv"
+          psql "$LOCAL_DB_URL" -X -A -t -v ON_ERROR_STOP=1 \
+            -c "select table_schema || E'\\t' || table_name || E'\\t' || grantee || E'\\t' || privilege_type from information_schema.role_table_grants where table_schema in ('public','private','storage','auth') and grantee in ('anon','authenticated','service_role') order by 1,2,3,4" \
+            > "$EVIDENCE/restored-role-grants.tsv"
+          schema_parts="$RUN_ROOT/schema-component-hashes.tsv"
+          : > "$schema_parts"
+          for file in restored-tables.tsv restored-columns.tsv restored-rls.tsv restored-policies.tsv restored-constraints.tsv restored-indexes.tsv restored-functions.tsv restored-role-grants.tsv restored-migration-ledger.tsv; do
+            sha256sum "$EVIDENCE/$file" >> "$schema_parts"
+          done
+          schema_hash="$(sha256sum "$schema_parts" | cut -d' ' -f1)"
+          cp "$schema_parts" "$EVIDENCE/schema-component-hashes.tsv"
 
           python3 - "$EVIDENCE" "$HOLD" "$schema_hash" <<'PY'
           import hashlib, pathlib, re, sys
@@ -240,7 +263,7 @@ jobs:
               "artifact_run=49249365471\nartifact_id=16732413748\n"
               "restore=PASS\nproduction_data_mutated=false\n"
               f"ledger_records={len(ledger)}\nrepository_migrations={len(repo)}\n"
-              f"exact_version_name_matches={len(exact)}\npublic_schema_sha256={schema_hash}\n"
+              f"exact_version_name_matches={len(exact)}\nrestored_schema_structure_sha256={schema_hash}\n"
               "migration_sql_executed=false\n"
           )
           (out/"result.txt").write_text(summary)
