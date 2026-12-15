@@ -259,16 +259,47 @@ jobs:
               "".join(f"exact\t{v}\t{n}\n" for v,n in exact)+
               "".join(f"ledger_only\t{v}\t{n}\n" for v,n in sorted(ledger_pairs-repo_pairs))+
               "".join(f"repository_only\t{v}\t{n}\n" for v,n in sorted(repo_pairs-ledger_pairs)))
+          same_name=sorted((v,n) for v,n,_ in repo if n in {ln for _,ln in ledger})
+          (out/"same-name-migration-reconciliation.tsv").write_text(
+              "repository_version\tmigration_name\tledger_version\n"+
+              "".join(f"{v}\t{n}\t{lv}\n" for v,n in same_name
+                      for lv,ln in ledger if ln==n))
+          (out/"versions-to-mark-applied-on-disposable-target.txt").write_text(
+              "".join(f"{v}\n" for v,n in same_name if (v,n) not in ledger_pairs))
           summary=(
               "artifact_run=49249365471\nartifact_id=16732413748\n"
               "restore=PASS\nproduction_data_mutated=false\n"
               f"ledger_records={len(ledger)}\nrepository_migrations={len(repo)}\n"
-              f"exact_version_name_matches={len(exact)}\nrestored_schema_structure_sha256={schema_hash}\n"
-              "migration_sql_executed=false\n"
+              f"exact_version_name_matches={len(exact)}\n"
+              f"same_name_migrations={len(same_name)}\n"
+              f"restored_schema_structure_sha256={schema_hash}\n"
+              "restore_migration_sql_executed=false\n"
+              "qa_migration_replay=NOT_RUN\n"
           )
           (out/"result.txt").write_text(summary)
           print(summary, end="")
           PY
+
+          # On the disposable restored copy only, align current repository
+          # migration versions whose exact migration names already exist in
+          # the restored ledger. Then apply every remaining current migration
+          # through the pinned Supabase CLI and capture the post-replay ledger.
+          rm "$BOOTSTRAP"
+          rmdir "$ROOT/supabase/migrations"
+          mv "$HOLD" "$ROOT/supabase/migrations"
+          while IFS= read -r version; do
+            [[ -n "$version" ]] || continue
+            supabase migration repair "$version" --status applied --local
+          done < "$EVIDENCE/versions-to-mark-applied-on-disposable-target.txt"
+          supabase migration up --local --include-all
+          supabase migration list --local > "$EVIDENCE/migration-list-after-replay.txt"
+          psql "$LOCAL_DB_URL" -X -A -t -v ON_ERROR_STOP=1 \
+            -c "select version || E'\\t' || name from supabase_migrations.schema_migrations order by version, name" \
+            > "$EVIDENCE/restored-migration-ledger-after-replay.tsv"
+          printf 'qa_migration_replay=PASS\\n' >> "$EVIDENCE/result.txt"
+          printf 'qa_migration_replay_sql_executed=true\\n' >> "$EVIDENCE/result.txt"
+          printf 'production_data_mutated=false\\n' >> "$EVIDENCE/result.txt"
+          cat "$EVIDENCE/result.txt"
       - name: Upload sanitized baseline evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
