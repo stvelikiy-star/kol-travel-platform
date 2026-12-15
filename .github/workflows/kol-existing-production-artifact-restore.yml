@@ -58,6 +58,8 @@ jobs:
             "20261215160000_kol_ai_public_knowledge_active_actor_guard_v1.sql",
             "scripts/qa_restored_sql_object_reconciliation.py",
             "scripts/test_qa_restored_sql_object_reconciliation.py",
+            "scripts/qa-staged-backfill-impact.sql",
+            "staged-backfill-impact-counts.tsv",
             "restored-trigger-definitions.tsv",
             "restored-index-definitions.tsv",
             "restored-rpc-execute-privileges.tsv",
@@ -249,8 +251,12 @@ jobs:
             > "$RUN_ROOT/restored-function-sources.json"
           python3 scripts/qa_restored_sql_object_reconciliation.py \
             --function-snapshot "$RUN_ROOT/restored-function-sources.json" \
+            --staged-schema-dir "$ROOT/supabase/schema" \
             --migrations-dir "$HOLD" \
             --evidence-dir "$EVIDENCE"
+          psql "$LOCAL_DB_URL" -X -A -F $'\t' -t -v ON_ERROR_STOP=1 \
+            -f scripts/qa-staged-backfill-impact.sql \
+            > "$EVIDENCE/staged-backfill-impact-counts.tsv"
           psql "$LOCAL_DB_URL" -X -A -F $'\t' -t -v ON_ERROR_STOP=1 \
             -c "select n.nspname,c.relname,t.tgname,t.tgenabled,pn.nspname,pp.proname,pg_get_triggerdef(t.oid,true) from pg_trigger t join pg_class c on c.oid=t.tgrelid join pg_namespace n on n.oid=c.relnamespace join pg_proc pp on pp.oid=t.tgfoid join pg_namespace pn on pn.oid=pp.pronamespace where not t.tgisinternal and n.nspname in ('public','private') order by n.nspname,c.relname,t.tgname" \
             > "$EVIDENCE/restored-trigger-definitions.tsv"
@@ -262,7 +268,7 @@ jobs:
             > "$EVIDENCE/restored-rpc-execute-privileges.tsv"
           schema_parts="$RUN_ROOT/schema-component-hashes.tsv"
           : > "$schema_parts"
-          for file in restored-tables.tsv restored-columns.tsv restored-rls.tsv restored-policies.tsv restored-constraints.tsv restored-indexes.tsv restored-functions.tsv restored-role-grants.tsv restored-function-body-reconciliation.tsv restored-trigger-definitions.tsv restored-index-definitions.tsv restored-rpc-execute-privileges.tsv restored-migration-ledger.tsv; do
+          for file in restored-tables.tsv restored-columns.tsv restored-rls.tsv restored-policies.tsv restored-constraints.tsv restored-indexes.tsv restored-functions.tsv restored-role-grants.tsv restored-function-body-reconciliation.tsv restored-trigger-definitions.tsv restored-index-definitions.tsv restored-rpc-execute-privileges.tsv staged-backfill-impact-counts.tsv restored-migration-ledger.tsv; do
             sha256sum "$EVIDENCE/$file" >> "$schema_parts"
           done
           schema_hash="$(sha256sum "$schema_parts" | cut -d' ' -f1)"

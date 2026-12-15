@@ -159,7 +159,7 @@ The disposable restore artifact from run `49519372984` contains function signatu
 
 ## Historical staged SQL package review (read-only, 2026-12-15)
 
-Scope is the current staged manifest and SQL files, unchanged on PR head `4b2fa2852772fd642b7fdb1f89fbf75840298aff` (manifest blob `4db462882d3178df7db0aa9c7e0f5784e3677421`). Evidence comes from sanitized artifact `16868617106`, schema inventory hash `93548494434aef51675cc38c74c8339b2aa6b5a5a121a4902e0e744ed0fc1b2a`.
+Scope is the current staged manifest and SQL files, unchanged on PR head `b1d35f686b18abc2e176a116be71a1c774f573dc` (manifest blob `4db462882d3178df7db0aa9c7e0f5784e3677421`). Evidence comes from sanitized artifact `16868617106`, schema inventory hash `93548494434aef51675cc38c74c8339b2aa6b5a5a121a4902e0e744ed0fc1b2a`.
 
 - Manifest: 44 APPLY steps and 40 unique VERIFY files. All 44 staged APPLY files were checked against the restored catalog; their public table references exist. All 66 declared public index names, both declared tables, all 7 added columns, and all 69 declared function names already exist by name in the inventory.
 - Of 88 staged CREATE POLICY declarations, 77 exist with the same table and name; 11 exact names are absent on categories, support_tickets, ticket_messages, media_files, user_profiles, and client_profiles. Name equality does not prove expression equivalence. Function bodies and trigger definitions are not in the sanitized artifact.
@@ -184,3 +184,11 @@ Scope is the current staged manifest and SQL files, unchanged on PR head `4b2fa2
 ## Next step
 
 Run the expanded disposable restore workflow on the candidate SHA, inspect body reconciliation statuses, exact trigger/index definitions, and the RPC privilege matrix, and record verified matches or mismatches. Do not run the historical staged package or mutate hosted systems; keep PR #209 Draft.
+
+
+## Read-only SQL reconciliation extension (2026-12-15)
+
+- The function-body comparison includes `supabase/schema/*.sql` as well as the historical schema snapshot and current migrations. Matching rows retain only body hashes, statuses, and repository source paths; raw restored function source stays in the runner temporary directory and is deleted during cleanup.
+- Added `scripts/qa-staged-backfill-impact.sql`, which uses aggregate SELECT counts on the disposable restored database for the staged 009 media bucket fill, 011b payment projection sync, and both 012a courier assignment/availability updates. It outputs no row identifiers or customer data. The report is added to the sanitized artifact and schema-component hash.
+- Local Python regression tests: **3/3 PASS**, including staged-source inclusion; Python compilation: **PASS**. The SQL counts and expanded artifact workflow are **PENDING** on the candidate SHA. No staged APPLY/VERIFY SQL was executed. Production and hosted databases remain unchanged.
+- After the workflow, compare the body-reconciliation statuses and backfill counts, update this record with the run evidence, and keep PR #209 Draft. The historical staged package remains HOLD until the name-only ledger and schema mismatch are resolved independently.
