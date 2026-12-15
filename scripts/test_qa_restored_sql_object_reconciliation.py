@@ -2,10 +2,39 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.qa_restored_sql_object_reconciliation import reconcile, source_bodies
+from scripts.qa_restored_sql_object_reconciliation import (
+    reconcile,
+    repository_sources,
+    source_bodies,
+)
 
 
 class RestoredSqlObjectReconciliationTests(unittest.TestCase):
+    def test_repository_sources_include_staged_schema_and_current_migrations(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            staged = root / "staged"
+            migrations = root / "migrations"
+            staged.mkdir()
+            migrations.mkdir()
+            baseline = root / "baseline.sql"
+            baseline.write_text("-- baseline\n")
+            staged_file = staged / "009_example.sql"
+            staged_file.write_text(
+                "CREATE FUNCTION public.staged_probe() RETURNS boolean "
+                "LANGUAGE sql AS $body$ SELECT true; $body$;\n"
+            )
+            migration_file = migrations / "20261215_example.sql"
+            migration_file.write_text("-- current migration\n")
+
+            sources = repository_sources(baseline, staged, migrations)
+
+            self.assertEqual(sources, [baseline, staged_file, migration_file])
+            self.assertEqual(
+                source_bodies(sources)[("public", "staged_probe")],
+                [(str(staged_file), "SELECT true;")],
+            )
+
     def test_extracts_dollar_quoted_function_body_and_normalizes_quoted_name(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "migration.sql"
