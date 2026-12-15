@@ -197,13 +197,22 @@ PR #209 remains Draft; commercial launch remains **NO-GO**. No hosted database, 
 
 - The function-body comparison includes `supabase/schema/*.sql` as well as the historical schema snapshot and current migrations. Matching rows retain only body hashes, statuses, and repository source paths; raw restored function source stays in the runner temporary directory and is deleted during cleanup.
 - Added `scripts/qa-staged-backfill-impact.sql`, which uses aggregate SELECT counts on the disposable restored database for the staged 009 media bucket fill, 011b payment projection sync, and both 012a courier assignment/availability updates. It outputs no row identifiers or customer data. The report is added to the sanitized artifact and schema-component hash.
-- Local Python regression tests: **3/3 PASS**, including staged/release-source inclusion; Python compilation: **PASS**. The SQL counts and expanded artifact workflow are **PENDING** on the candidate SHA. No staged APPLY/VERIFY SQL was executed. Production and hosted databases remain unchanged.
-- After the workflow, compare the body-reconciliation statuses and backfill counts, update this record with the run evidence, and keep PR #209 Draft. The historical staged package remains HOLD until the name-only ledger and schema mismatch are resolved independently.
+- Local Python regression tests: **3/3 PASS**, including staged/release-source inclusion; Python compilation: **PASS**. Candidate results are recorded below. No staged APPLY/VERIFY SQL was executed. Production and hosted databases remain unchanged.
 
 ### Gate correction after the first candidate run
 
 - Static contract on `db8d74230a29f830068df4dbb3eade855004bf50` correctly exposed that the regression test referenced `repository_sources` before that helper was committed; the disposable restore job started, but its static contract failed. The runner now defines the helper and accepts the staged-schema directory required by the workflow. Local tests are rerun on this exact code; Actions results are pending.
 
+## Latest disposable restore results
+
+On code SHA `cf40d51b5dec9fd064c53e81fea1faccc35d1019`, restore inspection run `49528648344` succeeded and uploaded sanitized artifact `16871294879` (SHA-256 `5e165d68fd5e14b19862116074b0f54908a5581e544aed586d11ecce18e9d5bc`). The result records `restore=PASS`, `production_data_mutated=false`, and restored schema structure SHA-256 `8702283d2e69c4ba4964c6f132177bc91a0bee971a4d318a102580ea9246becc`.
+
+- Function-body reconciliation: 113 functions; 103 exact repository-source matches, 0 whitespace-only matches, 10 textual differences, 0 functions without source candidates. The 10 differences remain unresolved for review. Raw bodies were not exported.
+- Backfill impact SELECT counts: 009 media metadata **0**, 011b payment projection **0**, 012a missing active assignments **0**, 012a courier availability updates **0**. No staged APPLY/VERIFY SQL ran.
+- Catalog evidence: 58/58 triggers enabled; 254/254 indexes valid and ready (129 unique). RPC snapshot: 64 public functions, each effectively executable by anon, authenticated, and service_role; direct PUBLIC EXECUTE is absent. Compared with the historical expected ACL list, 6/51 declarations match, 45 have extra role access, and 13 captured RPCs have no baseline entry. This is a material restored-artifact ACL discrepancy; no ACL was changed.
+- Migration ledger reconciliation remains unresolved: 23 ledger records vs 17 repository migrations, 1 exact version/name match, 12 same-name pairs with SQL equivalence **UNVERIFIED**. Full migration replay remains **NOT RUN**.
+- On this code SHA, 12 of 13 PR workflows succeeded. Visual QA was still in progress when this status was recorded.
+
 ## Next step
 
-Run the corrected disposable restore inspection on its exact candidate SHA. Confirm source coverage and classify the function-body results, review staged backfill aggregate counts, and preserve the RPC ACL discrepancy for a separate least-privilege correction plan. Keep SQL confined to disposable QA; do not run the staged package or mutate hosted systems.
+Review the ten function-body differences and prepare a separate least-privilege correction plan for the RPC ACL discrepancy. Resolve the name-only migration mappings before any full replay. Keep all work on disposable QA and PR #209 Draft; do not apply the staged package or mutate hosted systems.
