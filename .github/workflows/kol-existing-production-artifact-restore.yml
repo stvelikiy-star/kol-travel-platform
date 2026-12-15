@@ -139,7 +139,11 @@ jobs:
           encrypted_file="${encrypted[0]}"
           encrypted_name="$(basename "$encrypted_file")"
           [[ -s "$encrypted_file" && -s "$ARTIFACT_DIR/$encrypted_name.sha256" ]] || exit 1
-          (cd "$ARTIFACT_DIR" && sha256sum -c "$encrypted_name.sha256")
+          expected_hash="$(awk 'NR==1 {print $1}' "$ARTIFACT_DIR/$encrypted_name.sha256")"
+          actual_hash="$(sha256sum "$encrypted_file" | awk '{print $1}')"
+          [[ "$expected_hash" =~ ^[0-9a-f]{64}$ && "$expected_hash" == "$actual_hash" ]] || {
+            echo "Encrypted artifact checksum mismatch" >&2; exit 1;
+          }
 
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 350000 -md sha256 \
             -in "$encrypted_file" -out "$RUN_ROOT/backup.tar.gz" \
@@ -178,10 +182,7 @@ jobs:
           set -a
           source "$RUN_ROOT/local.env"
           set +a
-          LOCAL_DB_URL="${DB_URL:-postgresql://postgres:postgres@127.0.0.1:54322/postgres}"
-          [[ "$LOCAL_DB_URL" == *"127.0.0.1:54322"* || "$LOCAL_DB_URL" == *"localhost:54322"* ]] || {
-            echo "Disposable target is not loopback Supabase" >&2; exit 1;
-          }
+          LOCAL_DB_URL="postgresql://postgres:postgres@127.0.0.1:54322/postgres"
           target_tables="$(psql "$LOCAL_DB_URL" -X -v ON_ERROR_STOP=1 -Atqc "select count(*) from information_schema.tables where table_schema='public' and table_type='BASE TABLE'")"
           [[ "$target_tables" == "0" ]] || { echo "Disposable target is not empty" >&2; exit 1; }
           KOL_RESTORE_DATABASE_URL="$LOCAL_DB_URL" \
