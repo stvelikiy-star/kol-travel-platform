@@ -42,6 +42,15 @@ def source_bodies(files: list[Path]) -> dict[tuple[str, str], list[tuple[str, st
     return found
 
 
+def repository_sources(
+    baseline_schema: Path, staged_schema_dir: Path, migrations_dir: Path
+) -> list[Path]:
+    sources = [baseline_schema] if baseline_schema.is_file() else []
+    sources.extend(sorted(staged_schema_dir.glob("*.sql")))
+    sources.extend(sorted(migrations_dir.glob("*.sql")))
+    return sources
+
+
 def reconcile(actual: list[dict], expected: dict) -> list[dict]:
     rows = []
     for function in actual:
@@ -72,14 +81,16 @@ def reconcile(actual: list[dict], expected: dict) -> list[dict]:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--function-snapshot", required=True, type=Path)
+    parser.add_argument("--staged-schema-dir", required=True, type=Path)
     parser.add_argument("--migrations-dir", required=True, type=Path)
     parser.add_argument("--evidence-dir", required=True, type=Path)
     args = parser.parse_args()
 
     actual = json.loads(args.function_snapshot.read_text())
-    sources = [Path("ops/production-baseline/kol-schema-20261122.sql")]
-    sources.extend(sorted(args.migrations_dir.glob("*.sql")))
-    expected = source_bodies([path for path in sources if path.is_file()])
+    baseline = Path("ops/production-baseline/kol-schema-20261122.sql")
+    expected = source_bodies(
+        repository_sources(baseline, args.staged_schema_dir, args.migrations_dir)
+    )
     rows = reconcile(actual, expected)
 
     args.evidence_dir.mkdir(parents=True, exist_ok=True)
@@ -114,3 +125,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+

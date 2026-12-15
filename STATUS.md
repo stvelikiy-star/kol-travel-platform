@@ -192,3 +192,7 @@ Run the expanded disposable restore workflow on the candidate SHA, inspect body 
 - Added `scripts/qa-staged-backfill-impact.sql`, which uses aggregate SELECT counts on the disposable restored database for the staged 009 media bucket fill, 011b payment projection sync, and both 012a courier assignment/availability updates. It outputs no row identifiers or customer data. The report is added to the sanitized artifact and schema-component hash.
 - Local Python regression tests: **3/3 PASS**, including staged-source inclusion; Python compilation: **PASS**. The SQL counts and expanded artifact workflow are **PENDING** on the candidate SHA. No staged APPLY/VERIFY SQL was executed. Production and hosted databases remain unchanged.
 - After the workflow, compare the body-reconciliation statuses and backfill counts, update this record with the run evidence, and keep PR #209 Draft. The historical staged package remains HOLD until the name-only ledger and schema mismatch are resolved independently.
+
+### Gate correction after the first candidate run
+
+- Static contract on `db8d74230a29f830068df4dbb3eade855004bf50` correctly exposed that the regression test referenced `repository_sources` before that helper was committed; the disposable restore job started, but its static contract failed. The runner now defines the helper and accepts the staged-schema directory required by the workflow. Local tests are rerun on this exact code; Actions results are pending.
