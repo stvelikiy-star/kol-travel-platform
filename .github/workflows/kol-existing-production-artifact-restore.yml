@@ -266,6 +266,8 @@ jobs:
                       for lv,ln in ledger if ln==n))
           (out/"versions-to-mark-applied-on-disposable-target.txt").write_text(
               "".join(f"{v}\n" for v,n in same_name if (v,n) not in ledger_pairs))
+          (out/"versions-to-mark-reverted-on-disposable-target.txt").write_text(
+              "".join(f"{v}\n" for v,n in ledger if (v,n) not in repo_pairs))
           summary=(
               "artifact_run=49249365471\nartifact_id=16732413748\n"
               "restore=PASS\nproduction_data_mutated=false\n"
@@ -287,6 +289,10 @@ jobs:
           rm "$BOOTSTRAP"
           rmdir "$ROOT/supabase/migrations"
           mv "$HOLD" "$ROOT/supabase/migrations"
+          while IFS= read -r version; do
+            [[ -n "$version" ]] || continue
+            supabase migration repair "$version" --status reverted --local
+          done < "$EVIDENCE/versions-to-mark-reverted-on-disposable-target.txt"
           while IFS= read -r version; do
             [[ -n "$version" ]] || continue
             supabase migration repair "$version" --status applied --local
