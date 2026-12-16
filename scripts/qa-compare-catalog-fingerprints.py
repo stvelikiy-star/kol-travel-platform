@@ -53,7 +53,13 @@ def main():
     for row in rows:
         kind = row["identity"][0]
         by_kind.setdefault(kind, Counter())[row["status"]] += 1
-    print(json.dumps({"counts": counts, "by_kind": by_kind}))
+    role_differences = Counter()
+    for row in rows:
+        if row["status"] == "PRIVILEGES_OR_STATE_DIFFER":
+            for key in (row["expected_flags"] or {}).keys() | (row["restored_flags"] or {}).keys():
+                if (row["expected_flags"] or {}).get(key) != (row["restored_flags"] or {}).get(key):
+                    role_differences[key] += 1
+    print(json.dumps({"counts": counts, "by_kind": by_kind, "flag_differences": role_differences}))
 
 
 if __name__ == "__main__":
