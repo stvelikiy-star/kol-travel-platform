@@ -69,7 +69,7 @@ jobs:
           assert not any(token in p for token in forbidden)
           print("Existing encrypted artifact restore-only contract PASS")
           PY
-          python3 -m unittest scripts/test_qa_restored_sql_object_reconciliation.py scripts/test_qa_catalog_fingerprints.py scripts/test_qa_migration_ledger.py -v
+          python3 -m unittest scripts/test_qa_restored_sql_object_reconciliation.py scripts/test_qa_catalog_fingerprints.py scripts/test_qa_migration_ledger.py scripts/test_qa_replay_restored_migrations.py -v
 
   restore-existing-artifact:
     if: >-
@@ -344,6 +344,17 @@ jobs:
           rmdir "$ROOT/supabase/migrations"
           mv "$HOLD" "$ROOT/supabase/migrations"
 
+          # Attempt the full current SQL sequence on the restored local copy.
+          # The runner wraps it in one transaction and rolls it back. A failure
+          # remains a failed replay gate while independent policy checks still run.
+          if KOL_DISPOSABLE_REPLAY_DB_URL="$LOCAL_DB_URL" KOL_CONFIRMED_EPHEMERAL_RESTORED_DB=true \
+            python3 scripts/qa-replay-restored-migrations.py --migrations "$ROOT/supabase/migrations" \
+            --output "$EVIDENCE/full-migration-replay.json"; then
+            replay_ok=true
+          else
+            replay_ok=false
+          fi
+
           # Prove the blocked-JWT exposure on the restored baseline first.
           # The SQL harness uses only synthetic users/material and rolls back.
           RED_LOG="$RUN_ROOT/public-kb-active-actor-before-fix.log"
@@ -376,7 +387,7 @@ jobs:
             -c "select version || E'\\t' || name from supabase_migrations.schema_migrations order by version, name" \
             > "$EVIDENCE/restored-migration-ledger-after-targeted-fix.tsv"
           printf '%s\n' "targeted_public_kb_policy_sql_executed=true" >> "$EVIDENCE/result.txt"
-          printf '%s\n' "full_current_migration_replay=NOT_RUN_NAME_ONLY_MAPPINGS_UNVERIFIED" >> "$EVIDENCE/result.txt"
+          printf '%s\n' "full_current_migration_replay=SEE_FULL_MIGRATION_REPLAY_JSON" >> "$EVIDENCE/result.txt"
           cat "$EVIDENCE/restored-sql-object-reconciliation-summary.txt" >> "$EVIDENCE/result.txt"
           trigger_rows="$(wc -l < "$EVIDENCE/restored-trigger-definitions.tsv" | tr -d ' ')"
           index_rows="$(wc -l < "$EVIDENCE/restored-index-definitions.tsv" | tr -d ' ')"
@@ -386,6 +397,10 @@ jobs:
           printf '%s\n' "rpc_execute_privilege_rows=$rpc_rows" >> "$EVIDENCE/result.txt"
           printf '%s\n' "production_data_mutated=false" >> "$EVIDENCE/result.txt"
           cat "$EVIDENCE/result.txt"
+          if [[ "$replay_ok" != true ]]; then
+            echo "Full disposable migration replay failed; see sanitized report" >&2
+            exit 1
+          fi
       - name: Upload sanitized baseline evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
