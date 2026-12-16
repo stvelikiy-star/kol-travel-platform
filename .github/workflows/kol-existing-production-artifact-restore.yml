@@ -420,6 +420,9 @@ jobs:
           psql "$LOCAL_DB_URL" -X -v ON_ERROR_STOP=1 -v expect_guard=true \
             -f "$ROOT/scripts/qa-kol-public-policy-active-actor.sql"
           echo "KOL_QA_PUBLIC_POLICY_ACTIVE_ACTOR_PASS"
+          # Toggle MFA only inside a rolled-back disposable transaction.
+          psql "$LOCAL_DB_URL" -X -v ON_ERROR_STOP=1 \
+            -f "$ROOT/scripts/qa-kol-privileged-mfa-gate.sql"
 
           psql "$LOCAL_DB_URL" -X -A -t -v ON_ERROR_STOP=1 \
             -c "select version || E'\\t' || name from supabase_migrations.schema_migrations order by version, name" \
