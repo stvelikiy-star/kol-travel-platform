@@ -219,6 +219,15 @@ jobs:
           [[ -s "$restore_evidence/result.txt" ]] || exit 1
           grep -qx 'status=RESTORE_REHEARSAL_PASS' "$restore_evidence/result.txt"
 
+          # Compare exact catalog definitions and effective RPC privileges
+          # with the dated read-only Production snapshot. Differences remain
+          # unverified and never authorize a hosted migration.
+          psql "$LOCAL_DB_URL" -X -A -t -v ON_ERROR_STOP=1 \
+            -f scripts/qa-catalog-fingerprints.sql > "$RUN_ROOT/restored-catalog.json"
+          python3 scripts/qa-compare-catalog-fingerprints.py \
+            --expected ops/production-baseline/kol-catalog-fingerprints-20261216.json \
+            --restored "$RUN_ROOT/restored-catalog.json" \
+            --output "$EVIDENCE/catalog-comparison.json"
           psql "$LOCAL_DB_URL" -X -A -t -v ON_ERROR_STOP=1 \
             -c "select version || E'\\t' || name from supabase_migrations.schema_migrations order by version, name" \
             > "$EVIDENCE/restored-migration-ledger.tsv"
