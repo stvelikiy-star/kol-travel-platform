@@ -52,7 +52,7 @@ jobs:
             "KOL_QA_BLOCKED_KB_PUBLIC_READ_EXPOSED",
             "KOL_QA_PUBLIC_KB_ACTIVE_ACTOR_ROLLBACK_PASS",
             "same_name_sql_equivalence=UNVERIFIED",
-            "migration_sql_body_equivalence=UNVERIFIED_LEDGER_HAS_ONLY_VERSION_AND_NAME",
+            "migration-sql-comparison.json",
             "KOL_QA_PUBLIC_KB_ACTIVE_ACTOR_RED_REPRODUCED",
             "KOL_QA_PUBLIC_KB_ACTIVE_ACTOR_GREEN_PASS",
             "20261215160000_kol_ai_public_knowledge_active_actor_guard_v1.sql",
@@ -69,7 +69,7 @@ jobs:
           assert not any(token in p for token in forbidden)
           print("Existing encrypted artifact restore-only contract PASS")
           PY
-          python3 -m unittest scripts/test_qa_restored_sql_object_reconciliation.py -v
+          python3 -m unittest scripts/test_qa_restored_sql_object_reconciliation.py scripts/test_qa_catalog_fingerprints.py scripts/test_qa_migration_ledger.py -v
 
   restore-existing-artifact:
     if: >-
@@ -219,6 +219,14 @@ jobs:
           [[ -s "$restore_evidence/result.txt" ]] || exit 1
           grep -qx 'status=RESTORE_REHEARSAL_PASS' "$restore_evidence/result.txt"
 
+          # Stored SQL stays in the disposable runner and is never uploaded.
+          psql "$LOCAL_DB_URL" -X -A -t -v ON_ERROR_STOP=1 \
+            -c "select coalesce(jsonb_agg(jsonb_build_object('version',version,'name',name,'statements',statements) order by version),'[]'::jsonb) from supabase_migrations.schema_migrations" \
+            > "$RUN_ROOT/restored-ledger-sql.json"
+          python3 scripts/qa-compare-migration-ledger.py \
+            --ledger "$RUN_ROOT/restored-ledger-sql.json" --migrations "$HOLD" \
+            --output "$EVIDENCE/migration-sql-comparison.json"
+          rm -f "$RUN_ROOT/restored-ledger-sql.json"
           # Compare exact catalog definitions and effective RPC privileges
           # with the dated read-only Production snapshot. Differences remain
           # unverified and never authorize a hosted migration.
@@ -320,7 +328,7 @@ jobs:
               f"exact_version_name_matches={len(exact)}\n"
               f"same_name_migrations={len(same_name)}\n"
               "same_name_sql_equivalence=UNVERIFIED\n"
-              "migration_sql_body_equivalence=UNVERIFIED_LEDGER_HAS_ONLY_VERSION_AND_NAME\n"
+              "migration_sql_body_equivalence=SEE_MIGRATION_SQL_COMPARISON_JSON\n"
               f"restored_schema_structure_sha256={schema_hash}\n"
               "restore_migration_sql_executed=false\n"
               "qa_migration_replay=NOT_RUN_NAME_ONLY_SQL_EQUIVALENCE_UNVERIFIED\n"
