@@ -237,3 +237,10 @@ Compare the ten function bodies and all captured trigger/index definitions again
 - Draft code SHA `2d015deaa13fe1fbd17e2926ef4c4e836614b847` completed disposable restore inspection [49793146185](https://github.com/stvelikiy-star/kol-travel-platform/actions/runs/49793146185). The dated live catalog snapshot comparison returned 368 MATCH and 57 PRIVILEGES_OR_STATE_DIFFER out of 425 objects. The active-user policy regression reproduced RED and passed GREEN on the disposable database. Production was unchanged.
 - The stricter source matcher reported only 2 body matches and 4 differences. Unsupported declarations remain unverified. These counts do not establish full SQL equivalence.
 - Added a read-only comparison of stored migration statements against repository SQL in the disposable workflow. Names are used only to locate candidates. SQL text and raw ledger statements are never uploaded. No ledger entries are rewritten and full replay remains NOT RUN.
+
+## Disposable replay diagnostic
+
+- Restore run [49794047182](https://github.com/stvelikiy-star/kol-travel-platform/actions/runs/49794047182) on `2e03070722cab2f14012d6bd1bde6fcd99663698` reported 254/254 index and 58/58 trigger definition matches. All 113 function definition hashes matched the dated Production snapshot, with 57 effective privilege/state differences. These require review of restore ACL behavior.
+- Migration SQL comparison found 5 text matches, 7 text differences and 5 migrations without a same-name candidate. Text differences need review and are not semantic equivalence findings.
+- Added a rollback-only full SQL replay diagnostic restricted to the loopback disposable Supabase target. A failed replay fails the inspection job after independent policy checks. Its result on the new SHA is pending.
+- No hosted migrations or Production changes were made.
