@@ -5,6 +5,8 @@ on:
     paths:
       - ".github/workflows/kol-production-cleanroom.yml"
       - "scripts/rehearse-kol-production-cleanroom.sh"
+      - "scripts/qa-catalog-fingerprints.sql"
+      - "scripts/qa-compare-catalog-fingerprints.py"
       - "supabase/migrations/**"
       - "ops/production-baseline/**"
       - "ops/release-sql/**"

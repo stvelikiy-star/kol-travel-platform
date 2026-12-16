@@ -97,3 +97,21 @@ do
   printf 'Replayed %s\n' "${migration##*/}"
 done
 echo 'KOL_CLEANROOM_LATER_REPLAY_PASS baseline=20261122 release_sql=5'
+
+# Compare the reconstructed catalog to the pinned live snapshot. This is a
+# separate proof from restoring the encrypted artifact.
+psql "$DB_URL" -X -A -t -v ON_ERROR_STOP=1 \
+  -f "$ROOT/scripts/qa-catalog-fingerprints.sql" > "$RUN_ROOT/cleanroom-catalog.json"
+python3 "$ROOT/scripts/qa-compare-catalog-fingerprints.py" \
+  --expected "$ROOT/ops/production-baseline/kol-catalog-fingerprints-20261216.json" \
+  --restored "$RUN_ROOT/cleanroom-catalog.json" --output "$RUN_ROOT/catalog-comparison.json"
+python3 - "$RUN_ROOT/catalog-comparison.json" <<'PY'
+import json,sys
+r=json.load(open(sys.argv[1]))
+for item in r["objects"]:
+    if item["status"] != "MATCH":
+        print("KOL_CLEANROOM_CATALOG_DIFFERENCE", item["status"], item["identity"])
+if r["status"] != "MATCH":
+    raise SystemExit("KOL_CLEANROOM_CATALOG_PARITY_UNVERIFIED")
+print("KOL_CLEANROOM_CATALOG_PARITY_PASS", r["counts"])
+PY
