@@ -219,3 +219,9 @@ On code SHA `cf40d51b5dec9fd064c53e81fea1faccc35d1019`, restore inspection run `
 ## Next step
 
 Compare the ten function bodies and all captured trigger/index definitions against their exact authoritative SQL sources, then map all 64 RPC grants to the intended allowlist and prepare the least-privilege correction for disposable QA. Resolve the name-only migration mappings before any full replay. Keep PR #209 Draft; do not apply the staged package or mutate hosted systems.
+
+## SQL reconciliation guard correction
+
+- Corrected the local SQL source matcher to limit body extraction to its own statement and require matching argument identity and SECURITY mode. Unsupported/defaulted declarations remain unverified.
+- Six focused Python tests pass, including mismatched signatures, security modes, cross-statement extraction and literals. This comparison is limited to body, identity and SECURITY mode and does not certify full function equivalence or migration replay.
+- PR #209 remains Draft. Hosted databases and Production remain unchanged. Disposable restore and active-user regression must be verified on the new code SHA.
