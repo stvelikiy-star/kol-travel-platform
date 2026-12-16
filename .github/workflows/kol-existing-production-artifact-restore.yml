@@ -345,12 +345,28 @@ jobs:
           rmdir "$ROOT/supabase/migrations"
           mv "$HOLD" "$ROOT/supabase/migrations"
 
-          # Attempt the full current SQL sequence on the restored local copy.
-          # The runner wraps it in one transaction and rolls it back. A failure
-          # remains a failed replay gate while independent policy checks still run.
+          # The restored artifact already includes historical migrations. Replay
+          # reviewed additions absent from its ledger, in a rollback-only transaction.
+          # The separate cleanroom workflow tests the pinned baseline and later SQL.
+          PENDING="$RUN_ROOT/pending-migrations"
+          mkdir -p "$PENDING"
+          for file in \
+            20261215160000_kol_ai_public_knowledge_active_actor_guard_v1.sql \
+            20261216122500_kol_refunds_browser_write_guard_v1.sql \
+            20261216123500_kol_public_policy_active_actor_guard_v1.sql; do
+            version="${file%%_*}"
+            name="${file#*_}"
+            name="${name%.sql}"
+            [[ "$(psql "$LOCAL_DB_URL" -X -At -v ON_ERROR_STOP=1 \
+              -c "select count(*) from supabase_migrations.schema_migrations where version='$version' or name='$name'")" == "0" ]] || {
+              echo "Pending migration already represented in restored ledger; review required" >&2
+              exit 1
+            }
+            cp "$ROOT/supabase/migrations/$file" "$PENDING/$file"
+          done
           if KOL_DISPOSABLE_REPLAY_DB_URL="$LOCAL_DB_URL" KOL_CONFIRMED_EPHEMERAL_RESTORED_DB=true \
-            python3 scripts/qa-replay-restored-migrations.py --migrations "$ROOT/supabase/migrations" \
-            --output "$EVIDENCE/full-migration-replay.json"; then
+            python3 scripts/qa-replay-restored-migrations.py --migrations "$PENDING" \
+            --output "$EVIDENCE/pending-migration-replay.json"; then
             replay_ok=true
           else
             replay_ok=false
@@ -409,7 +425,7 @@ jobs:
             -c "select version || E'\\t' || name from supabase_migrations.schema_migrations order by version, name" \
             > "$EVIDENCE/restored-migration-ledger-after-targeted-fix.tsv"
           printf '%s\n' "targeted_public_kb_policy_sql_executed=true" >> "$EVIDENCE/result.txt"
-          printf '%s\n' "full_current_migration_replay=SEE_FULL_MIGRATION_REPLAY_JSON" >> "$EVIDENCE/result.txt"
+          printf '%s\n' "pending_migration_replay=SEE_PENDING_MIGRATION_REPLAY_JSON" >> "$EVIDENCE/result.txt"
           cat "$EVIDENCE/restored-sql-object-reconciliation-summary.txt" >> "$EVIDENCE/result.txt"
           trigger_rows="$(wc -l < "$EVIDENCE/restored-trigger-definitions.tsv" | tr -d ' ')"
           index_rows="$(wc -l < "$EVIDENCE/restored-index-definitions.tsv" | tr -d ' ')"
@@ -420,7 +436,7 @@ jobs:
           printf '%s\n' "production_data_mutated=false" >> "$EVIDENCE/result.txt"
           cat "$EVIDENCE/result.txt"
           if [[ "$replay_ok" != true ]]; then
-            echo "Full disposable migration replay failed; see sanitized report" >&2
+            echo "Pending disposable migration replay failed; see sanitized report" >&2
             exit 1
           fi
       - name: Upload sanitized baseline evidence

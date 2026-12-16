@@ -1,6 +1,13 @@
 name: KOL Production Cleanroom Schema Rehearsal
 
 on:
+  pull_request:
+    paths:
+      - ".github/workflows/kol-production-cleanroom.yml"
+      - "scripts/rehearse-kol-production-cleanroom.sh"
+      - "supabase/migrations/**"
+      - "ops/production-baseline/**"
+      - "ops/release-sql/**"
   push:
     branches: [release/kol-unified-p0-20261120, fix/kol-completion-20261201]
     paths:
@@ -15,6 +22,7 @@ permissions:
 
 jobs:
   cleanroom:
+    if: github.event_name == 'push' || (github.event.pull_request.number == 209 && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 50
     env:
