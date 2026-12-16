@@ -56,6 +56,7 @@ def main():
     a = p.parse_args()
     rows = compare(json.loads(a.ledger.read_text()), a.migrations)
     a.output.write_text(json.dumps(rows, indent=2) + "\n")
+    print("Migration SQL identities:", json.dumps([{k: r[k] for k in ("version", "name", "status")} for r in rows]))
     print("Migration SQL comparison:", {s: sum(r["status"] == s for r in rows) for s in sorted({r["status"] for r in rows})})
 
 
