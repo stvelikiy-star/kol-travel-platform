@@ -225,3 +225,9 @@ Compare the ten function bodies and all captured trigger/index definitions again
 - Corrected the local SQL source matcher to limit body extraction to its own statement and require matching argument identity and SECURITY mode. Unsupported/defaulted declarations remain unverified.
 - Six focused Python tests pass, including mismatched signatures, security modes, cross-statement extraction and literals. This comparison is limited to body, identity and SECURITY mode and does not certify full function equivalence or migration replay.
 - PR #209 remains Draft. Hosted databases and Production remain unchanged. Disposable restore and active-user regression must be verified on the new code SHA.
+
+## Catalog fingerprint comparison
+
+- Added a dated, read-only Production catalog snapshot (2026-12-16 12:07 UTC), covering 113 functions, 58 triggers and 254 indexes in public/private. Definitions are hashed, with effective role privileges and object state captured separately.
+- The disposable restore workflow now compares each catalog identity, definition hash and privilege/state against that snapshot. Differences remain UNVERIFIED and do not authorize a hosted change.
+- Eight focused Python tests pass. The new comparison awaits the exact-SHA disposable workflow result.
