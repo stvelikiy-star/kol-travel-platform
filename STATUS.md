@@ -244,3 +244,9 @@ Compare the ten function bodies and all captured trigger/index definitions again
 - Migration SQL comparison found 5 text matches, 7 text differences and 5 migrations without a same-name candidate. Text differences need review and are not semantic equivalence findings.
 - Added a rollback-only full SQL replay diagnostic restricted to the loopback disposable Supabase target. A failed replay fails the inspection job after independent policy checks. Its result on the new SHA is pending.
 - No hosted migrations or Production changes were made.
+
+## Full replay failure
+
+- On `612c20e035359fed7bbb9e5fcedb22938e62558f`, restore inspection [49794770371](https://github.com/stvelikiy-star/kol-travel-platform/actions/runs/49794770371) failed the full replay gate at migration `20261122071538_kol_ai_admin_knowledge_hub_v1.sql` with PostgreSQL SQLSTATE 42710. No hosted mutation occurred.
+- The independent blocked-user policy RED/GREEN check still passed in the same disposable job. Added sanitized duplicate-object and privilege-difference diagnostics for the next run.
+- Do not mark the replay PASS or apply historical SQL to hosted databases. PR #209 remains Draft.
