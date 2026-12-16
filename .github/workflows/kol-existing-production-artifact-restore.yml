@@ -243,9 +243,9 @@ jobs:
             exit 1
           }
           psql "$LOCAL_DB_URL" -X -v ON_ERROR_STOP=1 \
-            -f supabase/migrations/20261216122500_kol_refunds_browser_write_guard_v1.sql
+            -f "$ROOT/supabase/migrations/20261216122500_kol_refunds_browser_write_guard_v1.sql"
           psql "$LOCAL_DB_URL" -X -v ON_ERROR_STOP=1 \
-            -f scripts/qa-kol-refunds-browser-write-guard.sql
+            -f "$ROOT/scripts/qa-kol-refunds-browser-write-guard.sql"
           echo "KOL_QA_REFUNDS_BROWSER_WRITE_GUARD_PASS"
 
           psql "$LOCAL_DB_URL" -X -A -t -v ON_ERROR_STOP=1 \
