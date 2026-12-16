@@ -49,7 +49,11 @@ def main():
     counts = dict(Counter(row["status"] for row in rows))
     a.output.write_text(json.dumps({"status": "MATCH" if all(r["status"] == "MATCH" for r in rows) else "UNVERIFIED",
                                     "counts": counts, "objects": rows}, indent=2) + "\n")
-    print(json.dumps(counts))
+    by_kind = {}
+    for row in rows:
+        kind = row["identity"][0]
+        by_kind.setdefault(kind, Counter())[row["status"]] += 1
+    print(json.dumps({"counts": counts, "by_kind": by_kind}))
 
 
 if __name__ == "__main__":
