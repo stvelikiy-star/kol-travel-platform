@@ -79,6 +79,7 @@ room_migration="$(node -p "require('./supabase/staging/partner-room-runtime.json
 }
 psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f "$room_migration" >/dev/null
 psql "$DB_URL" -X -v ON_ERROR_STOP=1 -c "NOTIFY pgrst, 'reload schema';" >/dev/null
+bash scripts/prepare-local-privileged-actor-fixture.sh "$DB_URL"
 npm run build >/dev/null
 npm run start -- -H 127.0.0.1 -p "$APP_PORT" >"$APP_LOG" 2>&1 &
 APP_PID=$!
