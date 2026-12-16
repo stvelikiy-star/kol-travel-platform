@@ -15,7 +15,7 @@ def prepare(directory):
     files = sorted(directory.glob("*.sql"))
     if not files:
         raise ValueError("No migrations")
-    chunks = ["\\set ON_ERROR_STOP on", "\\set VERBOSITY sqlstate", "BEGIN;"]
+    chunks = ["\\set ON_ERROR_STOP on", "\\set VERBOSITY verbose", "BEGIN;"]
     for path in files:
         if not re.fullmatch(r"\d+_[a-zA-Z0-9_]+\.sql", path.name):
             raise ValueError("Unexpected migration name")
@@ -52,10 +52,13 @@ def main():
     steps = re.findall(r"^KOL_REPLAY_STEP ([a-zA-Z0-9_.]+)$", proc.stdout, re.M)
     rollback = "KOL_REPLAY_ROLLBACK_COMPLETE" in proc.stdout
     state = re.search(r"(?:ERROR|FATAL):\s*([0-9A-Z]{5})", proc.stderr)
+    duplicate = re.search(r'ERROR:\s*42710:\s*(policy|trigger|constraint|type) "([A-Za-z0-9_ ]{1,100})"[^\n]*already exists', proc.stderr, re.I)
     passed = proc.returncode == 0 and rollback
     report = {"status": "PASS" if passed else "FAIL", "last_started": steps[-1] if steps else None,
               "steps_started": len(steps), "rollback_completed": rollback,
-              "sqlstate": state.group(1) if state else None, "hosted_mutation": False}
+              "sqlstate": state.group(1) if state else None,
+              "duplicate_object": {"kind": duplicate.group(1), "name": duplicate.group(2)} if duplicate else None,
+              "hosted_mutation": False}
     args.output.write_text(json.dumps(report, indent=2) + "\n")
     print("Disposable full replay:", json.dumps(report))
     if not passed:
