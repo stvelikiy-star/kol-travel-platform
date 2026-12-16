@@ -236,6 +236,18 @@ jobs:
             --expected ops/production-baseline/kol-catalog-fingerprints-20261216.json \
             --restored "$RUN_ROOT/restored-catalog.json" \
             --output "$EVIDENCE/catalog-comparison.json"
+          # Targeted refund privilege regression on the same disposable local DB.
+          [[ "$LOCAL_DB_URL" == *"@127.0.0.1:54322/"* ]] || exit 1
+          [[ "$(psql "$LOCAL_DB_URL" -X -At -v ON_ERROR_STOP=1 -c "select has_table_privilege('authenticated','public.refunds','UPDATE')")" == "t" ]] || {
+            echo "Expected legacy refund write privilege absent; review baseline" >&2
+            exit 1
+          }
+          psql "$LOCAL_DB_URL" -X -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20261216122500_kol_refunds_browser_write_guard_v1.sql
+          psql "$LOCAL_DB_URL" -X -v ON_ERROR_STOP=1 \
+            -f scripts/qa-kol-refunds-browser-write-guard.sql
+          echo "KOL_QA_REFUNDS_BROWSER_WRITE_GUARD_PASS"
+
           psql "$LOCAL_DB_URL" -X -A -t -v ON_ERROR_STOP=1 \
             -c "select version || E'\\t' || name from supabase_migrations.schema_migrations order by version, name" \
             > "$EVIDENCE/restored-migration-ledger.tsv"
