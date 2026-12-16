@@ -261,3 +261,17 @@ Compare the ten function bodies and all captured trigger/index definitions again
 
 - The privileged server-side active-actor check requires the corresponding database RPC in local browser smoke fixtures. Prepared a loopback-only fixture that installs the actual staged MFA migration and an active-profile/role predicate when absent.
 - Local shell syntax and diff checks pass. Browser runtime verification on the resulting PR SHA remains pending.
+
+## Strict correction checkpoint — 2026-12-16
+
+Code and fixture checkpoint: `a002a7382ca227de10632996d3be2c93e3758c66`. PR #209 remains Draft.
+
+- Added candidate migrations to remove direct browser writes to legacy refunds and restrict legacy PUBLIC policies for active actors. Public room reads remain unchanged.
+- The restored disposable database passed refund write denial, blocked-knowledge RED/GREEN and blocked-profile-with-active-role regression. Privileged MFA AAL1/AAL2 checks passed in a rolled-back transaction.
+- Privileged application profiles now consult the database actor gate before service-role actions, including when the application MFA flag is unset. The local browser fixtures install the actual staged gate.
+- [Restore inspection](https://github.com/stvelikiy-star/kol-travel-platform/actions/runs/49803759176) passed on this SHA. Three pending migrations replayed with rollback. Function ACL parity was restored only on the disposable copy and verified against the dated snapshot.
+- [Cleanroom](https://github.com/stvelikiy-star/kol-travel-platform/actions/runs/49803759145) passed from the pinned 2026-11-22 schema baseline plus subsequent migrations. Catalog comparison matched 113 functions, 58 triggers and 254 indexes. This is baseline reconstruction, not replay of every original historical SQL file from an empty database.
+- [CI](https://github.com/stvelikiy-star/kol-travel-platform/actions/runs/49803759406) and [local Supabase smoke](https://github.com/stvelikiy-star/kol-travel-platform/actions/runs/49803759319) passed on the checkpoint. Other local role/runtime runs are listed in the PR checks.
+- The existing protected cloud QA MFA rollback script also passed against the dedicated test project. Its control flag remained false afterward. This does not establish that the new candidate migrations are deployed in cloud QA.
+- Production, domain and real payments were not changed. The hosted QA deployment of the candidate migrations, full cloud role/browser acceptance, real Storage backup recovery and owner confirmation of catalog prices/availability remain open. Visual QA was still running at this checkpoint.
+- Historical ledger SQL differences remain recorded for review. Do not rewrite historical ledger entries or claim full historical SQL identity. Commercial decision remains NO-GO.
