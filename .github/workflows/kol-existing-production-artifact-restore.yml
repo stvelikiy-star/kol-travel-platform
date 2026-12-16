@@ -237,6 +237,25 @@ jobs:
             --restored "$RUN_ROOT/restored-catalog.json" \
             --output "$EVIDENCE/catalog-comparison.json"
 
+          # Dump restore can introduce default EXECUTE grants. Reconcile only
+          # the disposable copy after verifying every pinned function hash.
+          [[ "$LOCAL_DB_URL" == *"@127.0.0.1:54322/"* ]] || exit 1
+          python3 scripts/qa-render-disposable-function-acl.py \
+            --snapshot ops/production-baseline/kol-catalog-fingerprints-20261216.json \
+            > "$RUN_ROOT/disposable-function-acl.sql"
+          psql "$LOCAL_DB_URL" -X -v ON_ERROR_STOP=1 -f "$RUN_ROOT/disposable-function-acl.sql"
+          psql "$LOCAL_DB_URL" -X -A -t -v ON_ERROR_STOP=1 \
+            -f scripts/qa-catalog-fingerprints.sql > "$RUN_ROOT/reconciled-catalog.json"
+          python3 scripts/qa-compare-catalog-fingerprints.py \
+            --expected ops/production-baseline/kol-catalog-fingerprints-20261216.json \
+            --restored "$RUN_ROOT/reconciled-catalog.json" \
+            --output "$EVIDENCE/catalog-comparison-after-disposable-acl.json"
+          python3 - "$EVIDENCE/catalog-comparison-after-disposable-acl.json" <<'PY'
+          import json, sys
+          with open(sys.argv[1]) as f:
+              assert json.load(f)["status"] == "MATCH", "Disposable catalog parity failed"
+          PY
+
           psql "$LOCAL_DB_URL" -X -A -t -v ON_ERROR_STOP=1 \
             -c "select version || E'\\t' || name from supabase_migrations.schema_migrations order by version, name" \
             > "$EVIDENCE/restored-migration-ledger.tsv"
