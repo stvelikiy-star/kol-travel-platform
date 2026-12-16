@@ -256,3 +256,8 @@ Compare the ten function bodies and all captured trigger/index definitions again
 - Run [49795656629](https://github.com/stvelikiy-star/kol-travel-platform/actions/runs/49795656629) on `3c42585b697219d9a3cd25d1f8893a79766aefc1` failed at existing policy `kol_ai_materials_editor_read_v1` (SQLSTATE 42710) in the fifth migration. The rollback-only replay stopped as designed.
 - Catalog definition hashes matched for 254 indexes, 58 triggers and 113 functions. Effective function privilege differences occurred on 57 functions, including 55 anon, 25 authenticated and 34 service_role differences, with overlap. These compare restored and dated live snapshots.
 - The SQL comparison now also locates candidates by version and reports token-only matches for review. Candidate identity alone never establishes equivalence. Thirteen focused Python tests pass locally. Hosted systems remain unchanged.
+
+## Local browser MFA fixture
+
+- The privileged server-side active-actor check requires the corresponding database RPC in local browser smoke fixtures. Prepared a loopback-only fixture that installs the actual staged MFA migration and an active-profile/role predicate when absent.
+- Local shell syntax and diff checks pass. Browser runtime verification on the resulting PR SHA remains pending.
