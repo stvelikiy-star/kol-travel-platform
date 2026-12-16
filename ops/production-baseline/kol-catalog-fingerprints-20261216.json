@@ -1,0 +1,4991 @@
+{
+  "objects": [
+    {
+      "hash": "ecb6e383d762b36d55f38f2b0de21c31",
+      "kind": "function",
+      "name": "ad_payment_before",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": false
+      },
+      "schema": "private",
+      "identity": ""
+    },
+    {
+      "hash": "3508597fb3d0b1a01d875cf345c5fa33",
+      "kind": "function",
+      "name": "admin_catalog_category_atomic_internal",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "private",
+      "identity": "p_category_id uuid, p_action text, p_request_id text, p_fields jsonb, p_reason text"
+    },
+    {
+      "hash": "755ad667951d18387a0b1d7913b57135",
+      "kind": "function",
+      "name": "admin_catalog_governance_atomic_internal",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "private",
+      "identity": "p_item_id uuid, p_domain text, p_action text, p_request_id text, p_reason text"
+    },
+    {
+      "hash": "c639ca20eeb83e0228beb0304ed6f845",
+      "kind": "function",
+      "name": "admin_catalog_moderation_atomic_internal",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "private",
+      "identity": "p_item_id uuid, p_domain text, p_action text, p_request_id text, p_reason text"
+    },
+    {
+      "hash": "7953a6cd3ab7a840b64e1cb57f3e334c",
+      "kind": "function",
+      "name": "admin_delivery_issue_transition_internal",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "private",
+      "identity": "p_issue_id uuid, p_to_status text, p_request_id text, p_reason text"
+    },
+    {
+      "hash": "028cc9b02d6695a15ab22c50e34de8c4",
+      "kind": "function",
+      "name": "admin_room_lifecycle_atomic_internal",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "private",
+      "identity": "p_room_id uuid, p_action text, p_request_id text, p_reason text"
+    },
+    {
+      "hash": "0c515acc5ab08495e1de3592ff4b78c7",
+      "kind": "function",
+      "name": "admin_support_lifecycle_atomic_internal",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "private",
+      "identity": "p_ticket_id uuid, p_action text, p_request_id text, p_message text, p_status text, p_reason text"
+    },
+    {
+      "hash": "c36e6941fb37f6d39d3c2f138231d576",
+      "kind": "function",
+      "name": "assert_courier_profile_delivery_consistency",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": false
+      },
+      "schema": "private",
+      "identity": ""
+    },
+    {
+      "hash": "a5f1a14a51552045850d5e90038c89bb",
+      "kind": "function",
+      "name": "assert_delivery_assignment_consistency",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": false
+      },
+      "schema": "private",
+      "identity": ""
+    },
+    {
+      "hash": "5b81f685082cb48bd974762bfa921f81",
+      "kind": "function",
+      "name": "assign_courier_atomic_v1",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": false
+      },
+      "schema": "private",
+      "identity": "p_delivery_id uuid, p_courier_id uuid, p_reason text"
+    },
+    {
+      "hash": "20d1adca8b765dc3e818e1f989e9a831",
+      "kind": "function",
+      "name": "can_confirm_content_payment",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "private",
+      "identity": ""
+    },
+    {
+      "hash": "e6ee5ffdf0199649215ab59965670d9a",
+      "kind": "function",
+      "name": "can_manage_content",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "private",
+      "identity": ""
+    },
+    {
+      "hash": "0c315157ddce77ab2c348a043f1bb220",
+      "kind": "function",
+      "name": "catalog_media_owner_business",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": false
+      },
+      "schema": "private",
+      "identity": "p_owner_type text, p_owner_id uuid"
+    },
+    {
+      "hash": "edd28fa7337f5f27c83a53a39574b88f",
+      "kind": "function",
+      "name": "catalog_media_owner_is_public",
+      "flags": {
+        "anon": true,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "private",
+      "identity": "p_owner_type text, p_owner_id uuid"
+    },
+    {
+      "hash": "7cd13b6cf0ab1d54f9c1a0330a158057",
+      "kind": "function",
+      "name": "catalog_media_partner_can_manage",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "private",
+      "identity": "p_path text"
+    },
+    {
+      "hash": "a1cb8e5fa8e43b3a3500c12c372e579a",
+      "kind": "function",
+      "name": "catalog_media_path_matches",
+      "flags": {
+        "anon": true,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "private",
+      "identity": "p_path text, p_owner_type text, p_owner_id uuid"
+    },
+    {
+      "hash": "b64e46577d76b3784641542db5108b83",
+      "kind": "function",
+      "name": "client_onboarding_complete_atomic_internal",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "private",
+      "identity": "p_full_name text, p_phone text, p_locale text, p_default_address text, p_request_id text"
+    },
+    {
+      "hash": "0864ce595f79f101d7e45cca11ea2551",
+      "kind": "function",
+      "name": "client_profile_update_atomic_internal",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "private",
+      "identity": "p_full_name text, p_locale text, p_default_address text, p_request_id text"
+    },
+    {
+      "hash": "3c02a93a47df806e152e55a21ad38313",
+      "kind": "function",
+      "name": "client_stay_booking_create_atomic_internal",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "private",
+      "identity": "p_room_id uuid, p_start_date date, p_end_date date, p_guests integer, p_request_id text"
+    },
+    {
+      "hash": "cc89f12828380fc68b1cc121c83bc843",
+      "kind": "function",
+      "name": "client_support_ticket_create_atomic_internal",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "private",
+      "identity": "p_category text, p_title text, p_message text, p_request_id text, p_related_order_id uuid, p_related_booking_id uuid"
+    },
+    {
+      "hash": "9b0b8d33546cfa4f4897395f69984135",
+      "kind": "function",
+      "name": "content_before",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": false
+      },
+      "schema": "private",
+      "identity": ""
+    },
+    {
+      "hash": "3ea21d8c2234c56e7a2829a6d0d1c244",
+      "kind": "function",
+      "name": "content_history_after",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": false
+      },
+      "schema": "private",
+      "identity": ""
+    },
+    {
+      "hash": "77bf3989c303fab38272e8e25268d0fc",
+      "kind": "function",
+      "name": "courier_transition_delivery_atomic_v1",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": false
+      },
+      "schema": "private",
+      "identity": "p_delivery_id uuid, p_to_status text, p_reason text"
+    },
+    {
+      "hash": "eebe3c708fd3063d5a7fc014ddb62b6b",
+      "kind": "function",
+      "name": "create_order_for_client_atomic_core",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": false
+      },
+      "schema": "private",
+      "identity": "p_business_id uuid, p_order_type text, p_items jsonb, p_delivery_method text, p_idempotency_key text, p_client_id uuid, p_actor_id uuid, p_actor_role text, p_delivery_tariff_id uuid, p_delivery_address text"
+    },
+    {
+      "hash": "062775614a5a82dfc814a09f3928fb4f",
+      "kind": "function",
+      "name": "create_payment_attempt_atomic_v1_internal",
+      "flags": {
+        "anon": false,
+        "service_role": true,
+        "authenticated": false
+      },
+      "schema": "private",
+      "identity": "p_subject_type text, p_subject_id uuid, p_provider text, p_provider_reference text, p_method text"
+    },
+    {
+      "hash": "0e5dc11c3861354b3996c2465c7a8af9",
+      "kind": "function",
+      "name": "enforce_active_catalog_category",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": false
+      },
+      "schema": "private",
+      "identity": ""
+    },
+    {
+      "hash": "c711981a4a75a0b891a70023ae25a9bf",
+      "kind": "function",
+      "name": "guard_category_scope_change",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": false
+      },
+      "schema": "private",
+      "identity": ""
+    },
+    {
+      "hash": "73f8a6996c88bf25a000a633cdfdd6e5",
+      "kind": "function",
+      "name": "guard_payment_provider_event_replay",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": false
+      },
+      "schema": "private",
+      "identity": ""
+    },
+    {
+      "hash": "5adbea8877a26125cd0ad40f93db7d59",
+      "kind": "function",
+      "name": "guard_provider_payment_identity",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": false
+      },
+      "schema": "private",
+      "identity": ""
+    },
+    {
+      "hash": "79decc7fe45b51a68183813019635514",
+      "kind": "function",
+      "name": "kol_ai_material_before_write_v1",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": false
+      },
+      "schema": "private",
+      "identity": ""
+    },
+    {
+      "hash": "abbb22492aec2d8d23ce71501578de2d",
+      "kind": "function",
+      "name": "kol_ai_material_snapshot_v1",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": false
+      },
+      "schema": "private",
+      "identity": ""
+    },
+    {
+      "hash": "101ad7879fd7d7e09c39066da5dd9deb",
+      "kind": "function",
+      "name": "kol_finance_reject_mutation_v1",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": false
+      },
+      "schema": "private",
+      "identity": ""
+    },
+    {
+      "hash": "945665ab81b3d73248edf72aae381962",
+      "kind": "function",
+      "name": "kol_finance_terms_guard_v1",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": false
+      },
+      "schema": "private",
+      "identity": ""
+    },
+    {
+      "hash": "44a4d777dcc47a0499aeb3f67e284c7d",
+      "kind": "function",
+      "name": "kol_privileged_mfa_ok_v1",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "private",
+      "identity": ""
+    },
+    {
+      "hash": "dce1883b0a9bc5d3682b8f237fa0b27f",
+      "kind": "function",
+      "name": "kol_sync_auth_email_v1",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": false
+      },
+      "schema": "private",
+      "identity": ""
+    },
+    {
+      "hash": "55b3eeac3d04106aa37d7b5440542863",
+      "kind": "function",
+      "name": "normalize_order_payment_projection",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": false
+      },
+      "schema": "private",
+      "identity": ""
+    },
+    {
+      "hash": "1d618a7913116097588d2532bc1eed1a",
+      "kind": "function",
+      "name": "partner_availability_action_atomic_internal",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "private",
+      "identity": "p_scope_type text, p_scope_id uuid, p_action text, p_request_id text, p_reason text"
+    },
+    {
+      "hash": "3b46cf8bef7e38738ba6d350eed7b967",
+      "kind": "function",
+      "name": "partner_booking_action_atomic_internal",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "private",
+      "identity": "p_booking_id uuid, p_action text, p_request_id text, p_reason text"
+    },
+    {
+      "hash": "285926acff2524573ba2197b5edb7f59",
+      "kind": "function",
+      "name": "partner_catalog_availability_action_internal",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "private",
+      "identity": "p_item_type text, p_item_id uuid, p_action text, p_request_id text, p_reason text"
+    },
+    {
+      "hash": "ec6a0ccec8c8af104f67b5cdd6f0fd9f",
+      "kind": "function",
+      "name": "partner_catalog_write_atomic_internal",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "private",
+      "identity": "p_domain text, p_action text, p_item_id uuid, p_request_id text, p_fields jsonb"
+    },
+    {
+      "hash": "df868ee157a3206e646bb0585cb1fffa",
+      "kind": "function",
+      "name": "partner_inventory_publish_atomic_internal",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "private",
+      "identity": "p_scope_type text, p_parent_id uuid, p_date date, p_time time without time zone, p_capacity integer, p_price_override numeric, p_request_id text"
+    },
+    {
+      "hash": "996dddca5fd28d51cf0113fcad68bae8",
+      "kind": "function",
+      "name": "partner_order_action_atomic_internal",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "private",
+      "identity": "p_order_id uuid, p_action text, p_request_id text, p_reason text"
+    },
+    {
+      "hash": "02b7c7cd52049a42aa20ccf6cdc3ced8",
+      "kind": "function",
+      "name": "partner_room_write_atomic_internal",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "private",
+      "identity": "p_stay_id uuid, p_room_id uuid, p_action text, p_request_id text, p_title text, p_capacity integer, p_price numeric"
+    },
+    {
+      "hash": "9ee0c128881b6129bfa1b133ea9eca2f",
+      "kind": "function",
+      "name": "partner_stop_action_atomic_internal",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "private",
+      "identity": "p_scope_type text, p_action text, p_request_id text, p_reason text, p_resume_at timestamp with time zone"
+    },
+    {
+      "hash": "e8770d1c8c4b6d4b0ae113563b301562",
+      "kind": "function",
+      "name": "reject_paused_partner_demand",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": false
+      },
+      "schema": "private",
+      "identity": ""
+    },
+    {
+      "hash": "bf16fc164ef6348303c7e4bd6641d9b4",
+      "kind": "function",
+      "name": "reject_unavailable_catalog_order_item",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": false
+      },
+      "schema": "private",
+      "identity": ""
+    },
+    {
+      "hash": "1fecca664f31cb10606f1d220fa9eb83",
+      "kind": "function",
+      "name": "reviews_guard",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": false
+      },
+      "schema": "private",
+      "identity": ""
+    },
+    {
+      "hash": "6b776f7cbe1491e4ab4903fa13fb6128",
+      "kind": "function",
+      "name": "site_audit",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": false
+      },
+      "schema": "private",
+      "identity": ""
+    },
+    {
+      "hash": "2a3d6cbaca98a5718c73d815e007c1d4",
+      "kind": "function",
+      "name": "sync_order_payment_projection_after_payment",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": false
+      },
+      "schema": "private",
+      "identity": ""
+    },
+    {
+      "hash": "7b75561f5a78bffcc23a4470dc85fe3b",
+      "kind": "function",
+      "name": "admin_catalog_category_atomic",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "public",
+      "identity": "p_category_id uuid, p_action text, p_request_id text, p_fields jsonb, p_reason text"
+    },
+    {
+      "hash": "c3f014847952db30ebc02ac365dff6e3",
+      "kind": "function",
+      "name": "admin_catalog_governance_atomic",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "public",
+      "identity": "p_item_id uuid, p_domain text, p_action text, p_request_id text, p_reason text"
+    },
+    {
+      "hash": "a5a0e398095546b16d8e0e5fb21497c0",
+      "kind": "function",
+      "name": "admin_catalog_moderation_atomic",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "public",
+      "identity": "p_item_id uuid, p_domain text, p_action text, p_request_id text, p_reason text"
+    },
+    {
+      "hash": "c94b92a8c9ef59340591f5de422c9695",
+      "kind": "function",
+      "name": "admin_confirm_intake_order_atomic",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "public",
+      "identity": "p_ticket_id uuid, p_business_id uuid, p_confirmed_delivery_fee_som numeric, p_confirmation_note text, p_request_id text"
+    },
+    {
+      "hash": "df5cc090f9311d1878fe5eff430c0f83",
+      "kind": "function",
+      "name": "admin_delivery_issue_transition_atomic",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "public",
+      "identity": "p_issue_id uuid, p_to_status text, p_request_id text, p_reason text"
+    },
+    {
+      "hash": "8d6b4d8ce5a47683dc19cc23fa0cba1e",
+      "kind": "function",
+      "name": "admin_link_intake_pickup_order_atomic",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "public",
+      "identity": "p_ticket_id uuid, p_order_id uuid, p_request_id text"
+    },
+    {
+      "hash": "2d61e4bf2cc325ec49d481ac12d4b4aa",
+      "kind": "function",
+      "name": "admin_room_lifecycle_atomic",
+      "flags": {
+        "anon": false,
+        "service_role": true,
+        "authenticated": true
+      },
+      "schema": "public",
+      "identity": "p_room_id uuid, p_action text, p_request_id text, p_reason text"
+    },
+    {
+      "hash": "ac25422225f183f8ac53d6c3f5460ac5",
+      "kind": "function",
+      "name": "admin_support_lifecycle_atomic",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "public",
+      "identity": "p_ticket_id uuid, p_action text, p_request_id text, p_message text, p_status text, p_reason text"
+    },
+    {
+      "hash": "ab45cf9cb82e9c851264064b9f332b5a",
+      "kind": "function",
+      "name": "apply_verified_payment_event_atomic",
+      "flags": {
+        "anon": false,
+        "service_role": true,
+        "authenticated": false
+      },
+      "schema": "public",
+      "identity": "p_provider text, p_event_id text, p_event_type text, p_provider_reference text, p_verified_status text, p_amount numeric, p_payload_hash text, p_metadata jsonb"
+    },
+    {
+      "hash": "47aead279d255df3d0c1b557cb9ccd3e",
+      "kind": "function",
+      "name": "assign_courier_atomic",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "public",
+      "identity": "p_delivery_id uuid, p_courier_id uuid, p_reason text"
+    },
+    {
+      "hash": "587990a2b7dafdbaa0364d538e9592d7",
+      "kind": "function",
+      "name": "claim_anonymous_intake_by_verified_email_atomic",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "public",
+      "identity": "p_ticket_id uuid, p_request_id text"
+    },
+    {
+      "hash": "50047dc6ac5d2d02a15ac4ae567fdb0e",
+      "kind": "function",
+      "name": "client_onboarding_complete_atomic",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "public",
+      "identity": "p_full_name text, p_phone text, p_locale text, p_default_address text, p_request_id text"
+    },
+    {
+      "hash": "4d7d6e7127cab9c317d995700dec0d8b",
+      "kind": "function",
+      "name": "client_profile_update_atomic",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "public",
+      "identity": "p_full_name text, p_locale text, p_default_address text, p_request_id text"
+    },
+    {
+      "hash": "5908a68541082ded036a1fc3c59c03aa",
+      "kind": "function",
+      "name": "client_stay_booking_create_atomic",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "public",
+      "identity": "p_room_id uuid, p_start_date date, p_end_date date, p_guests integer, p_request_id text"
+    },
+    {
+      "hash": "2b738b7cec4ee12f812ec933ecde1905",
+      "kind": "function",
+      "name": "client_support_ticket_create_atomic",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "public",
+      "identity": "p_category text, p_title text, p_message text, p_request_id text, p_related_order_id uuid, p_related_booking_id uuid"
+    },
+    {
+      "hash": "5c60ea67a90d052845444b7a0e0a13b5",
+      "kind": "function",
+      "name": "courier_transition_delivery_atomic",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "public",
+      "identity": "p_delivery_id uuid, p_to_status text, p_reason text"
+    },
+    {
+      "hash": "80ab7481f800372d5d0228edb25c4b01",
+      "kind": "function",
+      "name": "create_order_atomic",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "public",
+      "identity": "p_business_id uuid, p_order_type text, p_items jsonb, p_delivery_method text, p_idempotency_key text"
+    },
+    {
+      "hash": "af970ee817f3839835cb68aebddf6d1d",
+      "kind": "function",
+      "name": "create_order_atomic_v1_internal",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": false
+      },
+      "schema": "public",
+      "identity": "p_business_id uuid, p_order_type text, p_items jsonb, p_delivery_method text, p_idempotency_key text"
+    },
+    {
+      "hash": "0622302d48f598d66e590bc184f8fe42",
+      "kind": "function",
+      "name": "create_payment_attempt_atomic",
+      "flags": {
+        "anon": false,
+        "service_role": true,
+        "authenticated": false
+      },
+      "schema": "public",
+      "identity": "p_subject_type text, p_subject_id uuid, p_provider text, p_provider_reference text, p_method text"
+    },
+    {
+      "hash": "a5a0f9ec6f8ed35c980200b05649df33",
+      "kind": "function",
+      "name": "create_stay_booking_atomic",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "public",
+      "identity": "p_room_id uuid, p_start_date date, p_end_date date, p_guests_count integer, p_idempotency_key text"
+    },
+    {
+      "hash": "be5aac4ea4fb97436921900e6e5d675f",
+      "kind": "function",
+      "name": "create_stay_booking_atomic_unlocked",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": false
+      },
+      "schema": "public",
+      "identity": "p_room_id uuid, p_start_date date, p_end_date date, p_guests_count integer, p_idempotency_key text"
+    },
+    {
+      "hash": "dd52f1c661ed6f0d5f13868da0f1beb0",
+      "kind": "function",
+      "name": "create_tour_booking_atomic",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "public",
+      "identity": "p_tour_schedule_id uuid, p_participants integer, p_idempotency_key text"
+    },
+    {
+      "hash": "fb7f4b5dfebba33ab6c18708c8a2a4bd",
+      "kind": "function",
+      "name": "create_tour_booking_atomic_unlocked",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": false
+      },
+      "schema": "public",
+      "identity": "p_tour_schedule_id uuid, p_participants integer, p_idempotency_key text"
+    },
+    {
+      "hash": "cfb41d74f057c73fc4a9709c1243d3dc",
+      "kind": "function",
+      "name": "enforce_active_client_transaction_identity",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": false
+      },
+      "schema": "public",
+      "identity": ""
+    },
+    {
+      "hash": "efce8f9559c5b422b5b4276538c962ed",
+      "kind": "function",
+      "name": "get_courier_active_deliveries",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "public",
+      "identity": ""
+    },
+    {
+      "hash": "3c5b6c1e52776dacb9118f38400812d7",
+      "kind": "function",
+      "name": "get_public_stay_inventory",
+      "flags": {
+        "anon": true,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "public",
+      "identity": "p_stay_id uuid, p_from date, p_to date"
+    },
+    {
+      "hash": "592d4d023e98c22400c10fcda07ebd08",
+      "kind": "function",
+      "name": "get_public_tour_schedules",
+      "flags": {
+        "anon": true,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "public",
+      "identity": "p_tour_id uuid, p_from date, p_to date"
+    },
+    {
+      "hash": "566578fce748a6b99f08380da80bd681",
+      "kind": "function",
+      "name": "has_role",
+      "flags": {
+        "anon": true,
+        "service_role": true,
+        "authenticated": true
+      },
+      "schema": "public",
+      "identity": "required_role text"
+    },
+    {
+      "hash": "cabecc53e6bb0d333327539f9f24be6a",
+      "kind": "function",
+      "name": "is_admin",
+      "flags": {
+        "anon": true,
+        "service_role": true,
+        "authenticated": true
+      },
+      "schema": "public",
+      "identity": ""
+    },
+    {
+      "hash": "8db14bcea17642102ef808ee930562bc",
+      "kind": "function",
+      "name": "is_assigned_courier",
+      "flags": {
+        "anon": true,
+        "service_role": true,
+        "authenticated": true
+      },
+      "schema": "public",
+      "identity": "delivery uuid"
+    },
+    {
+      "hash": "9abcfb5a6b39423456d444c363ea74dc",
+      "kind": "function",
+      "name": "is_finance_admin",
+      "flags": {
+        "anon": true,
+        "service_role": true,
+        "authenticated": true
+      },
+      "schema": "public",
+      "identity": ""
+    },
+    {
+      "hash": "129623ce249d1e232cabc46b71e746ca",
+      "kind": "function",
+      "name": "is_partner_for",
+      "flags": {
+        "anon": true,
+        "service_role": true,
+        "authenticated": true
+      },
+      "schema": "public",
+      "identity": "business uuid"
+    },
+    {
+      "hash": "e057c326729a451c2fc72fd7f053ee5b",
+      "kind": "function",
+      "name": "kol_active_actor_v1",
+      "flags": {
+        "anon": false,
+        "service_role": true,
+        "authenticated": true
+      },
+      "schema": "public",
+      "identity": ""
+    },
+    {
+      "hash": "6a3bf587dbc114c4af52ba4323c35583",
+      "kind": "function",
+      "name": "kol_create_finance_request_v1",
+      "flags": {
+        "anon": false,
+        "service_role": true,
+        "authenticated": false
+      },
+      "schema": "public",
+      "identity": "p_kind text, p_source_id uuid, p_amount numeric, p_requested_by uuid, p_idempotency_key text, p_reason text"
+    },
+    {
+      "hash": "b14caae6e612434e7d3a246969a27c51",
+      "kind": "function",
+      "name": "kol_decide_finance_request_v1",
+      "flags": {
+        "anon": false,
+        "service_role": true,
+        "authenticated": false
+      },
+      "schema": "public",
+      "identity": "p_request_id uuid, p_decision text, p_decided_by uuid, p_evidence_ref text"
+    },
+    {
+      "hash": "9bb71c535bee8da9dc7e054d87f34dfb",
+      "kind": "function",
+      "name": "kol_finance_analytics_v1",
+      "flags": {
+        "anon": false,
+        "service_role": true,
+        "authenticated": false
+      },
+      "schema": "public",
+      "identity": "p_from date, p_to date, p_business_id uuid"
+    },
+    {
+      "hash": "fc49fb74420dabbe7dd488d684c66076",
+      "kind": "function",
+      "name": "kol_finance_cost_report_v1",
+      "flags": {
+        "anon": false,
+        "service_role": true,
+        "authenticated": false
+      },
+      "schema": "public",
+      "identity": "p_from date, p_to date, p_business_id uuid"
+    },
+    {
+      "hash": "492e51e84f82bfef0f31cb250e5baf5a",
+      "kind": "function",
+      "name": "kol_finance_journal_report_v1",
+      "flags": {
+        "anon": false,
+        "service_role": true,
+        "authenticated": false
+      },
+      "schema": "public",
+      "identity": "p_from date, p_to date, p_business_id uuid"
+    },
+    {
+      "hash": "d5f3bd72f66db2ea24eb043da33f00fe",
+      "kind": "function",
+      "name": "kol_finance_requests_report_v1",
+      "flags": {
+        "anon": false,
+        "service_role": true,
+        "authenticated": false
+      },
+      "schema": "public",
+      "identity": "p_from date, p_to date, p_business_id uuid"
+    },
+    {
+      "hash": "82138d059061637bfcce52662b13f7e9",
+      "kind": "function",
+      "name": "kol_finance_settlement_preview_v1",
+      "flags": {
+        "anon": false,
+        "service_role": true,
+        "authenticated": false
+      },
+      "schema": "public",
+      "identity": "p_from date, p_to date, p_business_id uuid"
+    },
+    {
+      "hash": "dfdb8dc09517939d36b9b43ff947fa28",
+      "kind": "function",
+      "name": "kol_operations_analytics_v1",
+      "flags": {
+        "anon": false,
+        "service_role": true,
+        "authenticated": false
+      },
+      "schema": "public",
+      "identity": "p_from date, p_to date, p_business_id uuid"
+    },
+    {
+      "hash": "5110a9c4c6191adb4301c78f30de2e46",
+      "kind": "function",
+      "name": "kol_post_finance_cost_v1",
+      "flags": {
+        "anon": false,
+        "service_role": true,
+        "authenticated": false
+      },
+      "schema": "public",
+      "identity": "p_operation text, p_amount numeric, p_currency text, p_category text, p_business_id uuid, p_document_reference text, p_approved_by uuid, p_approval_reference text, p_idempotency_key text, p_original_id uuid"
+    },
+    {
+      "hash": "5b0b675abe66362983c351d5ec933c19",
+      "kind": "function",
+      "name": "kol_post_verified_recognition_v1",
+      "flags": {
+        "anon": false,
+        "service_role": true,
+        "authenticated": false
+      },
+      "schema": "public",
+      "identity": "p_subject_type text, p_subject_id uuid, p_idempotency_key text, p_approved_by uuid, p_approval_reference text"
+    },
+    {
+      "hash": "8d8b9c2ea18ef07d05852b048c779e32",
+      "kind": "function",
+      "name": "kol_provision_managed_invite_v1",
+      "flags": {
+        "anon": false,
+        "service_role": true,
+        "authenticated": false
+      },
+      "schema": "public",
+      "identity": "p_actor uuid, p_target uuid, p_email text, p_full_name text, p_role text, p_partner_id uuid, p_reason text, p_request_id uuid"
+    },
+    {
+      "hash": "5069389f622550c43b86e17466294d13",
+      "kind": "function",
+      "name": "kol_public_intake_atomic",
+      "flags": {
+        "anon": false,
+        "service_role": true,
+        "authenticated": false
+      },
+      "schema": "public",
+      "identity": "p_id uuid, p_kind text, p_title text, p_created_by uuid, p_payload jsonb, p_fingerprint text, p_phone_hash text, p_ip_hash text"
+    },
+    {
+      "hash": "f0ef5fe069dba9fdb2d91ad1830c0bfe",
+      "kind": "function",
+      "name": "kol_public_intake_signed",
+      "flags": {
+        "anon": true,
+        "service_role": true,
+        "authenticated": true
+      },
+      "schema": "public",
+      "identity": "p_payload text, p_signature text"
+    },
+    {
+      "hash": "05ce5706cea53f36b254d3237f6eb86f",
+      "kind": "function",
+      "name": "kol_record_refund_adjustment_v1",
+      "flags": {
+        "anon": false,
+        "service_role": true,
+        "authenticated": false
+      },
+      "schema": "public",
+      "identity": "p_request_id uuid, p_fee_reduction numeric, p_reference text, p_evidence_date date, p_actor uuid, p_reversal_of uuid"
+    },
+    {
+      "hash": "79e7163b84c5f001e3dfc65d70555c4e",
+      "kind": "function",
+      "name": "kol_record_settlement_evidence_v1",
+      "flags": {
+        "anon": false,
+        "service_role": true,
+        "authenticated": false
+      },
+      "schema": "public",
+      "identity": "p_journal_id uuid, p_kind text, p_amount numeric, p_reference text, p_evidence_date date, p_actor uuid, p_reversal_of uuid"
+    },
+    {
+      "hash": "dbb11a6149655691025b248b27d1b32d",
+      "kind": "function",
+      "name": "kol_refund_adjustment_period_v1",
+      "flags": {
+        "anon": false,
+        "service_role": true,
+        "authenticated": false
+      },
+      "schema": "public",
+      "identity": "p_from date, p_to date, p_business_id uuid"
+    },
+    {
+      "hash": "c89eb758c92135fe49a256d7da412bb5",
+      "kind": "function",
+      "name": "kol_refund_adjustments_report_v1",
+      "flags": {
+        "anon": false,
+        "service_role": true,
+        "authenticated": false
+      },
+      "schema": "public",
+      "identity": "p_business_id uuid"
+    },
+    {
+      "hash": "c0d63fb6abac3468a275b9cc78754a48",
+      "kind": "function",
+      "name": "kol_settlement_evidence_report_v1",
+      "flags": {
+        "anon": false,
+        "service_role": true,
+        "authenticated": false
+      },
+      "schema": "public",
+      "identity": "p_business_id uuid"
+    },
+    {
+      "hash": "8b412f54e90c4bd2536404b442d9b1fa",
+      "kind": "function",
+      "name": "kol_site_content_write_v1",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "public",
+      "identity": "p_operation text, p_key text, p_locale text, p_value text, p_version integer"
+    },
+    {
+      "hash": "b7181293e7abbc075ce4801901baf6d8",
+      "kind": "function",
+      "name": "kol_update_managed_access_v1",
+      "flags": {
+        "anon": false,
+        "service_role": true,
+        "authenticated": false
+      },
+      "schema": "public",
+      "identity": "p_actor uuid, p_target uuid, p_command text, p_next_role text, p_reason text, p_expected_role text, p_expected_status text, p_request_id uuid"
+    },
+    {
+      "hash": "b68d6a125195f2da3d0c1b024b753517",
+      "kind": "function",
+      "name": "mark_order_ready_for_pickup_atomic",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": false
+      },
+      "schema": "public",
+      "identity": "p_order_id uuid"
+    },
+    {
+      "hash": "a22a466a45c40553e4658a2506044960",
+      "kind": "function",
+      "name": "partner_availability_action_atomic",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "public",
+      "identity": "p_scope_type text, p_scope_id uuid, p_action text, p_request_id text, p_reason text"
+    },
+    {
+      "hash": "9af9335c873c7d06c25ba9550549e4ae",
+      "kind": "function",
+      "name": "partner_booking_action_atomic",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "public",
+      "identity": "p_booking_id uuid, p_action text, p_request_id text, p_reason text"
+    },
+    {
+      "hash": "5c7018f90d829b5dc3bd83dceb951f81",
+      "kind": "function",
+      "name": "partner_catalog_availability_action",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "public",
+      "identity": "p_item_type text, p_item_id uuid, p_action text, p_request_id text, p_reason text"
+    },
+    {
+      "hash": "9d54f0c04a07597e1df7c07882ff2d8d",
+      "kind": "function",
+      "name": "partner_catalog_write_atomic",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "public",
+      "identity": "p_domain text, p_action text, p_item_id uuid, p_request_id text, p_fields jsonb"
+    },
+    {
+      "hash": "82ae2a9b68198a5ed8385b9e3a6abdb0",
+      "kind": "function",
+      "name": "partner_inventory_publish_atomic",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "public",
+      "identity": "p_scope_type text, p_parent_id uuid, p_date date, p_time time without time zone, p_capacity integer, p_price_override numeric, p_request_id text"
+    },
+    {
+      "hash": "455d10cad97ea5d10047d6e12d13df18",
+      "kind": "function",
+      "name": "partner_order_action_atomic",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "public",
+      "identity": "p_order_id uuid, p_action text, p_request_id text, p_reason text"
+    },
+    {
+      "hash": "fd5291de0c45b1c7937ee6f7bb3bd6d1",
+      "kind": "function",
+      "name": "partner_room_write_atomic",
+      "flags": {
+        "anon": false,
+        "service_role": true,
+        "authenticated": true
+      },
+      "schema": "public",
+      "identity": "p_stay_id uuid, p_room_id uuid, p_action text, p_request_id text, p_title text, p_capacity integer, p_price numeric"
+    },
+    {
+      "hash": "92ad065669fd54fdb026432378efb5bc",
+      "kind": "function",
+      "name": "partner_stop_action_atomic",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "public",
+      "identity": "p_scope_type text, p_action text, p_request_id text, p_reason text, p_resume_at timestamp with time zone"
+    },
+    {
+      "hash": "eb2b857d65d22c769b62882987f95e47",
+      "kind": "function",
+      "name": "quote_intake_delivery_fee_atomic",
+      "flags": {
+        "anon": false,
+        "service_role": false,
+        "authenticated": true
+      },
+      "schema": "public",
+      "identity": "p_ticket_id uuid, p_business_id uuid, p_zone_code text"
+    },
+    {
+      "hash": "3c6a2215557237f3919d5bd6fc699166",
+      "kind": "function",
+      "name": "set_updated_at",
+      "flags": {
+        "anon": true,
+        "service_role": true,
+        "authenticated": true
+      },
+      "schema": "public",
+      "identity": ""
+    },
+    {
+      "hash": "3f66c9aaf77b0c9c8b11a67f4724d6b8",
+      "kind": "index",
+      "name": "kol_delivery_tariffs",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "private",
+      "identity": "idx_kol_delivery_tariffs_active_business"
+    },
+    {
+      "hash": "a6cbee2fc429f7d76219f2aafae495f6",
+      "kind": "index",
+      "name": "kol_delivery_tariffs",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "private",
+      "identity": "idx_kol_delivery_tariffs_approved_by"
+    },
+    {
+      "hash": "771b0e0799a20f5c787c95396c529eb0",
+      "kind": "index",
+      "name": "kol_delivery_tariffs",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "private",
+      "identity": "kol_delivery_tariffs_business_id_zone_code_key"
+    },
+    {
+      "hash": "d49d768cce648e8c59afdc1cb1663be0",
+      "kind": "index",
+      "name": "kol_delivery_tariffs",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "private",
+      "identity": "kol_delivery_tariffs_pkey"
+    },
+    {
+      "hash": "d66d3c534ac876c04c30fd60403cad3f",
+      "kind": "index",
+      "name": "kol_privileged_mfa_controls_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "private",
+      "identity": "kol_privileged_mfa_controls_v1_pkey"
+    },
+    {
+      "hash": "2a9bb24b5049a94d64719936352c6a8d",
+      "kind": "index",
+      "name": "payment_provider_events",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "private",
+      "identity": "idx_payment_provider_events_payment_id"
+    },
+    {
+      "hash": "c865309a0f482dfb68af9ca86e20f842",
+      "kind": "index",
+      "name": "payment_provider_events",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "private",
+      "identity": "idx_payment_provider_events_reference"
+    },
+    {
+      "hash": "f01cdc322532015d244d12df5f790469",
+      "kind": "index",
+      "name": "payment_provider_events",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "private",
+      "identity": "payment_provider_events_pkey"
+    },
+    {
+      "hash": "5cb779de6f17969dce7e76d01036222e",
+      "kind": "index",
+      "name": "payment_provider_events",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "private",
+      "identity": "payment_provider_events_provider_event_unique"
+    },
+    {
+      "hash": "686458ca93388feda167ba32b092e66a",
+      "kind": "index",
+      "name": "admin_profiles",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "admin_profiles_pkey"
+    },
+    {
+      "hash": "5184f3ef9a91faeb51900986558f30cf",
+      "kind": "index",
+      "name": "admin_profiles",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "admin_profiles_user_id_key"
+    },
+    {
+      "hash": "1cca1b6816cbb88810a1d7fb2442d172",
+      "kind": "index",
+      "name": "ai_alerts",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "ai_alerts_pkey"
+    },
+    {
+      "hash": "1219d135de8c09fb9b4c862b6ad917f5",
+      "kind": "index",
+      "name": "ai_alerts",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_ai_alerts_event_id"
+    },
+    {
+      "hash": "ef15dfb7a24981ab3e7d1b48ad8ba786",
+      "kind": "index",
+      "name": "ai_decision_logs",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "ai_decision_logs_pkey"
+    },
+    {
+      "hash": "45a264d0d9f8b65f92a7162cde1c8a39",
+      "kind": "index",
+      "name": "ai_decision_logs",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_ai_decision_logs_approved_by"
+    },
+    {
+      "hash": "54600c1442fc622a0df95ebffc7a2417",
+      "kind": "index",
+      "name": "ai_dispatcher_events",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "ai_dispatcher_events_pkey"
+    },
+    {
+      "hash": "b479c8ff79a111385b93af99816d0466",
+      "kind": "index",
+      "name": "ai_recommendations",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "ai_recommendations_pkey"
+    },
+    {
+      "hash": "c1441a323f8d7b3a2cd06adf96a6dfef",
+      "kind": "index",
+      "name": "ai_recommendations",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_ai_recommendations_event_id"
+    },
+    {
+      "hash": "88f187a8bc40d537277f74cd844b4056",
+      "kind": "index",
+      "name": "alcohol_module_settings",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "alcohol_module_settings_pkey"
+    },
+    {
+      "hash": "6c589b4f47ae18e6c67066a5d5ca3b83",
+      "kind": "index",
+      "name": "alcohol_module_settings",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_alcohol_module_settings_enabled_by"
+    },
+    {
+      "hash": "317c79cee841cd6d7153250cf6d9e107",
+      "kind": "index",
+      "name": "audit_logs",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "audit_logs_pkey"
+    },
+    {
+      "hash": "34cd1b568c0c09acf3772aae4ecc7795",
+      "kind": "index",
+      "name": "audit_logs",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_audit_admin_support_request"
+    },
+    {
+      "hash": "2c55ed9621c2d2be05f571e3d3e2c418",
+      "kind": "index",
+      "name": "audit_logs",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_audit_client_booking_request"
+    },
+    {
+      "hash": "4a5aa78127dc1626baede71fc8f0cba2",
+      "kind": "index",
+      "name": "audit_logs",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_audit_client_profile_request"
+    },
+    {
+      "hash": "2bdbd73078f6894ae8003b12ad34d5ec",
+      "kind": "index",
+      "name": "audit_logs",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_audit_client_support_request"
+    },
+    {
+      "hash": "52b534f4610dd6ed0e4870b4784085ef",
+      "kind": "index",
+      "name": "audit_logs",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_audit_logs_actor_id"
+    },
+    {
+      "hash": "a2aaa3f58f217d12da860b5ff035e50a",
+      "kind": "index",
+      "name": "audit_logs",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_audit_logs_entity"
+    },
+    {
+      "hash": "da409d3a2a39a1954d3d63804631ca9d",
+      "kind": "index",
+      "name": "audit_logs",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "uq_kol_client_booking_request"
+    },
+    {
+      "hash": "80e7bce3a0ced87eb40deaef0c359f64",
+      "kind": "index",
+      "name": "booking_guests",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "booking_guests_pkey"
+    },
+    {
+      "hash": "7691c2d135591818b5533950c8a3d217",
+      "kind": "index",
+      "name": "booking_guests",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_booking_guests_booking_id"
+    },
+    {
+      "hash": "4ce611124f5b88181fbff3ed83ae570a",
+      "kind": "index",
+      "name": "booking_status_history",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "booking_status_history_pkey"
+    },
+    {
+      "hash": "222b487e0a4ccb00cb22504167d882f4",
+      "kind": "index",
+      "name": "booking_status_history",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_booking_status_history_booking_id"
+    },
+    {
+      "hash": "369cd4736231c4c5136a51b345a22d3e",
+      "kind": "index",
+      "name": "booking_status_history",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_booking_status_history_changed_by"
+    },
+    {
+      "hash": "79104ad19bce138df4c82a3ad9ad4b23",
+      "kind": "index",
+      "name": "bookings",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "bookings_pkey"
+    },
+    {
+      "hash": "03ace746efd4f23acbfc3d550734c1f8",
+      "kind": "index",
+      "name": "bookings",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_bookings_business_id"
+    },
+    {
+      "hash": "c90ae02f56675e439ef6100544206c03",
+      "kind": "index",
+      "name": "bookings",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_bookings_client_id"
+    },
+    {
+      "hash": "b939ae736565f5efa6844180f0b58302",
+      "kind": "index",
+      "name": "bookings",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_bookings_status"
+    },
+    {
+      "hash": "4a20c5fe0fd263695cc5f8013d9b78f8",
+      "kind": "index",
+      "name": "bookings",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "uq_bookings_client_id_idempotency_key"
+    },
+    {
+      "hash": "030682f495d43219c9b4afe62dc802ff",
+      "kind": "index",
+      "name": "categories",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "categories_pkey"
+    },
+    {
+      "hash": "e9d04789fd3c7881dea852c9fa7f8b1c",
+      "kind": "index",
+      "name": "categories",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "categories_scope_slug_key"
+    },
+    {
+      "hash": "55dd14c316af9ef726ca125777c168b4",
+      "kind": "index",
+      "name": "categories",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_categories_parent_id"
+    },
+    {
+      "hash": "ec317cd93ef039aa5459171782732134",
+      "kind": "index",
+      "name": "categories",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_categories_status_scope_sort"
+    },
+    {
+      "hash": "9431a02d7d4357079c0eb9b333f6de90",
+      "kind": "index",
+      "name": "client_profiles",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "client_profiles_pkey"
+    },
+    {
+      "hash": "76a6fdc340baae9c2782a70cb0c0cd00",
+      "kind": "index",
+      "name": "client_profiles",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "client_profiles_user_id_key"
+    },
+    {
+      "hash": "945ff534fe4ea535806d8c887161de74",
+      "kind": "index",
+      "name": "commissions",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "commissions_pkey"
+    },
+    {
+      "hash": "25ad160289f2d29be20bb4244ca5bb33",
+      "kind": "index",
+      "name": "commissions",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_commissions_business_id"
+    },
+    {
+      "hash": "599fefdcfc36fcf038ebe3fdd91159ed",
+      "kind": "index",
+      "name": "compliance_reviews",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "compliance_reviews_pkey"
+    },
+    {
+      "hash": "6d2d9c81964e5be66669866f297c195c",
+      "kind": "index",
+      "name": "compliance_reviews",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_compliance_reviews_reviewed_by"
+    },
+    {
+      "hash": "9b899ebc5d7536f9c203f49d6803f845",
+      "kind": "index",
+      "name": "courier_assignments",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "courier_assignments_pkey"
+    },
+    {
+      "hash": "d3158a305bd73b9d1f0092691003e005",
+      "kind": "index",
+      "name": "courier_assignments",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_courier_assignments_assigned_by"
+    },
+    {
+      "hash": "37bae278651b8c738032ac97a93f45bd",
+      "kind": "index",
+      "name": "courier_assignments",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_courier_assignments_courier_id"
+    },
+    {
+      "hash": "467adc5a22513315ebda1c49f0ebe4e3",
+      "kind": "index",
+      "name": "courier_assignments",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_courier_assignments_delivery_id"
+    },
+    {
+      "hash": "a29c1b63b5f558cdd3cf6e56ec372299",
+      "kind": "index",
+      "name": "courier_assignments",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "uq_courier_assignments_active_delivery"
+    },
+    {
+      "hash": "26233b299bdc6bc3d9d591332d7cf516",
+      "kind": "index",
+      "name": "courier_locations",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "courier_locations_pkey"
+    },
+    {
+      "hash": "86a8cde32541001e5223916c9885072e",
+      "kind": "index",
+      "name": "courier_locations",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_courier_locations_courier_id"
+    },
+    {
+      "hash": "75f0d59d866ac33fca068e652d068c11",
+      "kind": "index",
+      "name": "courier_profiles",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "courier_profiles_pkey"
+    },
+    {
+      "hash": "198017d077093926a5a0160c95166637",
+      "kind": "index",
+      "name": "courier_profiles",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "courier_profiles_user_id_key"
+    },
+    {
+      "hash": "43f3a449ce673adf7b42204dcdc61a20",
+      "kind": "index",
+      "name": "courier_shifts",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "courier_shifts_pkey"
+    },
+    {
+      "hash": "19723a71fd94bf9fd7b8d7436756b919",
+      "kind": "index",
+      "name": "courier_shifts",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_courier_shifts_courier_id"
+    },
+    {
+      "hash": "4e5481b99718a04dbf5b466365285fe4",
+      "kind": "index",
+      "name": "deliveries",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "deliveries_order_id_key"
+    },
+    {
+      "hash": "2b9bd644700d5bc7c3d3cad4ae2dc836",
+      "kind": "index",
+      "name": "deliveries",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "deliveries_pkey"
+    },
+    {
+      "hash": "1ed41019ca4555c2533252688830a50b",
+      "kind": "index",
+      "name": "deliveries",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_deliveries_courier_id"
+    },
+    {
+      "hash": "11290680ecaaa4865b449786934e3616",
+      "kind": "index",
+      "name": "deliveries",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_deliveries_order_id"
+    },
+    {
+      "hash": "ac566184a7df50d430d376701ca107fb",
+      "kind": "index",
+      "name": "delivery_issues",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "delivery_issues_pkey"
+    },
+    {
+      "hash": "f077870161e55ab579f31c46ee54b8bf",
+      "kind": "index",
+      "name": "delivery_issues",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_delivery_issues_created_by"
+    },
+    {
+      "hash": "a158089285cf50b69a084e46366f420c",
+      "kind": "index",
+      "name": "delivery_issues",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_delivery_issues_delivery_id"
+    },
+    {
+      "hash": "42f11259a39a21964adecf6b52528af3",
+      "kind": "index",
+      "name": "delivery_status_history",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "delivery_status_history_pkey"
+    },
+    {
+      "hash": "7995fe14a1a26aaf24c75e598d60d787",
+      "kind": "index",
+      "name": "delivery_status_history",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_delivery_status_history_changed_by"
+    },
+    {
+      "hash": "05e87bf046601e7dd5c03d460390b0e3",
+      "kind": "index",
+      "name": "delivery_status_history",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_delivery_status_history_delivery_id"
+    },
+    {
+      "hash": "1b3a19e60e7562ce680c6a5d7fd4dbdd",
+      "kind": "index",
+      "name": "editorial_scores",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "editorial_scores_pkey"
+    },
+    {
+      "hash": "e704507d07f02bc029e60599e2770542",
+      "kind": "index",
+      "name": "editorial_scores",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "editorial_scores_target_type_target_id_key"
+    },
+    {
+      "hash": "f719ef55274bbfc67365c77667db5382",
+      "kind": "index",
+      "name": "editorial_scores",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_editorial_scores_updated_by"
+    },
+    {
+      "hash": "dbd4ddc1ae501d3f69b3d4fb4b3d35f9",
+      "kind": "index",
+      "name": "favorites",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "favorites_pkey"
+    },
+    {
+      "hash": "c058e0425c62e8c622176715f5f539d2",
+      "kind": "index",
+      "name": "favorites",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "favorites_user_id_entity_type_entity_id_key"
+    },
+    {
+      "hash": "f2c04b40d6dae1103e79aaca479d352e",
+      "kind": "index",
+      "name": "kol_ai_channels_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_kol_ai_channels_v1_updated_by"
+    },
+    {
+      "hash": "cb2003b907bb2ff7e129cffeaab5b5bb",
+      "kind": "index",
+      "name": "kol_ai_channels_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "kol_ai_channels_v1_pkey"
+    },
+    {
+      "hash": "4cb8f5d4408c943d931065314b1f2256",
+      "kind": "index",
+      "name": "kol_ai_material_versions_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "kol_ai_material_versions_v1_material_id_version_key"
+    },
+    {
+      "hash": "97faa20cd3f64c2739a7caea73ce396b",
+      "kind": "index",
+      "name": "kol_ai_material_versions_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "kol_ai_material_versions_v1_pkey"
+    },
+    {
+      "hash": "1b21da63105bdaf1642505d0a99489c2",
+      "kind": "index",
+      "name": "kol_ai_materials_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_kol_ai_materials_v1_updated_by"
+    },
+    {
+      "hash": "505b38449503dded4754a6e2fa23ff4f",
+      "kind": "index",
+      "name": "kol_ai_materials_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "kol_ai_materials_lookup_v1"
+    },
+    {
+      "hash": "d6c07b17d14fab399ee79d9be944c1bd",
+      "kind": "index",
+      "name": "kol_ai_materials_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "kol_ai_materials_v1_material_key_locale_key"
+    },
+    {
+      "hash": "898529c93239e3c0c2adb370db11f39a",
+      "kind": "index",
+      "name": "kol_ai_materials_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "kol_ai_materials_v1_pkey"
+    },
+    {
+      "hash": "c17b1c623aee506d6b9008a159f18eaf",
+      "kind": "index",
+      "name": "kol_finance_cost_entries_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "kol_cost_entries_by_journal_v1"
+    },
+    {
+      "hash": "df568b68a8a7a8d31322963bedff0c00",
+      "kind": "index",
+      "name": "kol_finance_cost_entries_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "kol_finance_cost_entries_v1_cost_journal_id_ledger_account__key"
+    },
+    {
+      "hash": "3c9e930f45910b8fbb4305d75f7d4f90",
+      "kind": "index",
+      "name": "kol_finance_cost_entries_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "kol_finance_cost_entries_v1_pkey"
+    },
+    {
+      "hash": "f57804c792829ba9d11a425b89f6c9b4",
+      "kind": "index",
+      "name": "kol_finance_cost_journals_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_kol_finance_cost_journals_v1_approved_by"
+    },
+    {
+      "hash": "840f99ffb1a4f225ca3bd23c41536f90",
+      "kind": "index",
+      "name": "kol_finance_cost_journals_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_kol_finance_cost_journals_v1_business_id"
+    },
+    {
+      "hash": "3dff69bcd6a4f41e10cbef4bdb367d04",
+      "kind": "index",
+      "name": "kol_finance_cost_journals_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "kol_cost_one_reversal_v1"
+    },
+    {
+      "hash": "f039f706defab8ad78fd518158871f82",
+      "kind": "index",
+      "name": "kol_finance_cost_journals_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "kol_finance_cost_journals_v1_idempotency_key_key"
+    },
+    {
+      "hash": "261109eb2f7ee7e5d90b60a4a8e06d39",
+      "kind": "index",
+      "name": "kol_finance_cost_journals_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "kol_finance_cost_journals_v1_pkey"
+    },
+    {
+      "hash": "b6b44f3e3a0d89218358876f5904173f",
+      "kind": "index",
+      "name": "kol_finance_cost_journals_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "kol_finance_cost_report_v1"
+    },
+    {
+      "hash": "d872340209425f02b38bb9e470ebc233",
+      "kind": "index",
+      "name": "kol_finance_decisions_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_kol_finance_decisions_v1_decided_by"
+    },
+    {
+      "hash": "49d5ac683db5560ab19dfb96e81a0eeb",
+      "kind": "index",
+      "name": "kol_finance_decisions_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "kol_finance_decisions_v1_pkey"
+    },
+    {
+      "hash": "e3f460722486fa16aa35b040e072deb2",
+      "kind": "index",
+      "name": "kol_finance_decisions_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "kol_finance_decisions_v1_request_id_key"
+    },
+    {
+      "hash": "a8acde5d875fd1c33d29b7f2945c5443",
+      "kind": "index",
+      "name": "kol_finance_entries_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "kol_finance_entries_journal_v1"
+    },
+    {
+      "hash": "1795a7c6d8e359c9d3885196cc94ce5a",
+      "kind": "index",
+      "name": "kol_finance_entries_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "kol_finance_entries_v1_journal_id_ledger_account_entry_side_key"
+    },
+    {
+      "hash": "51cc8fa2f69c1cb25dd8554e2a9d1662",
+      "kind": "index",
+      "name": "kol_finance_entries_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "kol_finance_entries_v1_pkey"
+    },
+    {
+      "hash": "5489dd186d64baf73f92f9a0bb249793",
+      "kind": "index",
+      "name": "kol_finance_journals_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_kol_finance_journals_v1_approved_by"
+    },
+    {
+      "hash": "800e6b8c7d8804b7a751db7b450baaa9",
+      "kind": "index",
+      "name": "kol_finance_journals_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_kol_finance_journals_v1_business_id"
+    },
+    {
+      "hash": "f13a11784fbd485bb06ad0a2b4eb567f",
+      "kind": "index",
+      "name": "kol_finance_journals_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_kol_finance_journals_v1_contract_id"
+    },
+    {
+      "hash": "7ca48e105c384882a475b9fc73c24e84",
+      "kind": "index",
+      "name": "kol_finance_journals_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_kol_finance_journals_v1_payment_id"
+    },
+    {
+      "hash": "b0a29b36aaf640cbf2eb8a94174b7d18",
+      "kind": "index",
+      "name": "kol_finance_journals_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_kol_finance_journals_v1_verified_event_id"
+    },
+    {
+      "hash": "2be9a2f422a160c407f4dc808ffa3475",
+      "kind": "index",
+      "name": "kol_finance_journals_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "kol_finance_journals_recognition_date_v1"
+    },
+    {
+      "hash": "3300059c08f3c6d3647a1ad27051d543",
+      "kind": "index",
+      "name": "kol_finance_journals_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "kol_finance_journals_v1_idempotency_key_key"
+    },
+    {
+      "hash": "eac58ed3dec31b7f878eec5615460a72",
+      "kind": "index",
+      "name": "kol_finance_journals_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "kol_finance_journals_v1_pkey"
+    },
+    {
+      "hash": "d6c0f07725969a32486ce16bc10ed3b3",
+      "kind": "index",
+      "name": "kol_finance_journals_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "kol_recognition_one_per_subject"
+    },
+    {
+      "hash": "3326f183669e9b6fba7aede0d2fc1622",
+      "kind": "index",
+      "name": "kol_finance_refund_adjustments_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "kol_finance_refund_adjustments_v1_evidence_reference_key"
+    },
+    {
+      "hash": "4e347106a181141531eff51e520fa635",
+      "kind": "index",
+      "name": "kol_finance_refund_adjustments_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "kol_finance_refund_adjustments_v1_pkey"
+    },
+    {
+      "hash": "b598cf9fd94cdd62a954f1b32255a464",
+      "kind": "index",
+      "name": "kol_finance_refund_adjustments_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "kol_finance_refund_adjustments_v1_reversal_of_key"
+    },
+    {
+      "hash": "998ab7a346cc1f53e80ec7efa0fe52e6",
+      "kind": "index",
+      "name": "kol_finance_refund_adjustments_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "kol_refund_adjustments_actor_v1"
+    },
+    {
+      "hash": "8057b852135fa07a1dd6d038321e3c6a",
+      "kind": "index",
+      "name": "kol_finance_refund_adjustments_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "kol_refund_adjustments_journal_v1"
+    },
+    {
+      "hash": "98813c670b68cf6666a8dd8864432a29",
+      "kind": "index",
+      "name": "kol_finance_refund_adjustments_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "kol_refund_adjustments_request_v1"
+    },
+    {
+      "hash": "d58d6b291d1ace42a331480c8e1b631e",
+      "kind": "index",
+      "name": "kol_finance_requests_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_kol_finance_requests_v1_requested_by"
+    },
+    {
+      "hash": "d4d04f62bf4fefa28056468b5b6f5d57",
+      "kind": "index",
+      "name": "kol_finance_requests_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "kol_finance_one_payout_request_v1"
+    },
+    {
+      "hash": "9a721affb4648872d7419c6fc37d9f40",
+      "kind": "index",
+      "name": "kol_finance_requests_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "kol_finance_one_refund_request_v1"
+    },
+    {
+      "hash": "6c11307cc56980d59eedd597ee0313bc",
+      "kind": "index",
+      "name": "kol_finance_requests_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "kol_finance_requests_scope_v1"
+    },
+    {
+      "hash": "3b9c09dcbb62b62b80843064de4baf52",
+      "kind": "index",
+      "name": "kol_finance_requests_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "kol_finance_requests_v1_idempotency_key_key"
+    },
+    {
+      "hash": "620f96265dfe07a2d9eb7dc3a669bd01",
+      "kind": "index",
+      "name": "kol_finance_requests_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "kol_finance_requests_v1_pkey"
+    },
+    {
+      "hash": "ca6caf644c137707fa88c1b1b026a337",
+      "kind": "index",
+      "name": "kol_finance_settlement_evidence_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "kol_finance_settlement_evidence_v1_evidence_reference_key"
+    },
+    {
+      "hash": "2e89b10519066434ec7558eb8085d85f",
+      "kind": "index",
+      "name": "kol_finance_settlement_evidence_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "kol_finance_settlement_evidence_v1_pkey"
+    },
+    {
+      "hash": "04ec077a11bbd289bf9970a746c4d77e",
+      "kind": "index",
+      "name": "kol_finance_settlement_evidence_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "kol_finance_settlement_evidence_v1_reversal_of_key"
+    },
+    {
+      "hash": "c831062ac6fe0808034878ba006b5792",
+      "kind": "index",
+      "name": "kol_finance_settlement_evidence_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "kol_settlement_evidence_actor_v1"
+    },
+    {
+      "hash": "419df487fac3015c2d928ae32bc36007",
+      "kind": "index",
+      "name": "kol_finance_settlement_evidence_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "kol_settlement_evidence_journal_v1"
+    },
+    {
+      "hash": "e33bd03cca31fd99cb692ab8794974d4",
+      "kind": "index",
+      "name": "kol_finance_settlement_evidence_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "kol_settlement_evidence_request_v1"
+    },
+    {
+      "hash": "3a0c1aed4732af9059422e3d7a1d3d34",
+      "kind": "index",
+      "name": "kol_finance_terms_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_kol_finance_terms_v1_approved_by"
+    },
+    {
+      "hash": "3c9e2a84369f7cca5479e4dc36e107d7",
+      "kind": "index",
+      "name": "kol_finance_terms_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "kol_finance_terms_lookup"
+    },
+    {
+      "hash": "ba2d70f93cca0621582ad6a032b6de3c",
+      "kind": "index",
+      "name": "kol_finance_terms_v1",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "kol_finance_terms_v1_pkey"
+    },
+    {
+      "hash": "851a1b2d204dfe4182fd80e94c229d81",
+      "kind": "index",
+      "name": "listing_promotions",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_listing_promotions_created_by"
+    },
+    {
+      "hash": "79a9b29b9d66a5e0a8d8a434df49f406",
+      "kind": "index",
+      "name": "listing_promotions",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_listing_promotions_paid_marked_by"
+    },
+    {
+      "hash": "7a68889e60a38cdf02a631f3da20a238",
+      "kind": "index",
+      "name": "listing_promotions",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "listing_promotions_pkey"
+    },
+    {
+      "hash": "761a5ac4db30d2391970922d25d6e004",
+      "kind": "index",
+      "name": "listing_promotions",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "listing_promotions_type_pos_idx"
+    },
+    {
+      "hash": "c1fe584c8ded34e27c1dd1bd762e1e9b",
+      "kind": "index",
+      "name": "loyalty_accounts",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "loyalty_accounts_pkey"
+    },
+    {
+      "hash": "813fae5e5325f34ef184b25bc3920a24",
+      "kind": "index",
+      "name": "loyalty_accounts",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "loyalty_accounts_user_id_key"
+    },
+    {
+      "hash": "8f49840512d290ccd0cc55dd001f8e8a",
+      "kind": "index",
+      "name": "loyalty_transactions",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_loyalty_transactions_account_id"
+    },
+    {
+      "hash": "5f00c6a7671001124e60d4f86d0f60db",
+      "kind": "index",
+      "name": "loyalty_transactions",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "loyalty_transactions_pkey"
+    },
+    {
+      "hash": "218761497a47c31d9a2c676c65a48360",
+      "kind": "index",
+      "name": "media_files",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_media_files_owner"
+    },
+    {
+      "hash": "6a80cf560d9c3bd725af032e2c98bced",
+      "kind": "index",
+      "name": "media_files",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_media_files_uploaded_by"
+    },
+    {
+      "hash": "2c8798e23491bd95d5a7a5eb3681a77e",
+      "kind": "index",
+      "name": "media_files",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "media_files_pkey"
+    },
+    {
+      "hash": "c552124d2b1f8b7ce6781b7203c01863",
+      "kind": "index",
+      "name": "media_files",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "uq_media_files_storage_object"
+    },
+    {
+      "hash": "b5a2cb8496af3b505f8cbd9dec6676fc",
+      "kind": "index",
+      "name": "menu_items",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_menu_items_business_id"
+    },
+    {
+      "hash": "5bff009b57a9405c787bf1fe86c4c648",
+      "kind": "index",
+      "name": "menu_items",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_menu_items_category_id"
+    },
+    {
+      "hash": "02cef5b5f15fd56261ea107193d89af3",
+      "kind": "index",
+      "name": "menu_items",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "menu_items_pkey"
+    },
+    {
+      "hash": "e4e6af40e18599b8c80a438f312b67bd",
+      "kind": "index",
+      "name": "notifications",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_notifications_user_id"
+    },
+    {
+      "hash": "3435fbb51aa7e7d2ac858b253960952b",
+      "kind": "index",
+      "name": "notifications",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "notifications_pkey"
+    },
+    {
+      "hash": "8436b6e01f66b8192da26358f6e72e71",
+      "kind": "index",
+      "name": "order_delivery",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_order_delivery_delivery_id"
+    },
+    {
+      "hash": "805c66917fc8d02fd2bfdc89df39dd6c",
+      "kind": "index",
+      "name": "order_delivery",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "order_delivery_order_id_key"
+    },
+    {
+      "hash": "54c2ca3d0bae1eefa4182ba62ee4025b",
+      "kind": "index",
+      "name": "order_delivery",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "order_delivery_pkey"
+    },
+    {
+      "hash": "ab21b714b815553fa30a77663cab8d8e",
+      "kind": "index",
+      "name": "order_items",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_order_items_order_id"
+    },
+    {
+      "hash": "51a09886298025fcd36679c401c34777",
+      "kind": "index",
+      "name": "order_items",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "order_items_pkey"
+    },
+    {
+      "hash": "ba192ca01a1ad04e6ff3a1db8c45293a",
+      "kind": "index",
+      "name": "order_payments",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_order_payments_payment_id"
+    },
+    {
+      "hash": "67ab6ec0e38dc0b53b8d03d133918e14",
+      "kind": "index",
+      "name": "order_payments",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "order_payments_order_id_payment_id_key"
+    },
+    {
+      "hash": "2114f54182ce46fc0f174f08545fbc69",
+      "kind": "index",
+      "name": "order_payments",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "order_payments_pkey"
+    },
+    {
+      "hash": "9f581f02a64bdffc2ef3b5396e8cb8fb",
+      "kind": "index",
+      "name": "order_status_history",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_order_status_history_changed_by"
+    },
+    {
+      "hash": "7c19b53259aac529b8ae67fa09acd114",
+      "kind": "index",
+      "name": "order_status_history",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_order_status_history_order_id"
+    },
+    {
+      "hash": "93159cc91bed774c0d382a2d59dc4175",
+      "kind": "index",
+      "name": "order_status_history",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "order_status_history_pkey"
+    },
+    {
+      "hash": "8ef26ae23953078c7a54fb74ffb9faaf",
+      "kind": "index",
+      "name": "orders",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_orders_business_id"
+    },
+    {
+      "hash": "a088ccea445dea8408ad931075f7acfa",
+      "kind": "index",
+      "name": "orders",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_orders_client_id"
+    },
+    {
+      "hash": "9a40c9c9dfac0d97110282d1c1c93b6e",
+      "kind": "index",
+      "name": "orders",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_orders_status"
+    },
+    {
+      "hash": "1e861b2316e46c7c69d0d3b4f87ca0f0",
+      "kind": "index",
+      "name": "orders",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "orders_pkey"
+    },
+    {
+      "hash": "34f1abb8782a26f8ba5d61b4d8a3310d",
+      "kind": "index",
+      "name": "orders",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "uq_orders_client_id_idempotency_key"
+    },
+    {
+      "hash": "42cb44a54d8b276e3206d4347125501d",
+      "kind": "index",
+      "name": "partner_catalog_item_availability",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_partner_catalog_availability_business_state"
+    },
+    {
+      "hash": "c7307d70ba72d4ecf5519d5fc26da96a",
+      "kind": "index",
+      "name": "partner_catalog_item_availability",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_partner_catalog_availability_changed_by"
+    },
+    {
+      "hash": "3c7ee86b5355137f7dd4a12c904bad6b",
+      "kind": "index",
+      "name": "partner_catalog_item_availability",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "partner_catalog_item_availability_item_type_item_id_key"
+    },
+    {
+      "hash": "7384595a4a4d640fb23c0a2209bc5808",
+      "kind": "index",
+      "name": "partner_catalog_item_availability",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "partner_catalog_item_availability_pkey"
+    },
+    {
+      "hash": "719e0c943ed287c54a1943a7c485dea2",
+      "kind": "index",
+      "name": "partner_profiles",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_partner_profiles_business_id"
+    },
+    {
+      "hash": "2cfd27a56dc9ac34637dfa6c118c0379",
+      "kind": "index",
+      "name": "partner_profiles",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "partner_profiles_pkey"
+    },
+    {
+      "hash": "b704a2d4a3a7930277412a8b812dbe4c",
+      "kind": "index",
+      "name": "partner_profiles",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "partner_profiles_user_id_business_id_key"
+    },
+    {
+      "hash": "d6c31c4ea43a406a6c6ad8898bd3b2d9",
+      "kind": "index",
+      "name": "partner_staff",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_partner_staff_business_id"
+    },
+    {
+      "hash": "d569d18bd53523fa283cd8648a75b4d8",
+      "kind": "index",
+      "name": "partner_staff",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_partner_staff_user_id"
+    },
+    {
+      "hash": "6ff9b60e6dc9cc4043b886450b78faed",
+      "kind": "index",
+      "name": "partner_staff",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "partner_staff_business_id_user_id_key"
+    },
+    {
+      "hash": "47433d399afab43a0bfa3f2a170d1f88",
+      "kind": "index",
+      "name": "partner_staff",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "partner_staff_pkey"
+    },
+    {
+      "hash": "e0c409bfd9d1c61ce485b3f0b72df3b9",
+      "kind": "index",
+      "name": "partner_stop_statuses",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_partner_stop_statuses_business_paused"
+    },
+    {
+      "hash": "3fb28d9b184a48ef1e98c6bf8f063820",
+      "kind": "index",
+      "name": "partner_stop_statuses",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_partner_stop_statuses_paused_by"
+    },
+    {
+      "hash": "d4661f7e8db6026d5039e8bea8627d87",
+      "kind": "index",
+      "name": "partner_stop_statuses",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "partner_stop_statuses_business_id_scope_type_key"
+    },
+    {
+      "hash": "5bd3ed9aeb0afe4ac7426b89f90044e5",
+      "kind": "index",
+      "name": "partner_stop_statuses",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "partner_stop_statuses_pkey"
+    },
+    {
+      "hash": "916a7c532d2b05347530e381578286fd",
+      "kind": "index",
+      "name": "partners",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_partners_owner_user_id"
+    },
+    {
+      "hash": "8833be48fabf1fcfb7df2a1129153332",
+      "kind": "index",
+      "name": "partners",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_partners_status"
+    },
+    {
+      "hash": "a290993a1403d3968e39e969adc5bac7",
+      "kind": "index",
+      "name": "partners",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "partners_pkey"
+    },
+    {
+      "hash": "be64ad3f27494374398cd3a3e2ec69dc",
+      "kind": "index",
+      "name": "partners",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "partners_slug_key"
+    },
+    {
+      "hash": "e9f0edfacde08a11869e92088dd88aad",
+      "kind": "index",
+      "name": "payments",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_payments_booking_id"
+    },
+    {
+      "hash": "01b0af15b36b71b46b5850b6fbb1e312",
+      "kind": "index",
+      "name": "payments",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_payments_order_id"
+    },
+    {
+      "hash": "9e0f84baa2927ccc2aa55e9e28d71706",
+      "kind": "index",
+      "name": "payments",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_payments_user_id"
+    },
+    {
+      "hash": "20860a170aa0e56c48e7b4d3c96c692b",
+      "kind": "index",
+      "name": "payments",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "payments_pkey"
+    },
+    {
+      "hash": "e7b5d1c237f558609aaa4641dc0ce447",
+      "kind": "index",
+      "name": "payments",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "uq_payments_provider_reference"
+    },
+    {
+      "hash": "008cf0219f0c155ae815997bcdf89aae",
+      "kind": "index",
+      "name": "payouts",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "payouts_pkey"
+    },
+    {
+      "hash": "a800c93c6d35330494f8d268e4a9b0c0",
+      "kind": "index",
+      "name": "products",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_products_business_id"
+    },
+    {
+      "hash": "b6b300a6261591d47a4dfb1e2afa5676",
+      "kind": "index",
+      "name": "products",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_products_category_id"
+    },
+    {
+      "hash": "365d71f4c98da1d65f9d0171c912d0d0",
+      "kind": "index",
+      "name": "products",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "products_pkey"
+    },
+    {
+      "hash": "758ef9c8696a9ef02f25bf35aa3b264f",
+      "kind": "index",
+      "name": "promo_codes",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_promo_codes_business_id"
+    },
+    {
+      "hash": "0cd56e7b7800dc52574488c85bf618ea",
+      "kind": "index",
+      "name": "promo_codes",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "promo_codes_code_key"
+    },
+    {
+      "hash": "b4dd387ff29ab33fc3f5e4199861744d",
+      "kind": "index",
+      "name": "promo_codes",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "promo_codes_pkey"
+    },
+    {
+      "hash": "a134858649f9c35602fd49fc67d8052b",
+      "kind": "index",
+      "name": "promo_usage",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_promo_usage_booking_id"
+    },
+    {
+      "hash": "29a338ac8528890274e8827bbf0c48b3",
+      "kind": "index",
+      "name": "promo_usage",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_promo_usage_order_id"
+    },
+    {
+      "hash": "ecd38e13ef6f58db258d4e4ec4b3ea35",
+      "kind": "index",
+      "name": "promo_usage",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_promo_usage_promo_code_id"
+    },
+    {
+      "hash": "dca2c5e172009b4866bf9b3803343a07",
+      "kind": "index",
+      "name": "promo_usage",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_promo_usage_user_id"
+    },
+    {
+      "hash": "102c378dd7038a5d9a7e0f0766c984bd",
+      "kind": "index",
+      "name": "promo_usage",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "promo_usage_pkey"
+    },
+    {
+      "hash": "a80d60724df0fcd09d12fb8398f4cae0",
+      "kind": "index",
+      "name": "refunds",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_refunds_approved_by"
+    },
+    {
+      "hash": "7313b3b702f4c389023db5824e49ac4e",
+      "kind": "index",
+      "name": "refunds",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_refunds_payment_id"
+    },
+    {
+      "hash": "017112592dfb1955fdd3c99ab269ef85",
+      "kind": "index",
+      "name": "refunds",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "refunds_pkey"
+    },
+    {
+      "hash": "711618d848049f9b0f56f6713f4405a6",
+      "kind": "index",
+      "name": "restaurants",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "restaurants_business_id_key"
+    },
+    {
+      "hash": "54d0b6460de65868046e8eeb4fd61240",
+      "kind": "index",
+      "name": "restaurants",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "restaurants_pkey"
+    },
+    {
+      "hash": "d47b7fa0a488a1ec39703a43333184b5",
+      "kind": "index",
+      "name": "reviews",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_reviews_booking_id"
+    },
+    {
+      "hash": "0ebe17b4f6bd047c4f1d80c793cb3859",
+      "kind": "index",
+      "name": "reviews",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_reviews_business_id"
+    },
+    {
+      "hash": "d4ae01776e4d07fa27571917af1aa0ce",
+      "kind": "index",
+      "name": "reviews",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_reviews_client_id"
+    },
+    {
+      "hash": "d719b0adddb65ff6a0a5cb07e48f8908",
+      "kind": "index",
+      "name": "reviews",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_reviews_moderated_by"
+    },
+    {
+      "hash": "963864cbddef5e5d59fa669413b7cea9",
+      "kind": "index",
+      "name": "reviews",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_reviews_order_id"
+    },
+    {
+      "hash": "f9000eaae252d516cb86c37a0a37df12",
+      "kind": "index",
+      "name": "reviews",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "reviews_one_per_booking_idx"
+    },
+    {
+      "hash": "70e5ee98738b168d7652b9a4d619927b",
+      "kind": "index",
+      "name": "reviews",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "reviews_pkey"
+    },
+    {
+      "hash": "2b0560a2d224c1d7febe723731cb46f2",
+      "kind": "index",
+      "name": "room_availability",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_room_availability_room_date"
+    },
+    {
+      "hash": "101572e2d1bf2b0100e3c865808aa5a0",
+      "kind": "index",
+      "name": "room_availability",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "room_availability_pkey"
+    },
+    {
+      "hash": "3e4d4074e666c0657b0bc0a7b942aa0e",
+      "kind": "index",
+      "name": "room_availability",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "room_availability_room_id_date_key"
+    },
+    {
+      "hash": "924e6af8c08bebd23d147567ff22e36d",
+      "kind": "index",
+      "name": "rooms",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_rooms_business_id"
+    },
+    {
+      "hash": "b5d3aa6b27d6111f64a627a161796837",
+      "kind": "index",
+      "name": "rooms",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_rooms_stay_id"
+    },
+    {
+      "hash": "b4e806286a5fea77aa2fa2d7fcbfab49",
+      "kind": "index",
+      "name": "rooms",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "rooms_pkey"
+    },
+    {
+      "hash": "08c9fc4b9ccb86dd7d3c37f14649e04f",
+      "kind": "index",
+      "name": "shops",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "shops_business_id_key"
+    },
+    {
+      "hash": "5f9160a4cd4a61d01f44f5677e5da6e5",
+      "kind": "index",
+      "name": "shops",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "shops_pkey"
+    },
+    {
+      "hash": "417e7a44002307dbb0fca7bd0753e850",
+      "kind": "index",
+      "name": "site_ad_campaigns",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_site_ad_campaigns_created_by"
+    },
+    {
+      "hash": "db47393fe08b2ae43d30ffd8181487b7",
+      "kind": "index",
+      "name": "site_ad_campaigns",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_site_ad_campaigns_paid_marked_by"
+    },
+    {
+      "hash": "aacf59c74da44cb8c190dfe053381045",
+      "kind": "index",
+      "name": "site_ad_campaigns",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "site_ad_campaigns_pkey"
+    },
+    {
+      "hash": "68badf2ea74c4342e528dbf57fb3c58c",
+      "kind": "index",
+      "name": "site_ad_campaigns",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "site_ad_campaigns_slot_active_idx"
+    },
+    {
+      "hash": "6a8829440c392ad27e88870c026a8e7d",
+      "kind": "index",
+      "name": "site_ad_slots",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "site_ad_slots_pkey"
+    },
+    {
+      "hash": "aed0ce38ff8dc6ed9639ff915b230a4a",
+      "kind": "index",
+      "name": "site_content",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_site_content_updated_by"
+    },
+    {
+      "hash": "bb1943a3ea2542d68becf06dbbbcb307",
+      "kind": "index",
+      "name": "site_content",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "site_content_content_key_locale_status_key"
+    },
+    {
+      "hash": "4c17e6aaae98775259f12fb596807f83",
+      "kind": "index",
+      "name": "site_content",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "site_content_pkey"
+    },
+    {
+      "hash": "6713af32581cceb7841fc46d4fc803f5",
+      "kind": "index",
+      "name": "site_content_history",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_site_content_history_published_by"
+    },
+    {
+      "hash": "f0e884cd0e354a04dfeda3cf98164b84",
+      "kind": "index",
+      "name": "site_content_history",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "site_content_history_content_key_locale_version_key"
+    },
+    {
+      "hash": "f90d9ca654dad27764807de7c7e6dc20",
+      "kind": "index",
+      "name": "site_content_history",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "site_content_history_pkey"
+    },
+    {
+      "hash": "2a4e7c6efda207c4a4b8b6e765f548d7",
+      "kind": "index",
+      "name": "stays",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_stays_business_id"
+    },
+    {
+      "hash": "b264449cb94f1ea1f46f29a5c171af52",
+      "kind": "index",
+      "name": "stays",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_stays_category_id"
+    },
+    {
+      "hash": "76fffb659df163c8461a6fd07ec8c662",
+      "kind": "index",
+      "name": "stays",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "stays_pkey"
+    },
+    {
+      "hash": "97ef9370a5e420b52d88dfb257402b17",
+      "kind": "index",
+      "name": "stays",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "stays_slug_key"
+    },
+    {
+      "hash": "b86bb74256b42acf666c0271d640da75",
+      "kind": "index",
+      "name": "support_tickets",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_support_tickets_created_by"
+    },
+    {
+      "hash": "f78c8c7d6694fc780fccb6621cca485f",
+      "kind": "index",
+      "name": "support_tickets",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_support_tickets_intake_phone_recent"
+    },
+    {
+      "hash": "53d18c45bb3fb5326f3d4775411f0e99",
+      "kind": "index",
+      "name": "support_tickets",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_support_tickets_related_booking_id"
+    },
+    {
+      "hash": "5c4eb0d45fab3c08832fcd62c3437347",
+      "kind": "index",
+      "name": "support_tickets",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_support_tickets_related_order_id"
+    },
+    {
+      "hash": "643ed9df060d41f058d48c4a7e5ca4d4",
+      "kind": "index",
+      "name": "support_tickets",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "support_tickets_pkey"
+    },
+    {
+      "hash": "152af33dcb0c37d0819d94f9414a3fb9",
+      "kind": "index",
+      "name": "support_tickets",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "uq_kol_intake_order_link"
+    },
+    {
+      "hash": "01a2f722b696f4d548d06baa38be88cc",
+      "kind": "index",
+      "name": "ticket_messages",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_ticket_messages_sender_id"
+    },
+    {
+      "hash": "58691280efe6ed910c5768eac33beb3a",
+      "kind": "index",
+      "name": "ticket_messages",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_ticket_messages_ticket_id"
+    },
+    {
+      "hash": "566c075073fe8f5188e3d6ab00aa0f4d",
+      "kind": "index",
+      "name": "ticket_messages",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "ticket_messages_pkey"
+    },
+    {
+      "hash": "fb83931caec6c4e9f367c5745357d03f",
+      "kind": "index",
+      "name": "tour_schedules",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_tour_schedules_tour_date"
+    },
+    {
+      "hash": "4d5084c7812783f7910abafdfeb5a05f",
+      "kind": "index",
+      "name": "tour_schedules",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "tour_schedules_pkey"
+    },
+    {
+      "hash": "4bf369480aba228d33e52fb8501a1a51",
+      "kind": "index",
+      "name": "tour_schedules",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "uq_kol_tour_schedule_exact_slot"
+    },
+    {
+      "hash": "c549889c66c3473954f8932aa19b666e",
+      "kind": "index",
+      "name": "tours",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_tours_business_id"
+    },
+    {
+      "hash": "b8e4d79c9a331ba6f8f037b26b64b96e",
+      "kind": "index",
+      "name": "tours",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_tours_category_id"
+    },
+    {
+      "hash": "21ee512515de5b1ec6c43214df77883e",
+      "kind": "index",
+      "name": "tours",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "tours_pkey"
+    },
+    {
+      "hash": "f954064791bcef3a57c1f436ff3ffb84",
+      "kind": "index",
+      "name": "tours",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "tours_slug_key"
+    },
+    {
+      "hash": "d514b4a99f3b9e86581f9b9b1fcd74db",
+      "kind": "index",
+      "name": "transactions",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "transactions_pkey"
+    },
+    {
+      "hash": "ba33a7d07034987114eb066799259e3f",
+      "kind": "index",
+      "name": "user_profiles",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "user_profiles_pkey"
+    },
+    {
+      "hash": "e855f9408c91437c1d6b76cb1e44dfd8",
+      "kind": "index",
+      "name": "user_profiles",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "user_profiles_user_id_key"
+    },
+    {
+      "hash": "c575178e71d8d342e7230533d1a45b25",
+      "kind": "index",
+      "name": "user_roles",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_user_roles_role"
+    },
+    {
+      "hash": "58eb36af17578b40015f838ad75e9a0f",
+      "kind": "index",
+      "name": "user_roles",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": false
+      },
+      "schema": "public",
+      "identity": "idx_user_roles_user_id"
+    },
+    {
+      "hash": "ccb7e044b04f5818b3ca8e15f5e2da86",
+      "kind": "index",
+      "name": "user_roles",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "user_roles_pkey"
+    },
+    {
+      "hash": "073caaa337f2343b7ce56126ca3d5528",
+      "kind": "index",
+      "name": "user_roles",
+      "flags": {
+        "ready": true,
+        "valid": true,
+        "unique": true
+      },
+      "schema": "public",
+      "identity": "user_roles_user_id_role_scope_id_key"
+    },
+    {
+      "hash": "172b1644d2582aef0c8181534ecff96d",
+      "kind": "trigger",
+      "name": "payment_provider_events",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "private",
+      "identity": "trg_payment_provider_event_replay_guard"
+    },
+    {
+      "hash": "f517e1d31c619a59b6043ad0ae554a17",
+      "kind": "trigger",
+      "name": "admin_profiles",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "set_updated_at_admin_profiles"
+    },
+    {
+      "hash": "daecdd675a84f5cb3624f25cf9fc698c",
+      "kind": "trigger",
+      "name": "bookings",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "enforce_active_client_identity_on_bookings"
+    },
+    {
+      "hash": "08c741c595a696261f47e25f1e509f0f",
+      "kind": "trigger",
+      "name": "bookings",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "reject_paused_partner_bookings"
+    },
+    {
+      "hash": "5ee30221919c6ad6daf7a49841496b85",
+      "kind": "trigger",
+      "name": "bookings",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "set_updated_at_bookings"
+    },
+    {
+      "hash": "02d33b50da25ec8838ef718f15e1e890",
+      "kind": "trigger",
+      "name": "categories",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "set_updated_at_categories"
+    },
+    {
+      "hash": "077711e1be77d07ab0eba028f2da2b92",
+      "kind": "trigger",
+      "name": "categories",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "trg_categories_scope_reference_guard"
+    },
+    {
+      "hash": "33293be59104dab16387a252672b6666",
+      "kind": "trigger",
+      "name": "client_profiles",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "set_updated_at_client_profiles"
+    },
+    {
+      "hash": "174024474b11cef7516c509f58b1c5dd",
+      "kind": "trigger",
+      "name": "courier_assignments",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "trg_delivery_assignment_consistency_on_assignment"
+    },
+    {
+      "hash": "9d18cc74c7690d4a3b308fb1180337d0",
+      "kind": "trigger",
+      "name": "courier_profiles",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "set_updated_at_courier_profiles"
+    },
+    {
+      "hash": "cf53b7a11a57d25ee673cc71961fa766",
+      "kind": "trigger",
+      "name": "courier_profiles",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "trg_courier_profile_delivery_consistency"
+    },
+    {
+      "hash": "0da9186adb84e9a5f409ec9470077d56",
+      "kind": "trigger",
+      "name": "deliveries",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "set_updated_at_deliveries"
+    },
+    {
+      "hash": "f62929bda45ced647c74051901113968",
+      "kind": "trigger",
+      "name": "deliveries",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "trg_delivery_assignment_consistency_on_delivery"
+    },
+    {
+      "hash": "364d86f3e326c253c9c708444bbd9aa3",
+      "kind": "trigger",
+      "name": "editorial_scores",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "editorial_score_audit"
+    },
+    {
+      "hash": "97fa2daf848fe7176caf79a333ae8b95",
+      "kind": "trigger",
+      "name": "kol_ai_materials_v1",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "kol_ai_material_before_write_v1"
+    },
+    {
+      "hash": "748d888341344a0415d837f01b74ca58",
+      "kind": "trigger",
+      "name": "kol_ai_materials_v1",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "kol_ai_material_snapshot_v1"
+    },
+    {
+      "hash": "3b49d11407a2dc8eec186b0722b7b13f",
+      "kind": "trigger",
+      "name": "kol_finance_cost_entries_v1",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "kol_cost_entries_immutable_v1"
+    },
+    {
+      "hash": "274adcedded4b32b5f1419d462dcf9f9",
+      "kind": "trigger",
+      "name": "kol_finance_cost_journals_v1",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "kol_cost_journal_immutable_v1"
+    },
+    {
+      "hash": "5b0655696e0a75f50e71e39df2f7e20d",
+      "kind": "trigger",
+      "name": "kol_finance_decisions_v1",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "kol_decisions_immutable_v1"
+    },
+    {
+      "hash": "1ebcbb587a43c3473164667d3ba94089",
+      "kind": "trigger",
+      "name": "kol_finance_entries_v1",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "kol_entries_immutable_v1"
+    },
+    {
+      "hash": "c9ebd6aa55f02756f1ea78a05209a45c",
+      "kind": "trigger",
+      "name": "kol_finance_journals_v1",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "kol_journals_immutable_v1"
+    },
+    {
+      "hash": "3a2157381abf70e7bafbfac8814b6245",
+      "kind": "trigger",
+      "name": "kol_finance_refund_adjustments_v1",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "kol_refund_adjustments_immutable_v1"
+    },
+    {
+      "hash": "68979ac1072759c6c74c31757647a4a5",
+      "kind": "trigger",
+      "name": "kol_finance_requests_v1",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "kol_requests_immutable_v1"
+    },
+    {
+      "hash": "e942f35da62fc019c3c95f38be74f745",
+      "kind": "trigger",
+      "name": "kol_finance_settlement_evidence_v1",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "kol_settlement_evidence_immutable_v1"
+    },
+    {
+      "hash": "deae6842e3e8d8c38604d947c231fb40",
+      "kind": "trigger",
+      "name": "kol_finance_terms_v1",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "kol_finance_terms_guard_v1"
+    },
+    {
+      "hash": "ba93662adaf2522dd868e4a173feac4a",
+      "kind": "trigger",
+      "name": "listing_promotions",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "promotion_payment_before"
+    },
+    {
+      "hash": "c27c1468a40165c8f694afe03b5259ce",
+      "kind": "trigger",
+      "name": "listing_promotions",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "site_promotion_audit"
+    },
+    {
+      "hash": "011b7dfda452c40875d125a565c96248",
+      "kind": "trigger",
+      "name": "menu_items",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "set_updated_at_menu_items"
+    },
+    {
+      "hash": "6deac0e6900fa026ab066ff6e7e3f25a",
+      "kind": "trigger",
+      "name": "menu_items",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "trg_menu_items_active_category"
+    },
+    {
+      "hash": "13632492905e757bc712534ee86676f4",
+      "kind": "trigger",
+      "name": "order_items",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "reject_unavailable_catalog_order_items"
+    },
+    {
+      "hash": "dbb41910870703688001c71ba20d0801",
+      "kind": "trigger",
+      "name": "order_payments",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "trg_normalize_order_payment_projection"
+    },
+    {
+      "hash": "0d2035f9565e1537020f714ee83ee3e1",
+      "kind": "trigger",
+      "name": "orders",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "enforce_active_client_identity_on_orders"
+    },
+    {
+      "hash": "384504ad08010a509e710436b5e337e9",
+      "kind": "trigger",
+      "name": "orders",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "reject_paused_partner_orders"
+    },
+    {
+      "hash": "927e63ed0556eb5de73ec1fe1684fb8c",
+      "kind": "trigger",
+      "name": "orders",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "set_updated_at_orders"
+    },
+    {
+      "hash": "11695628a13bdcf6e2d70d0cf526a6e5",
+      "kind": "trigger",
+      "name": "partner_profiles",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "set_updated_at_partner_profiles"
+    },
+    {
+      "hash": "21829b3a6fb6e6761acb11303dd677c3",
+      "kind": "trigger",
+      "name": "partner_staff",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "set_updated_at_partner_staff"
+    },
+    {
+      "hash": "87b770b284416b15844c61f03e27ca63",
+      "kind": "trigger",
+      "name": "partners",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "set_updated_at_partners"
+    },
+    {
+      "hash": "7c4609d757773adc23bb48d65e36b406",
+      "kind": "trigger",
+      "name": "payments",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "trg_guard_provider_payment_identity"
+    },
+    {
+      "hash": "98591d122e7876513a1395a7bd5a04ca",
+      "kind": "trigger",
+      "name": "payments",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "trg_sync_order_payment_projection_after_payment"
+    },
+    {
+      "hash": "e1c6f65b69ed0ec90e6c5e21ad1601d9",
+      "kind": "trigger",
+      "name": "products",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "set_updated_at_products"
+    },
+    {
+      "hash": "99b8f7f7f11eb0b46e45db0f74fa2f18",
+      "kind": "trigger",
+      "name": "products",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "trg_products_active_category"
+    },
+    {
+      "hash": "5a20fcbfe4637bfc1b4c1c65c3b6f11a",
+      "kind": "trigger",
+      "name": "restaurants",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "set_updated_at_restaurants"
+    },
+    {
+      "hash": "cbc92ec5c36f4f8f9a296d9b2acc075a",
+      "kind": "trigger",
+      "name": "reviews",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "reviews_guard"
+    },
+    {
+      "hash": "deae618d3763de0c704194bbf983ad10",
+      "kind": "trigger",
+      "name": "reviews",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "reviews_insert_audit"
+    },
+    {
+      "hash": "5cab47fccb6cbcb46943305b709a1968",
+      "kind": "trigger",
+      "name": "reviews",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "reviews_moderation_audit"
+    },
+    {
+      "hash": "66baeb42730e4afd8d3ad0e86e5b02f7",
+      "kind": "trigger",
+      "name": "rooms",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "set_updated_at_rooms"
+    },
+    {
+      "hash": "eb4a771197702aae738c4d3dccea9f31",
+      "kind": "trigger",
+      "name": "shops",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "set_updated_at_shops"
+    },
+    {
+      "hash": "234b1b025165dd90f91bb4e64588b940",
+      "kind": "trigger",
+      "name": "site_ad_campaigns",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "campaign_payment_before"
+    },
+    {
+      "hash": "0a666838ea44decea371202f560b8a46",
+      "kind": "trigger",
+      "name": "site_ad_campaigns",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "site_ad_campaign_audit"
+    },
+    {
+      "hash": "d035a68f0bcf9ae62d57d258495a6bbc",
+      "kind": "trigger",
+      "name": "site_content",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "site_content_after"
+    },
+    {
+      "hash": "46ef0d32500e7be52f125181d67792c1",
+      "kind": "trigger",
+      "name": "site_content",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "site_content_audit"
+    },
+    {
+      "hash": "932416078dafed84f49a35d01fe9c71d",
+      "kind": "trigger",
+      "name": "site_content",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "site_content_before"
+    },
+    {
+      "hash": "be7809ca8aa28eed888515e96947f072",
+      "kind": "trigger",
+      "name": "stays",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "set_updated_at_stays"
+    },
+    {
+      "hash": "1bf62ec636f70e44277414402dc6acf4",
+      "kind": "trigger",
+      "name": "stays",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "trg_stays_active_category"
+    },
+    {
+      "hash": "a8a85d75b3ea38206e1a82e4dce0b01f",
+      "kind": "trigger",
+      "name": "tours",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "set_updated_at_tours"
+    },
+    {
+      "hash": "e93ab7c5cabf8b41233a3c642d296fec",
+      "kind": "trigger",
+      "name": "tours",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "trg_tours_active_category"
+    },
+    {
+      "hash": "6d8195a56ba5049f7a04a1a385dc056e",
+      "kind": "trigger",
+      "name": "user_profiles",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "set_updated_at_user_profiles"
+    },
+    {
+      "hash": "3b99a91c12ede46422482696243f9c5c",
+      "kind": "trigger",
+      "name": "user_roles",
+      "flags": {
+        "enabled": "O"
+      },
+      "schema": "public",
+      "identity": "set_updated_at_user_roles"
+    }
+  ],
+  "captured_at": "2026-12-16T12:07:52.075002+00:00",
+  "source_project": "sggajelagfonzpovnsiz",
+  "scope": "read-only production catalog snapshot; definitions hashed with PostgreSQL md5"
+}
