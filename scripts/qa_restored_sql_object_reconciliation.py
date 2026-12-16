@@ -12,11 +12,39 @@ from pathlib import Path
 
 
 FUNCTION_START = re.compile(
-    r'(?is)\bCREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+'
-    r'((?:"[^"]+"|[\w$]+)\.(?:"[^"]+"|[\w$]+))\s*\('
+    r'(?is)^\s*CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+'
+    r'((?:"(?:[^"]|"")+"|[\w$]+)\.(?:"(?:[^"]|"")+"|[\w$]+))\s*\('
 )
 BODY_TAG = re.compile(r'(?is)\bAS\s+(\$[A-Za-z0-9_]*\$)')
+# Treat quoted strings, dollar bodies and comments as indivisible tokens.
+SQL_TOKEN = re.compile(
+    r"(?P<dollar>\$(?:[A-Za-z_][A-Za-z_0-9]*)?\$).*?(?P=dollar)"
+    r"|(?:[eE]'(?:\\.|''|[^'\\])*')|'(?:''|[^'])*'"
+    r'|"(?:""|[^"])*"|--[^\n]*(?:\n|$)|/\*.*?\*/|.',
+    re.DOTALL,
+)
 
+
+def statements(sql: str):
+    start = 0
+    for token in SQL_TOKEN.finditer(sql):
+        if token.group() == ";":
+            yield sql[start:token.end()]
+            start = token.end()
+    if sql[start:].strip():
+        yield sql[start:]
+
+
+def strip_leading_comments(sql: str) -> str:
+    return re.sub(r"(?s)\A(?:\s+|--[^\n]*(?:\n|$)|/\*.*?\*/)*", "", sql)
+
+
+def identity(value: str) -> str:
+    # Preserve token separation and quoted identifiers. Differences in
+    # PostgreSQL type spelling remain unverified.
+    parts = re.split(r'("(?:[^"]|"")*")', value.strip())
+    return "".join(part if part.startswith('"') else
+                   re.sub(r"\s+", " ", part.lower()) for part in parts)
 
 def canonical_body(value: str) -> str:
     return value.replace("\r\n", "\n").strip()
@@ -24,32 +52,75 @@ def canonical_body(value: str) -> str:
 
 def whitespace_folded_body(value: str) -> str:
     """Fold formatting only; this is not a semantic SQL comparison."""
-    token = re.compile(
-        r"(?P<dollar>\$(?:[A-Za-z0-9_]*)\$).*?(?P=dollar)"
-        r"|'(?:''|[^'])*'|\"(?:\"\"|[^\"])*\"|--[^\n]*|/\*.*?\*/|\s+",
-        re.DOTALL,
-    )
-    folded = token.sub(lambda match: " " if match.group(0).isspace() else match.group(0), canonical_body(value))
-    return folded.strip()
+    return "".join(" " if token.group().isspace() else token.group()
+                   for token in re.finditer(
+                       r"(?P<dollar>\$(?:[A-Za-z_][A-Za-z_0-9]*)?\$).*?(?P=dollar)"
+                       r"|(?:[eE]'(?:\\.|''|[^'\\])*')|'(?:''|[^'])*'"
+                       r'|"(?:""|[^"])*"|--[^\n]*|/\*.*?\*/|\s+|.',
+                       canonical_body(value), re.DOTALL)).strip()
 
 
-def source_bodies(files: list[Path]) -> dict[tuple[str, str], list[tuple[str, str]]]:
-    found: dict[tuple[str, str], list[tuple[str, str]]] = defaultdict(list)
+def source_bodies(files: list[Path]) -> dict:
+    found = defaultdict(list)
     for path in files:
-        sql = path.read_text(errors="strict")
-        for start in FUNCTION_START.finditer(sql):
-            name = start.group(1).replace('"', "").lower().split(".", 1)
-            tag_match = BODY_TAG.search(sql, start.end())
+        for statement in statements(path.read_text(errors="strict")):
+            statement = strip_leading_comments(statement)
+            start = FUNCTION_START.match(statement)
+            if not start:
+                continue
+            # Find the matching argument-list delimiter within this statement.
+            depth = 1
+            end = None
+            for token in SQL_TOKEN.finditer(statement, start.end()):
+                if token.group() == "(":
+                    depth += 1
+                elif token.group() == ")":
+                    depth -= 1
+                    if depth == 0:
+                        end = token.start()
+                        break
+            if end is None:
+                continue
+            args = statement[start.end():end]
+            if re.search(r"\bDEFAULT\b|=", args, re.I):
+                continue
+            rest = statement[end + 1:]
+            tag_match = BODY_TAG.search(rest)
             if not tag_match:
                 continue
             tag = tag_match.group(1)
-            body_start = tag_match.end()
-            body_end = sql.find(tag, body_start)
+            tag_start = tag_match.start(1)
+            tokens = list(SQL_TOKEN.finditer(rest))
+            if not any(t.start() == tag_start and t.group().startswith(tag) for t in tokens):
+                continue
+            prefix = rest[:tag_match.start()]
+            visible_prefix = "".join(" " if t.group().startswith(("'", '"', "--", "/*", "$"))
+                                     else t.group() for t in SQL_TOKEN.finditer(prefix))
+            if visible_prefix != prefix:
+                # A quoted return type or comment makes this parser uncertain.
+                # Keep the body unverified until reviewed.
+                continue
+            body_end = rest.find(tag, tag_match.end())
             if body_end < 0:
                 continue
-            found[(name[0], name[1])].append(
-                (str(path), canonical_body(sql[body_start:body_end]))
-            )
+            # Ignore literals and comments when determining SECURITY mode.
+            attributes = rest[:tag_match.start()] + rest[body_end + len(tag):]
+            visible = "".join(" " if token.group().startswith(("'", '"', "--", "/*", "$"))
+                              else token.group() for token in SQL_TOKEN.finditer(attributes))
+            modes = re.findall(r"\bSECURITY\s+(DEFINER|INVOKER)\b", visible, re.I)
+            if len(modes) > 1:
+                continue
+            definer = bool(modes and modes[0].lower() == "definer")
+            # Quoted mixed-case names are case-sensitive. Do not fold them.
+            name = [part[1:-1].replace('""', '"') if part.startswith('"') else part.lower()
+                    for part in re.findall(r'"(?:[^"]|"")*"|[\w$]+', start.group(1))]
+            if len(name) != 2:
+                continue
+            found[(name[0], name[1])].append({
+                "path": str(path), "arguments": identity(args),
+                "security_definer": definer,
+                "body": canonical_body(rest[tag_match.end():body_end])
+            })
     return found
 
 
@@ -76,16 +147,24 @@ def reconcile(actual: list[dict], expected: dict) -> list[dict]:
         actual_body = canonical_body(function.get("source") or "")
         digest = hashlib.sha256(actual_body.encode()).hexdigest()
         candidates = expected.get(key, [])
-        matching_sources = [path for path, body in candidates if body == actual_body]
+        compatible = [
+            candidate for candidate in candidates
+            if candidate["arguments"] == identity(function.get("identity_arguments") or "")
+            and isinstance(function.get("security_definer"), bool)
+            and candidate["security_definer"] == function["security_definer"]
+        ]
+        matching_sources = [c["path"] for c in compatible if c["body"] == actual_body]
         formatting_only_sources = [
-            path for path, body in candidates
-            if whitespace_folded_body(body) == whitespace_folded_body(actual_body)
+            c["path"] for c in compatible
+            if whitespace_folded_body(c["body"]) == whitespace_folded_body(actual_body)
         ]
         if matching_sources:
             status = "BODY_MATCH"
         elif formatting_only_sources:
             status = "BODY_MATCH_WHITESPACE_NORMALIZED"
-        elif candidates:
+        elif candidates and not compatible:
+            status = "SIGNATURE_OR_SECURITY_UNVERIFIED"
+        elif compatible:
             status = "BODY_DIFFERS_FROM_REPOSITORY_SOURCE"
         else:
             status = "NO_REPOSITORY_BODY_SOURCE"
@@ -145,6 +224,7 @@ def main() -> None:
         f"function_body_match={counts['BODY_MATCH']}\n"
         f"function_body_match_whitespace_normalized={counts['BODY_MATCH_WHITESPACE_NORMALIZED']}\n"
         f"function_body_differs_from_repository_source={counts['BODY_DIFFERS_FROM_REPOSITORY_SOURCE']}\n"
+        f"function_signature_or_security_unverified={counts['SIGNATURE_OR_SECURITY_UNVERIFIED']}\n"
         f"function_body_no_repository_source={counts['NO_REPOSITORY_BODY_SOURCE']}\n"
         "function_body_text_exported=false\n"
     )
@@ -153,4 +233,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
