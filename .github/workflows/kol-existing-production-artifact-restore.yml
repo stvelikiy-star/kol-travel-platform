@@ -396,6 +396,15 @@ jobs:
             -f "$ROOT/scripts/qa-kol-refunds-browser-write-guard.sql"
           echo "KOL_QA_REFUNDS_BROWSER_WRITE_GUARD_PASS"
 
+          # Check the legacy PUBLIC policy before and after the targeted guard.
+          psql "$LOCAL_DB_URL" -X -v ON_ERROR_STOP=1 -v expect_guard=false \
+            -f "$ROOT/scripts/qa-kol-public-policy-active-actor.sql"
+          psql "$LOCAL_DB_URL" -X -v ON_ERROR_STOP=1 \
+            -f "$ROOT/supabase/migrations/20261216123500_kol_public_policy_active_actor_guard_v1.sql"
+          psql "$LOCAL_DB_URL" -X -v ON_ERROR_STOP=1 -v expect_guard=true \
+            -f "$ROOT/scripts/qa-kol-public-policy-active-actor.sql"
+          echo "KOL_QA_PUBLIC_POLICY_ACTIVE_ACTOR_PASS"
+
           psql "$LOCAL_DB_URL" -X -A -t -v ON_ERROR_STOP=1 \
             -c "select version || E'\\t' || name from supabase_migrations.schema_migrations order by version, name" \
             > "$EVIDENCE/restored-migration-ledger-after-targeted-fix.tsv"
