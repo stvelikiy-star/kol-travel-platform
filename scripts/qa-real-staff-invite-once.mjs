@@ -48,10 +48,21 @@ if (preexisting.length === 1) {
   requireQA(au.user?.email === email, 'QA existing Auth user mismatch');
   console.log('KOL_QA_REAL_INVITE_EXISTING_PASS: approved QA identity exists; no duplicate email sent');
 } else {
-  const { data: users, error: listError } = await admin.auth.admin.listUsers({ page:1, perPage:1000 });
-  check(listError, 'QA Auth preflight list failed');
-  requireQA(!(users.users || []).some(u => u.email?.toLowerCase() === email),
-    'Email already has an Auth account without a provisioned QA profile');
+  // Checkpoint: bounded directory preflight; never invite on incomplete lookup.
+  // Historical PR/actor/target guards above remain unchanged.
+  let directoryChecked = false;
+  for (let page = 1; page <= 100; page++) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+    check(error, 'QA Auth preflight list failed');
+    requireQA(Array.isArray(data?.users), 'QA Auth preflight response incomplete');
+    requireQA(!data.users.some(u => u.email?.trim().toLowerCase() === email),
+      'Email already has an Auth account without a provisioned QA profile');
+    if (data.users.length < 1000) {
+      directoryChecked = true;
+      break;
+    }
+  }
+  requireQA(directoryChecked, 'QA Auth directory scan limit reached: refused');
   const {data: invitation, error: inviteError} =
     await admin.auth.admin.inviteUserByEmail(email, {
       redirectTo,
