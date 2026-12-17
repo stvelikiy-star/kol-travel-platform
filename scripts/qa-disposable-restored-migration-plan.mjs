@@ -4,16 +4,20 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { EXPECTED_KOL_STAGING_MIGRATION_IDS, matchesPinnedMigrationPlan, matchesPinnedStagingBaselineShape } from "./kol-staging-migration-manifest.mjs";
 
 const manifest = JSON.parse(fs.readFileSync("supabase/staging/migration-plan.json", "utf8"));
+// Checkpoint 2026-12-15: exact ordered 44-step QA manifest; historical baseline remains pinned.
+const manifestMatches = matchesPinnedMigrationPlan(manifest.migrations);
 const reportFile = process.env.KOL_DISPOSABLE_REPORT ?? "kol-disposable-migration-report.json";
 const report = {
   status: "NOT VERIFIED",
   source: "restored disposable local baseline only",
   baselineMigrationRecordsRequired: 17,
-  requestedHistoricalPlanSteps: 42,
-  manifestStepsFound: manifest.migrations.length,
-  planCountMismatch: manifest.migrations.length !== 42,
+  expectedPlanSteps: EXPECTED_KOL_STAGING_MIGRATION_IDS.length,
+  manifestStepsFound: Array.isArray(manifest.migrations) ? manifest.migrations.length : null,
+  planCountMismatch: !Array.isArray(manifest.migrations) || manifest.migrations.length !== EXPECTED_KOL_STAGING_MIGRATION_IDS.length,
+  manifestOrderExactMatch: manifestMatches,
   checks: []
 };
 const writeReport = () => fs.writeFileSync(reportFile, JSON.stringify(report, null, 2) + "\n");
@@ -39,8 +43,8 @@ if (!["postgres", "kol_disposable"].includes(parsed.pathname.slice(1))) {
   abort("Unexpected database name for disposable local Supabase");
 }
 if (process.env.KOL_ALLOW_LOCAL_DDL !== "true") abort("Explicit local-only DDL approval absent");
-if (!Array.isArray(manifest.migrations) || manifest.migrations.length < 42) {
-  abort("Staging migration manifest is missing or incomplete");
+if (!manifestMatches) {
+  abort("Staging migration manifest differs from the pinned ordered QA plan");
 }
 
 function sqlFile(label, filename) {
@@ -95,6 +99,24 @@ function scalar(query) {
   return child.stdout.trim();
 }
 try {
+  let observedShape;
+  try {
+    observedShape = JSON.parse(scalar(`
+      select jsonb_build_object(
+        'publicTables', (select count(*) from information_schema.tables where table_schema='public' and table_type='BASE TABLE'),
+        'rlsEnabled', (select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and c.relrowsecurity),
+        'publicFunctions', (select count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public'),
+        'publicIndexes', (select count(*) from pg_indexes where schemaname='public')
+      )::text
+    `));
+  } catch {
+    abort("Restored schema shape probe unavailable; no staged SQL executed");
+  }
+  report.restoredSchemaShape = observedShape;
+  report.restoredSchemaShapeMatch = matchesPinnedStagingBaselineShape(observedShape);
+  if (!report.restoredSchemaShapeMatch) {
+    abort("Restored schema differs from the pinned staging preflight shape (54 tables / 54 RLS / 6 functions / 99 indexes); no staged SQL executed");
+  }
   const actualLedger = scalar("select version || '|' || name from supabase_migrations.schema_migrations order by version, name").split("\n").filter(Boolean).sort();
   report.baselineMigrationRecordsObserved = actualLedger.length;
   report.baselineLedgerExactMatch = actualLedger.length === 17 &&
@@ -132,8 +154,6 @@ for (const [id, filename] of [
   catch (error) { result.status = "FAIL"; result.reason = error.message; report.status = "FAIL"; writeReport(); process.exit(1); }
 }
 report.status = "PASS";
-report.reason = report.planCountMismatch
-  ? "All manifest steps passed; reconcile 44 current steps vs 42 historical request before any release"
-  : "All staged steps and gates passed";
+report.reason = "All pinned staged steps and gates passed";
 writeReport();
 console.log("KÖL local restored migration rehearsal: PASS (" + report.checks.length + " gates); report " + reportFile);

@@ -87,6 +87,7 @@ WINDOW_FROM="$(date -u +%F)"; WINDOW_TO="$(date -u -d '+30 days' +%F)"
 assert_rpc_contains "get_public_stay_inventory" "{\"p_stay_id\":\"41000000-0000-0000-0000-000000000001\",\"p_from\":\"${WINDOW_FROM}\",\"p_to\":\"${WINDOW_TO}\"}" '"room_title":"Demo family room"' '"available_count":2' '"price_override":5700'
 assert_rpc_contains "get_public_tour_schedules" "{\"p_tour_id\":\"40000000-0000-0000-0000-000000000001\",\"p_from\":\"${WINDOW_FROM}\",\"p_to\":\"${WINDOW_TO}\"}" '"schedule_id":"45000000-0000-0000-0000-000000000001"' '"capacity":12' '"booked_count":3' '"remaining_count":9'
 
+bash scripts/prepare-local-privileged-actor-fixture.sh "$LOCAL_DB_URL"
 npm run build
 npm run start -- -H 127.0.0.1 -p "$APP_PORT" >"$APP_LOG" 2>&1 & APP_PID=$!
 ready=0

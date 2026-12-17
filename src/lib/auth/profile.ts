@@ -13,7 +13,7 @@ import {
   type UserRole
 } from "@/lib/auth/types";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { isPrivilegedMfaRequired } from "@/lib/auth/mfa-policy";
+import { isPrivilegedMfaRequired, isPrivilegedRole } from "@/lib/auth/mfa-policy";
 
 function normalizeStatus(value: string | null | undefined): AuthProfileStatus {
   if (value === "active" || value === "blocked" || value === "pending" || value === "inactive") {
@@ -139,6 +139,18 @@ export async function getCurrentUserProfile(): Promise<AuthHelperResult<AuthProf
 
       if (error || !data) {
         return { ok: false, error: createProfileNotFoundError() };
+      }
+    }
+
+    // Service-role operations bypass RLS. Enforce the database's privileged
+    // MFA control here too, even when the application flag is unset.
+    if (isPrivilegedRole(profile.role)) {
+      const { data: allowed, error: guardError } = await supabase.rpc("kol_active_actor_v1");
+      if (guardError || typeof allowed !== "boolean") {
+        return { ok: false, error: createSafeServerError() };
+      }
+      if (!allowed) {
+        return { ok: false, error: createAuthError("mfa_required", "Verified second factor required.") };
       }
     }
 

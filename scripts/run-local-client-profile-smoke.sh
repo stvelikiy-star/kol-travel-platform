@@ -75,6 +75,7 @@ psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/schema/023_client_profile_runti
 psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/staging/998_api_role_privilege_postflight_VERIFY.sql >/dev/null
 psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/schema/006f_authenticated_read_acl_VERIFY.sql >/dev/null
 
+bash scripts/prepare-local-privileged-actor-fixture.sh "$DB_URL"
 npm run build >/dev/null
 npm run start -- -H 127.0.0.1 -p "$APP_PORT" >"$APP_LOG" 2>&1 &
 APP_PID=$!
